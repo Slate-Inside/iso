@@ -1,0 +1,75 @@
+Windows Registry Editor Version 5.00
+
+; Slate Night inside Windows programs: the 31 system colours, dark mode for
+; programs that ask, flat menus, Inter where a program wants Segoe UI,
+; no crash dialog and no menu entries made behind Slate's back.
+; slate-windows-prepare imports it into every space (with LogPixels from
+; the display scale); change a colour here and in slate-day.reg together.
+
+[HKEY_CURRENT_USER\Control Panel\Colors]
+"ActiveBorder"="37 38 38"
+"ActiveTitle"="43 44 44"
+"AppWorkSpace"="14 15 15"
+"Background"="14 15 15"
+"ButtonAlternateFace"="43 44 44"
+"ButtonDkShadow"="9 10 10"
+"ButtonFace"="37 38 38"
+"ButtonHilight"="73 74 74"
+"ButtonLight"="53 54 54"
+"ButtonShadow"="23 24 24"
+"ButtonText"="240 241 241"
+"GradientActiveTitle"="43 44 44"
+"GradientInactiveTitle"="26 27 27"
+"GrayText"="180 180 181"
+"Hilight"="102 107 119"
+"HilightText"="255 255 255"
+"HotTrackingColor"="157 161 171"
+"InactiveBorder"="26 27 27"
+"InactiveTitle"="26 27 27"
+"InactiveTitleText"="149 149 150"
+"InfoText"="240 241 241"
+"InfoWindow"="41 42 42"
+"Menu"="41 42 42"
+"MenuBar"="19 20 20"
+"MenuHilight"="102 107 119"
+"MenuText"="240 241 241"
+"Scrollbar"="32 33 33"
+"TitleText"="240 241 241"
+"Window"="26 27 27"
+"WindowFrame"="62 63 63"
+"WindowText"="240 241 241"
+
+; flat menus (byte 2, 0x02) and drop shadows, as Windows has them
+[HKEY_CURRENT_USER\Control Panel\Desktop]
+"UserPreferencesMask"=hex:9e,1e,07,80,12,00,00,00
+
+[HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize]
+"AppsUseLightTheme"=dword:00000000
+"SystemUsesLightTheme"=dword:00000000
+
+; the built-in light theme off: controls draw flat in the colours above
+[HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\ThemeManager]
+"ThemeActive"="0"
+
+; MS Shell Dlg is left alone, so old dialogs keep their metrics
+[HKEY_CURRENT_USER\Software\Wine\Fonts\Replacements]
+"Segoe UI"="Inter"
+"Segoe UI Variable"="Inter"
+
+[HKEY_LOCAL_MACHINE\Software\Microsoft\Windows NT\CurrentVersion\FontSubstitutes]
+"Segoe UI"="Inter"
+"Segoe UI Variable"="Inter"
+
+; Slate makes the Start entries itself (slate-windows scan)
+[HKEY_CURRENT_USER\Software\Wine\DllOverrides]
+"winemenubuilder.exe"=""
+
+; a program that crashes gets Slate's own message, not a debugger window
+[HKEY_CURRENT_USER\Software\Wine\WineDbg]
+"ShowCrashDialog"=dword:00000000
+
+; WebView2 (the sign-in page of Roblox Studio, among others) needs
+; DirectComposition from Windows 8.1 on, which is missing here; as Windows 8
+; it draws without it
+[HKEY_CURRENT_USER\Software\Wine\AppDefaults\msedgewebview2.exe]
+"Version"="win8"

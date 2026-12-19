@@ -1,10 +1,10 @@
 #!/bin/bash
 #
-# Checks add_wine_debs() in build.sh: raye-wine ships in parts
-# (raye-wine-i386, -mono, -gecko, -gecko-i386, -extras, -compat), and an
+# Checks add_wine_debs() in build.sh: slate-wine ships in parts
+# (slate-wine-i386, -mono, -gecko, -gecko-i386, -extras, -compat), and an
 # image that takes the core without its parts cannot install it.
-#  - every raye-wine* package of WINE_DEBS goes in;
-#  - with the parts but no raye-wine itself, the build stops;
+#  - every slate-wine* package of WINE_DEBS goes in;
+#  - with the parts but no slate-wine itself, the build stops;
 #  - with nothing at all, the build stops.
 #
 #   tests/test_wine_debs.sh              everything
@@ -20,15 +20,15 @@ fail=0
 err() { echo "FAIL: $*"; fail=1; }
 ok() { echo "ok: $*"; }
 
-V=11.21-1~raye4
-PARTS="raye-wine_${V}_amd64.deb raye-wine-i386_${V}_amd64.deb
-raye-wine-mono_${V}_amd64.deb raye-wine-gecko_${V}_amd64.deb
-raye-wine-gecko-i386_${V}_amd64.deb raye-wine-extras_${V}_amd64.deb
-raye-wine-compat_${V}_all.deb"
+V=11.21-1~slate4
+PARTS="slate-wine_${V}_amd64.deb slate-wine-i386_${V}_amd64.deb
+slate-wine-mono_${V}_amd64.deb slate-wine-gecko_${V}_amd64.deb
+slate-wine-gecko-i386_${V}_amd64.deb slate-wine-extras_${V}_amd64.deb
+slate-wine-compat_${V}_all.deb"
 
 sandbox() {
     local box f
-    box=$(mktemp -d "${TMPDIR:-/tmp}/raye-wine-debs-XXXXXX")
+    box=$(mktemp -d "${TMPDIR:-/tmp}/slate-wine-debs-XXXXXX")
     mkdir -p "$box/debs" "$box/out"
     for f in "$@"; do : > "$box/out/$f"; done
     echo "$box"
@@ -54,7 +54,7 @@ try() {
 
 cleanup() {
     case "$1" in
-        */raye-wine-debs-*) rm -rf -- "$1" ;;
+        */slate-wine-debs-*) rm -rf -- "$1" ;;
         *) echo "cleanup: refusing $1" >&2 ;;
     esac
 }
@@ -66,25 +66,25 @@ check() {
     out=$(try "$box" "$build")
     [ "$(head -1 <<<"$out")" = "WENT ON" ] || err "$label: refuses a complete set"
     [ "$(tail -1 <<<"$out")" = 7 ] ||
-        err "$label: took $(tail -1 <<<"$out") of the 7 raye-wine packages"
+        err "$label: took $(tail -1 <<<"$out") of the 7 slate-wine packages"
     cleanup "$box"
 
     # shellcheck disable=SC2086
-    box=$(sandbox $(grep -v '^raye-wine_' <<<"$PARTS"))
+    box=$(sandbox $(grep -v '^slate-wine_' <<<"$PARTS"))
     [ "$(try "$box" "$build" | head -1)" = REFUSED ] ||
-        err "$label: goes on with the parts but without raye-wine"
+        err "$label: goes on with the parts but without slate-wine"
     cleanup "$box"
 
     box=$(sandbox)
     [ "$(try "$box" "$build" | head -1)" = REFUSED ] ||
-        err "$label: goes on with no raye-wine at all"
+        err "$label: goes on with no slate-wine at all"
     cleanup "$box"
 }
 
 if [ "${1:-}" = --self-test ]; then
     echo "== self-test: the checks must fail on the build.sh that named two packages"
-    broken=$(mktemp "${TMPDIR:-/tmp}/raye-build-XXXXXX.sh")
-    sed 's|"\$WINE_DEBS"/raye-wine\*_\*\.deb|"$WINE_DEBS"/raye-wine_*.deb "$WINE_DEBS"/raye-wine-compat_*.deb|' \
+    broken=$(mktemp "${TMPDIR:-/tmp}/slate-build-XXXXXX.sh")
+    sed 's|"\$WINE_DEBS"/slate-wine\*_\*\.deb|"$WINE_DEBS"/slate-wine_*.deb "$WINE_DEBS"/slate-wine-compat_*.deb|' \
         "$BUILD" > "$broken"
     fail=0
     check "$broken" "two-names"
@@ -98,5 +98,5 @@ if [ "${1:-}" = --self-test ]; then
 fi
 
 check "$BUILD" "build.sh"
-[ "$fail" -eq 0 ] && ok "every raye-wine part goes into the image, and the core is required"
+[ "$fail" -eq 0 ] && ok "every slate-wine part goes into the image, and the core is required"
 exit "$fail"

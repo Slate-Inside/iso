@@ -8,7 +8,7 @@
 #
 # Exit 0 when everything holds, 1 otherwise.
 #
-# Why, measured on 2026-11-08. raye-settings tests its password page by
+# Why, measured on 2026-11-08. slate-settings tests its password page by
 # driving a stand-in for passwd on a pty. build_compiled mounted only proc in
 # the tree mmdebstrap made, and that tree's dev/pts is an empty folder: in it
 # forkpty() fails with "out of pty devices". Three tests went red in the image

@@ -44,8 +44,8 @@ check_lists() { # live.list control
     for p in language-pack-fr language-pack-kde-fr language-pack-gnome-fr hunspell-fr; do
         grep -qx "$p" "$live" || complain "$p is not in $live"
     done
-    depends_of "$control" raye-desktop | grep -Eq '(^|[ ,])firefox-l10n-fr([ ,]|$)' ||
-        complain "raye-desktop does not depend on firefox-l10n-fr"
+    depends_of "$control" slate-desktop | grep -Eq '(^|[ ,])firefox-l10n-fr([ ,]|$)' ||
+        complain "slate-desktop does not depend on firefox-l10n-fr"
 }
 
 check_image() { # root
@@ -69,14 +69,14 @@ self_test() {
     trap 'rm -rf "$tmp"' RETURN
 
     printf 'language-pack-fr\nlanguage-pack-kde-fr\nhunspell-fr\n' > "$tmp/live"
-    printf 'Package: raye-desktop\nDepends: firefox,\n# firefox-l10n-fr,\n         ark\n\nPackage: other\nDepends: firefox-l10n-fr\n' > "$tmp/control"
+    printf 'Package: slate-desktop\nDepends: firefox,\n# firefox-l10n-fr,\n         ark\n\nPackage: other\nDepends: firefox-l10n-fr\n' > "$tmp/control"
     out=$(fail=0; check_lists "$tmp/live" "$tmp/control"; echo "rc=$fail")
     case $out in *"language-pack-gnome-fr is not"*) ;; *) echo "self-test: a missing pack went unseen"; bad=1 ;; esac
     # a commented line and another package's Depends do not count
     case $out in *"does not depend on firefox-l10n-fr"*) ;; *) echo "self-test: a commented dependency counted"; bad=1 ;; esac
 
     printf 'language-pack-fr\nlanguage-pack-kde-fr\nlanguage-pack-gnome-fr\nhunspell-fr\n' > "$tmp/live"
-    printf 'Package: raye-desktop\nDepends: firefox,\n         firefox-l10n-fr,\n         ark\n' > "$tmp/control"
+    printf 'Package: slate-desktop\nDepends: firefox,\n         firefox-l10n-fr,\n         ark\n' > "$tmp/control"
     out=$(fail=0; check_lists "$tmp/live" "$tmp/control"; echo "rc=$fail")
     [ "$out" = "rc=0" ] || { echo "self-test: good lists refused: $out"; bad=1; }
 
@@ -107,7 +107,7 @@ while [ $# -gt 0 ]; do
     shift
 done
 
-check_lists "$here/config/live.list" "$here/packages/raye-base/debian/control"
+check_lists "$here/config/live.list" "$here/packages/slate-base/debian/control"
 if [ -n "$root" ]; then
     [ -d "$root" ] || { echo "no such directory: $root" >&2; exit 2; }
     check_image "$root"

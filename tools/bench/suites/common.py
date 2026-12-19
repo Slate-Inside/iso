@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Small helpers shared by the suites and raye-bench."""
+"""Small helpers shared by the suites and slate-bench."""
 
 import math
 import os

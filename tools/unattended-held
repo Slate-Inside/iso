@@ -2,14 +2,14 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Writes the second part of unattended-upgrades' Package-Blacklist.
 
-Raye Update keeps for a restart every binary whose source matches
-OFFLINE_SOURCES (raye-update), on top of the names in OFFLINE_PACKAGES.
+Slate Update keeps for a restart every binary whose source matches
+OFFLINE_SOURCES (slate-update), on top of the names in OFFLINE_PACKAGES.
 unattended-upgrades only matches binary names, so this lists each binary
 of those sources that the name patterns miss, from the apt indexes.
 
-    unattended-held [--lists DIR] [--update RAYE_UPDATE_PY] [--check]
+    unattended-held [--lists DIR] [--update SLATE_UPDATE_PY] [--check]
 
-Run it after raye-update changes OFFLINE_SOURCES, or when a new Ubuntu
+Run it after slate-update changes OFFLINE_SOURCES, or when a new Ubuntu
 release adds binaries. --check only says whether the file is current.
 """
 import argparse
@@ -21,9 +21,9 @@ import subprocess
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-CONF = os.path.join(HERE, "..", "packages", "raye-base", "release", "updates",
-                    "52raye-unattended-upgrades")
-UPDATE = os.path.join(HERE, "..", "..", "update", "src", "raye_update.py")
+CONF = os.path.join(HERE, "..", "packages", "slate-base", "release", "updates",
+                    "52slate-unattended-upgrades")
+UPDATE = os.path.join(HERE, "..", "..", "update", "src", "slate_update.py")
 BEGIN = "    // binaries of OFFLINE_SOURCES the names above miss (tools/unattended-held)\n"
 END = "    // end of tools/unattended-held\n"
 
@@ -87,7 +87,7 @@ def rewrite(conf_text, part):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--lists", default=os.environ.get("RAYE_APT_LISTS", "/var/lib/apt/lists"))
+    ap.add_argument("--lists", default=os.environ.get("SLATE_APT_LISTS", "/var/lib/apt/lists"))
     ap.add_argument("--update", default=UPDATE)
     ap.add_argument("--conf", default=CONF)
     ap.add_argument("--check", action="store_true")

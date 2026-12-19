@@ -1,7 +1,7 @@
 # Benchmarks
 
-Raye says it is fast; these tools are how it says so honestly. They
-measure the same things the same way every time, on Raye and on Windows,
+Slate says it is fast; these tools are how it says so honestly. They
+measure the same things the same way every time, on Slate and on Windows,
 on the same computer, and keep every number with the hardware and
 software it was taken on.
 
@@ -18,7 +18,7 @@ software it was taken on.
 | `games` | MangoHud frame-time logs: average FPS, 1 % and 0.1 % lows | logs you record |
 
 These tools are installed only on the computer being measured, never in
-the Raye image:
+the Slate image:
 
 ```
 sudo apt install rt-tests stress-ng fio hyperfine build-essential mangohud
@@ -38,34 +38,34 @@ sudo apt install rt-tests stress-ng fio hyperfine build-essential mangohud
 - Each optimisation gets one row in `iso/docs/bench/`: before, after,
   verdict (kept, dropped, no effect).
 
-## On Raye
+## On Slate
 
 ```
-./raye-bench                                  # boot, memory, disk, app launch
-./raye-bench --suites all --runs 3 --out after.json --text
-sudo ./raye-bench --suites latency --out latency.json   # real-time priority
-./raye-bench --compare before.json after.json
-./raye-bench --list
+./slate-bench                                  # boot, memory, disk, app launch
+./slate-bench --suites all --runs 3 --out after.json --text
+sudo ./slate-bench --suites latency --out latency.json   # real-time priority
+./slate-bench --compare before.json after.json
+./slate-bench --list
 ```
 
 Boot, memory and disk give one value per boot. Restart (a full power off
-and on), log in, wait 5 minutes, run `raye-bench --out boot1.json`, three
+and on), log in, wait 5 minutes, run `slate-bench --out boot1.json`, three
 times, then join them:
 
 ```
-./raye-bench --merge boot1.json boot2.json boot3.json --out boots.json --text
+./slate-bench --merge boot1.json boot2.json boot3.json --out boots.json --text
 ```
 
 Close the apps of the launch suite before measuring: one that is already
 open is skipped and named in the report. App launch times come from
-`kwin-launch-timer/`, a small KWin script that raye-bench loads over
+`kwin-launch-timer/`, a small KWin script that slate-bench loads over
 D-Bus (`org.kde.KWin /Scripting`) for the time of the measure and unloads
 after. It writes a line to the journal each time a window appears; open
-the journal with `journalctl --user -f | grep raye-launch-timer` to watch
+the journal with `journalctl --user -f | grep slate-launch-timer` to watch
 it. `--kwin-log FILE` reads those lines from a file instead (a nested KWin
 writing to its log).
 
-The I/O and copy tests write their files in `~/.cache/raye-bench`
+The I/O and copy tests write their files in `~/.cache/slate-bench`
 (`--io-dir` to choose; 1 GiB for fio, 4 GiB for the copy, all deleted
 after). `--quick` makes every suite short, to check that the tools work.
 
@@ -73,7 +73,7 @@ Games: play the same fixed run three times with MangoHud logging on
 (Shift+F2), then give each log:
 
 ```
-./raye-bench --suites games --mangohud-log run1.csv --mangohud-log run2.csv --mangohud-log run3.csv
+./slate-bench --suites games --mangohud-log run1.csv --mangohud-log run2.csv --mangohud-log run3.csv
 ```
 
 1 % low is the frame rate that 99 % of frames reach or beat (1000 divided
@@ -85,21 +85,21 @@ Each suite in `suites/` also runs on its own and prints one run:
 ## On Windows
 
 ```
-powershell -ExecutionPolicy Bypass -File raye-bench.ps1 -Out windows.json
+powershell -ExecutionPolicy Bypass -File slate-bench.ps1 -Out windows.json
 ```
 
 As admin, after three restarts (it reads the last three boots from the
 boot performance log, event 100). It opens Explorer, Edge, Settings,
 Terminal and the Store three times each, the counterparts of Files,
 Firefox, Settings, Konsole and the Store, and writes the same JSON shape,
-so `./raye-bench --compare windows.json raye.json` works. It records
+so `./slate-bench --compare windows.json slate.json` works. It records
 whether Fast Startup is on: report both numbers honestly. Turn off Edge's
 startup boost, or Edge is already running when it is "opened".
 
 ## Report
 
 ```
-{"format": 2, "tool": "raye-bench", "os": "raye", "taken": "...", "runs": 3,
+{"format": 2, "tool": "slate-bench", "os": "slate", "taken": "...", "runs": 3,
  "fingerprint": {...},
  "results": {"launch": {"files_s": {"median": 0.42, "min": 0.39, "max": 0.51,
                                     "values": [0.42, 0.39, 0.51]}}, ...},
@@ -114,7 +114,7 @@ within 2 %.
 ## Tests
 
 ```
-python3 test_raye_bench.py
+python3 test_slate_bench.py
 ```
 
 The parsers are fed recorded outputs in `fixtures/` (systemd-analyze,

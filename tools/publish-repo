@@ -1,6 +1,6 @@
 #!/usr/bin/python3
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Builds the signed apt tree of Raye's own packages.
+"""Builds the signed apt tree of Slate's own packages.
 
     publish-repo                 from the last image build, into $STAGE/apt
     publish-repo --dry-run       say what would change, write nothing
@@ -8,7 +8,7 @@
     publish-repo --sources DIR   also publish the source packages (.dsc) in DIR
     publish-repo --check DIR     may this tree go out? (no image, no secret, signed)
     publish-repo --suite resolute-beta --debs DIR
-                                 publish one Raye Insider channel (see below)
+                                 publish one Slate Insider channel (see below)
 
 The tree (dists/resolute, pool/main) is the same for every mirror:
 publish-r2 and publish-github only copy it. The folder it writes is also
@@ -18,16 +18,16 @@ build stops, because installed systems would never see the change:
 raise the version in its debian/changelog.
 
 Nothing but packages goes in: before the new tree replaces the old one
-it is audited (raye_publish.audit_tree) -- no image under any name, no
+it is audited (slate_publish.audit_tree) -- no image under any name, no
 secret key material, every file under GitHub's limits, and a Release
 signed by the shipped keyring. A refused tree is not published.
 
-Every folder also gets an index.html (raye_pages), written after the
+Every folder also gets an index.html (slate_pages), written after the
 Release is signed: a visitor browses the tree, apt never reads them.
 
 One tree holds every update channel, one suite each: Stable is SUITE
 (resolute), Public Beta, Beta and Dev are SUITE-public-beta, SUITE-beta and
-SUITE-dev (Raye Update's raye-insider.sources names them). A publish writes
+SUITE-dev (Slate Update's slate-insider.sources names them). A publish writes
 one suite and carries the others over as they are -- their signed indexes
 and every file those name -- so publishing Stable never takes a channel
 away, nor a channel Stable. Each suite is given its full set of .debs.
@@ -37,7 +37,7 @@ read an older InRelease from a cache still finds the files it names.
 
 A version that leaves the index keeps its .deb in the pool for GRACE_HOURS
 (out of every index), so a PC that read the lists just before a publish
-still finishes its download; Raye Update then reads the lists again and
+still finishes its download; Slate Update then reads the lists again and
 takes the newest. The oldest of these go first if the tree would pass
 GRACE_BUDGET (GitHub Pages stays under 1 GB). A file's time is the time it
 left the index.
@@ -58,8 +58,8 @@ import time
 
 sys.dont_write_bytecode = True  # no __pycache__ in the repo
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-import raye_pages  # noqa: E402
-import raye_publish as rp  # noqa: E402
+import slate_pages  # noqa: E402
+import slate_publish as rp  # noqa: E402
 
 BY_HASH_DAYS = 14
 GRACE_HOURS = 72
@@ -272,7 +272,7 @@ def write_indexes(new, conf):
             f.write(data)
         (bdir / "Packages.xz").write_bytes(lzma.compress(data))
         (bdir / "Release").write_text(
-            f"Archive: {conf['SUITE']}\nOrigin: Raye\nLabel: Raye\n"
+            f"Archive: {conf['SUITE']}\nOrigin: Slate\nLabel: Slate\n"
             f"Component: {conf['COMPONENT']}\nArchitecture: {arch}\n")
     if any(new.glob(f"pool/{conf['COMPONENT']}/*/*/*.dsc")):
         sdir = suite_dir / conf["COMPONENT"] / "source"
@@ -285,18 +285,18 @@ def write_indexes(new, conf):
             f.write(data)
         (sdir / "Sources.xz").write_bytes(lzma.compress(data))
         (sdir / "Release").write_text(
-            f"Archive: {conf['SUITE']}\nOrigin: Raye\nLabel: Raye\n"
+            f"Archive: {conf['SUITE']}\nOrigin: Slate\nLabel: Slate\n"
             f"Component: {conf['COMPONENT']}\nArchitecture: source\n")
     release = subprocess.run(
         ["apt-ftparchive", *FTPARCHIVE,
-         "-o", "APT::FTPArchive::Release::Origin=Raye",
-         "-o", "APT::FTPArchive::Release::Label=Raye",
+         "-o", "APT::FTPArchive::Release::Origin=Slate",
+         "-o", "APT::FTPArchive::Release::Label=Slate",
          "-o", f"APT::FTPArchive::Release::Suite={conf['SUITE']}",
          "-o", f"APT::FTPArchive::Release::Codename={conf['SUITE']}",
          "-o", f"APT::FTPArchive::Release::Version={conf['RELEASE']}",
          "-o", f"APT::FTPArchive::Release::Architectures={conf['ARCHES']}",
          "-o", f"APT::FTPArchive::Release::Components={conf['COMPONENT']}",
-         "-o", "APT::FTPArchive::Release::Description=Raye Linux packages",
+         "-o", "APT::FTPArchive::Release::Description=SlateOS packages",
          "-o", "APT::FTPArchive::Release::Acquire-By-Hash=yes",
          "release", "."],
         cwd=suite_dir, capture_output=True, text=True, check=True).stdout
@@ -314,7 +314,7 @@ def add_by_hash(new, old, conf, now=None):
         before = old / sub / "by-hash" / "SHA256"
         if before.is_dir():
             for f in before.iterdir():
-                if f.name != raye_pages.INDEX and now - f.stat().st_mtime < BY_HASH_DAYS * 86400:
+                if f.name != slate_pages.INDEX and now - f.stat().st_mtime < BY_HASH_DAYS * 86400:
                     shutil.copy2(f, dest / f.name)
         for name in ("Packages", "Packages.gz", "Packages.xz"):
             path = new / sub / name
@@ -440,7 +440,7 @@ def build(debs, out, conf, signed=True, keyring=rp.KEYRING, dscs=(), report=None
     if signed:
         sign(suite_dir, conf, keyring)
     # last: the folder pages are not apt indexes, Release must not name them
-    raye_pages.write_folder_pages(new)
+    slate_pages.write_folder_pages(new)
     problems = rp.audit_tree(new, conf["SUITE"], keyring, signed=signed)
     if problems:
         shutil.rmtree(new, ignore_errors=True)

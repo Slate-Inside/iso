@@ -2,7 +2,7 @@
 
 ## The problem
 
-`raye-run-windows` picks a space only from the installer's file name: a
+`slate-run-windows` picks a space only from the installer's file name: a
 profile's `match=` globs, otherwise a new space named after the file.
 `vst-plugins.profile` sends `surge-xt-* dexed-* tal-* valhallasupermassivewin_*.exe
 vital* *vst*` to `fl-studio`. Every other plugin setup (`setup-the-glue-v1-7-10.exe`,
@@ -14,7 +14,7 @@ hand with `WINEPREFIX`.
 ## What changes
 
 1. **Content, not only the name.** A new tool,
-   `/usr/libexec/raye-windows-plugin-kind FILE`, reads the installer without
+   `/usr/libexec/slate-windows-plugin-kind FILE`, reads the installer without
    running it and answers `yes`, `maybe` or `no`.
    - `yes`: the file name or the installer's version details
      (CompanyName, ProductName, FileDescription), or an MSI's own tables,
@@ -38,21 +38,21 @@ hand with `WINEPREFIX`.
    that space now has `Common Files\VST3`, `CLAP`, `VST2`, `Avid\...\Plug-Ins`
    or a `*VST*Plugins` folder (a ready space has none of these), the person
    is asked once whether to install it again into FL Studio's space. On yes,
-   the space this setup made is removed with `raye-windows remove-space` and
+   the space this setup made is removed with `slate-windows remove-space` and
    the setup runs again in `fl-studio`, with the same switches and a clean
    Wine environment. A space that already existed is never offered for
    removal.
-4. **Install into a space.** `raye-run-windows --space SPACE --setup FILE
+4. **Install into a space.** `slate-run-windows --space SPACE --setup FILE
    [--args ARGS]` runs a setup in an existing space, whatever its name would
    have chosen. Dolphin gets **Install into a Windows space…** on .exe and
-   .msi files (`/usr/share/kio/servicemenus/raye-windows-install-into.desktop`).
+   .msi files (`/usr/share/kio/servicemenus/slate-windows-install-into.desktop`).
    It lists the existing spaces by their program's name, for example "FL
    Studio (fl-studio)". A KDE service menu is static, so the list is a
    question, not a submenu.
 5. **Double-click a plugin file.** A bare `.dll` goes into
    `Program Files\VstPlugins`, `.vst3` into `Common Files\VST3`, and `.clap`
    into `Common Files\CLAP` in the plugin host's space. The `.vst3` and `.clap`
-   MIME types are registered to open with `raye-run-windows`; a VST3 bundle
+   MIME types are registered to open with `slate-run-windows`; a VST3 bundle
    directory is copied whole.
 6. **Libraries stay with their plugin.** Native Access, Kontakt, iLok and
    Arturia Software Center count as `yes`, so a manager and the libraries it
@@ -63,20 +63,20 @@ hand with `WINEPREFIX`.
 
 | File | Change |
 |---|---|
-| `packages/raye-base/release/windows/raye-run-windows` | content detection, question, safety net, `--space … --setup` |
-| `packages/raye-base/release/windows/raye-windows-plugin-kind` | new: the detector |
-| `packages/raye-base/release/windows/raye-windows-install-into` (+ `.desktop`) | new: Dolphin "Install into" |
-| `packages/raye-base/release/windows/profiles/vst-plugins.profile` | `detect="plugins"` |
-| `packages/raye-base/debian/raye-release-paths` | ships the three new files |
+| `packages/slate-base/release/windows/slate-run-windows` | content detection, question, safety net, `--space … --setup` |
+| `packages/slate-base/release/windows/slate-windows-plugin-kind` | new: the detector |
+| `packages/slate-base/release/windows/slate-windows-install-into` (+ `.desktop`) | new: Dolphin "Install into" |
+| `packages/slate-base/release/windows/profiles/vst-plugins.profile` | `detect="plugins"` |
+| `packages/slate-base/debian/slate-release-paths` | ships the three new files |
 | `release/windows/tests/test_run_windows.py`, `test_plugin_kind.py`, `test_install_into.py`, `test_shipped_profiles.py` | tests |
-| `release/windows/raye-windows.xml`, `mimeapps.list`, `raye-run-windows.desktop` | double-click associations for `.vst3` and `.clap` |
+| `release/windows/slate-windows.xml`, `mimeapps.list`, `slate-run-windows.desktop` | double-click associations for `.vst3` and `.clap` |
 | `release/windows/tests/test_plugin_file_types.py` | association tests |
 
 ## Not in this change
 
 - **Moving an installed program to another space** (Store or Settings
   button). That code lives in `store/` (`store/windows/lib/spaces.h`,
-  `raye-store-windows`), not in `iso`. A move has to run the uninstaller in
+  `slate-store-windows`), not in `iso`. A move has to run the uninstaller in
   the old space and the setup again in the new one, because registry keys
   and Wine paths are tied to the space. Copying `drive_c` folders is not
   enough. The `--space … --setup` form added here is the piece that button
@@ -87,17 +87,17 @@ hand with `WINEPREFIX`.
 Automated tests:
 
 ```
-cd packages/raye-base
+cd packages/slate-base
 python3 -I -m unittest discover -s release/windows/tests
 python3 -I -m pytest -q debian/
 ```
 
-By hand, on a Raye with FL Studio installed (use free plugins or ones you
+By hand, on a Slate with FL Studio installed (use free plugins or ones you
 own):
 
 1. A setup whose name says nothing (Surge XT renamed `setup.exe`; a vendor
    setup such as FabFilter's) goes straight to `fl-studio`, with no question.
-   `ls ~/.local/share/raye/windows/` shows no new space.
+   `ls ~/.local/share/slate/windows/` shows no new space.
 2. `free-reverb-setup.exe` (a `maybe`) asks once. **Into FL Studio** puts it
    there. **Its own space** makes its own space and does not ask again.
 3. A plugin setup that slips through and puts in a VST3 asks after it

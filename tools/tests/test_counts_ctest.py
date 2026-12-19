@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""The ctest counter of raye-tests, on the four shapes ctest prints.
+"""The ctest counter of slate-tests, on the four shapes ctest prints.
 
     python3 -I -B -m unittest discover -s tools/tests
 
@@ -23,11 +23,11 @@ import pathlib
 import unittest
 
 TOOLS = pathlib.Path(__file__).resolve().parent.parent
-LAUNCHER = TOOLS / "raye-tests"
+LAUNCHER = TOOLS / "slate-tests"
 
 
 def launcher():
-    loader = importlib.machinery.SourceFileLoader("raye_tests_mod", str(LAUNCHER))
+    loader = importlib.machinery.SourceFileLoader("slate_tests_mod", str(LAUNCHER))
     spec = importlib.util.spec_from_loader(loader.name, loader)
     mod = importlib.util.module_from_spec(spec)
     loader.exec_module(mod)

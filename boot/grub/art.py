@@ -4,15 +4,15 @@
 # Boot the signed GRUB refuses every font that is not built into it, so
 # a theme can only show Inter through PNGs (pictures still load).
 #
-#   themes/raye/title.png      "Raye Linux"
-#   themes/raye/release.png    the line under it: the release people read,
+#   themes/slate/title.png      "SlateOS"
+#   themes/slate/release.png    the line under it: the release people read,
 #                              from ../../tools/release_name.py ("1.0 Beta
 #                              Sundog"; VERSION and release-names)
-#   themes/raye/hint.png       how to use the menu
-#   themes/raye/icons/*.png    one picture per menu entry, named after
+#   themes/slate/hint.png       how to use the menu
+#   themes/slate/icons/*.png    one picture per menu entry, named after
 #                              its --class in grub.cfg
-#   themes/raye/timer_c.png    the countdown bar, empty and filled: GRUB
-#   themes/raye/timer_fill_c.png  draws a progress bar at least one text
+#   themes/slate/timer_c.png    the countdown bar, empty and filled: GRUB
+#   themes/slate/timer_fill_c.png  draws a progress bar at least one text
 #                              line high, so the thin bar is a stripe in
 #                              the middle of a taller picture
 #
@@ -28,7 +28,7 @@ import os
 from PIL import Image, ImageDraw, ImageFont, PngImagePlugin
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-OUT = os.path.join(HERE, "themes", "raye")
+OUT = os.path.join(HERE, "themes", "slate")
 RELEASE_TOOL = os.path.join(HERE, "..", "..", "tools", "release_name.py")
 INTER = "/usr/share/fonts/opentype/inter"
 
@@ -44,9 +44,9 @@ ROW_W, ROW_H, INSET = 340, 44, 4
 LINE_W = 480
 TIMER_H = 28       # the height GRUB gives the progress bar
 ENTRIES = {
-    "raye-install": "Install Raye Linux",
-    "raye-safe": "Safe graphics",
-    "raye-firmware": "UEFI firmware settings",
+    "slate-install": "Install SlateOS",
+    "slate-safe": "Safe graphics",
+    "slate-firmware": "UEFI firmware settings",
 }
 SCALE = 4
 
@@ -99,9 +99,9 @@ def main() -> None:
     spec.loader.exec_module(tool)
     release = tool.release()[2]
 
-    line("Raye Linux", "SemiBold", 30, TEXT).save(os.path.join(OUT, "title.png"), optimize=True)
+    line("SlateOS", "SemiBold", 30, TEXT).save(os.path.join(OUT, "title.png"), optimize=True)
     info = PngImagePlugin.PngInfo()
-    info.add_text("Raye-Release", release)
+    info.add_text("Slate-Release", release)
     line(release, "Regular", 17, SECONDARY).save(
         os.path.join(OUT, "release.png"), optimize=True, pnginfo=info)
     line("Choose with ↑ and ↓, then press Enter", "Regular", 15, QUIET).save(

@@ -1,21 +1,21 @@
-# Raye Linux 1.0 Beta Sundog
+# SlateOS 1.0 Beta Sundog
 
-The second beta of Raye Linux 1.0, out November 21, 2026. It brings a
+The second beta of SlateOS 1.0, out November 21, 2026. It brings a
 second desktop you can pick, a Windows 10 look, your files from Windows,
 an automatic game mode and many fixes. It is still a beta: install it on a
 spare computer or next to your current system, not on the only machine you
 depend on.
 
-Français : https://dl.rayelinux.com/iso/1.0-beta/release-notes-1.0-beta.fr.md
+Français : https://dl.slateos.invalid/iso/1.0-beta/release-notes-1.0-beta.fr.md
 
 ## Update or install
 
-- **Already on Raye (0.5 Beta or 1.0 Beta Brocken)?** You don't need the new
-  download. Raye Update brings Sundog by itself. To get it now, open
-  Settings > Raye Update and click Check for updates, then restart when it
+- **Already on Slate (0.5 Beta or 1.0 Beta Brocken)?** You don't need the new
+  download. Slate Update brings Sundog by itself. To get it now, open
+  Settings > Slate Update and click Check for updates, then restart when it
   asks. The update installs while the PC restarts; leave it on until the
   desktop is back.
-- **New install:** download the image from https://rayelinux.com/en/download/,
+- **New install:** download the image from https://slateos.invalid/en/download/,
   check it, and write it to a USB stick of 8 GB or more with Rufus (DD Image
   mode) or balenaEtcher. Start the computer from the stick (often F12, F11,
   F8 or Esc at power on).
@@ -23,7 +23,7 @@ Français : https://dl.rayelinux.com/iso/1.0-beta/release-notes-1.0-beta.fr.md
 ## New in 1.0 Beta Sundog
 
 - **Pick your desktop.** Setup asks which desktop you want: KDE Plasma (the
-  Raye desktop you know) or Hyprland, a lighter tiling desktop with the same
+  Slate desktop you know) or Hyprland, a lighter tiling desktop with the same
   taskbar, Start menu, quick settings and notifications. Settings >
   Personalization > Desktop environment switches between them in a few
   seconds, without a password, and your open apps come back. The sign-in
@@ -37,8 +37,8 @@ Français : https://dl.rayelinux.com/iso/1.0-beta/release-notes-1.0-beta.fr.md
   Windows, copies Documents, Pictures, Music, Videos, Downloads and the
   Desktop of each Windows account, with the wallpaper and browser favorites.
   Windows is only read, never changed, and every file is checked after the
-  copy. When you install Raye next to Windows, you are offered this after
-  the first sign-in. When Raye replaces another system, it now also keeps
+  copy. When you install Slate next to Windows, you are offered this after
+  the first sign-in. When Slate replaces another system, it now also keeps
   your wallpaper, saved Wi-Fi networks, your Firefox or Chrome profile and
   your Flatpak apps.
 - **Game Mode turns on by itself** while a Steam, Store or Windows game
@@ -61,14 +61,14 @@ Français : https://dl.rayelinux.com/iso/1.0-beta/release-notes-1.0-beta.fr.md
   server in your country first, with the others as backup.
 - **Less memory.** About 850 MB at idle, down from about 1 GB. The Store,
   Settings, Clock, Task Manager and File Explorer use clearly less.
-- **Raye Store:** Affinity, TikTok LIVE Studio and rekordbox, and searching
+- **Slate Store:** Affinity, TikTok LIVE Studio and rekordbox, and searching
   for a DJ app also shows Mixxx. 14 more Windows programs, each one
   installed and tried first (foobar2000, ShareX, WinMerge, SumatraPDF,
   iTunes, the EA app and more). The Library lists only the apps you
   installed, Get updates installs app updates right away, the Store has its
   own settings page and Windows-style keyboard shortcuts (F1 lists them).
   Synaptic is gone: the Store does its job.
-- **Windows programs** open and save files with Raye's own window, starting
+- **Windows programs** open and save files with Slate's own window, starting
   in Documents. They see your webcam, get a built-in MIDI synth and a Print
   to PDF printer, and get what they need the first time they start (Visual
   Basic 6, .NET 6 to 9 and more). Task Manager shows each one under its own
@@ -77,7 +77,7 @@ Français : https://dl.rayelinux.com/iso/1.0-beta/release-notes-1.0-beta.fr.md
   hardware address, and encrypted DNS is one click away in the network
   properties. OpenVPN files (.ovpn) can be added in Settings > VPN.
 - **Sleep that doesn't break things.** If a PC does not wake up from sleep
-  twice in a row, Raye turns sleep off and says so; closing the lid then
+  twice in a row, Slate turns sleep off and says so; closing the lid then
   locks the PC and turns off the screen. Settings > System > Power turns it
   back on.
 - **Clock** alarms wake the PC from sleep when the PC allows it, and say so
@@ -87,7 +87,7 @@ Français : https://dl.rayelinux.com/iso/1.0-beta/release-notes-1.0-beta.fr.md
   disturb during set hours, smaller taskbar buttons, find the pointer with
   Ctrl, a keyboard layout per window, spelling, and more.
 - **Setup** says when the processor is too old for some apps and games
-  (without stopping the install), Try Raye never touches the PC's own swap,
+  (without stopping the install), Try Slate never touches the PC's own swap,
   and the new system uses the Ubuntu server of the country you pick.
 - **Smaller fixes:** taskbar buttons, Start and the clock take clicks right
   to the screen edge and corners, maximize no longer glitches, the Merge
@@ -103,32 +103,32 @@ Français : https://dl.rayelinux.com/iso/1.0-beta/release-notes-1.0-beta.fr.md
 - Hyprland is new in this beta and was tested mostly in virtual machines.
   After switching desktops with automatic sign-in, the password store
   (KWallet) may stay locked until you unlock it.
-- The new Raye kernel is not in this beta yet; it comes in a later update.
+- The new Slate kernel is not in this beta yet; it comes in a later update.
 - The release name does not show in the boot menu yet, only in Settings >
   About and on the sign-in screen.
 - On a PC updated from an earlier beta, Synaptic can show under "Recently
-  added" in Start for about 15 minutes, until Raye Update removes it.
+  added" in Start for about 15 minutes, until Slate Update removes it.
 - In the Store Library, Get updates says nothing when there is nothing to
   update.
 - Some older AMD cards (RX 400 and 500 series) can still start at a low
   resolution with low frame rates on some PCs. We are still working on it.
 - Not every Windows program runs, and apps built only for the Microsoft
-  Store cannot run at all. Programs that also exist for Raye (Discord,
-  Steam) are better installed from the Raye Store.
+  Store cannot run at all. Programs that also exist for Slate (Discord,
+  Steam) are better installed from the Slate Store.
 
 ## Report a problem
 
-Tell us on Discord, https://discord.gg/rayelinux, or write to
-bonjour@rayelinux.com. Say what computer you have, what you did, what you
+Tell us on Discord, https://www.slateos.invalid/discord, or write to
+bonjour@slateos.invalid. Say what computer you have, what you did, what you
 expected and what happened. A photo of the screen helps.
 
-## Before: Raye Linux 1.0 Beta Brocken (November 19, 2026)
+## Before: SlateOS 1.0 Beta Brocken (November 19, 2026)
 
-The first beta of Raye Linux 1.0: a desktop laid out like Windows 11, drawn
-in Raye's own colors, with updates that install themselves. It is a beta.
+The first beta of SlateOS 1.0: a desktop laid out like Windows 11, drawn
+in Slate's own colors, with updates that install themselves. It is a beta.
 Install it on a spare computer or next to your current system, not on the
 only machine you depend on. A 0.5 Beta already installed gets all of this
-through Raye Update; the new installer only matters for new installs.
+through Slate Update; the new installer only matters for new installs.
 
 ### New in 1.0 Beta Brocken
 
@@ -140,47 +140,47 @@ through Raye Update; the new installer only matters for new installs.
   NVIDIA Control Panel, installed with the driver and named so in Start.
 - **Settings > System > Performance options**: one choice turns animations,
   transparency and shadows off on a slow PC, or set each effect on its own.
-- **Raye Store** is much bigger: search a Windows program (Photoshop, Office,
+- **Slate Store** is much bigger: search a Windows program (Photoshop, Office,
   Battle.net...) and it finds the apps that do the same job. Steam and
   Heroic are up front, and Steam Play is on for every game once the Store
   installs Steam. TeamViewer, Mullvad VPN and balenaEtcher were added.
-- **Reviews in the Raye Store**: each app's page shows its stars and what
+- **Reviews in the Slate Store**: each app's page shows its stars and what
   people say about it, and once an app is installed you can rate it and
   write your own review. Reviews are shared with other Linux app stores.
 - **.deb files** install with a double-click, in a small window that fetches
   what they need and explains any problem in plain words.
 - **Windows programs** get the fonts they ask for, start in their own
   folder, and 32-bit games can use 4 GB of memory. Microsoft Store packages
-  (.msix, .appx) open with Raye, or say plainly why they can't.
+  (.msix, .appx) open with Slate, or say plainly why they can't.
 - **File Explorer**: the mouse wheel scrolls three lines per notch like
   Windows, copies to a USB drive show what is really written and finish only
   when the drive is safe to remove, and Properties and Folder options are
   clearer.
-- **Raye Update** is quieter and more reliable: Plasma updates arrive in one
+- **Slate Update** is quieter and more reliable: Plasma updates arrive in one
   set, a file that fails to download is simply tried again later, checking
   for updates no longer hangs for minutes when a server goes quiet, and
   Settings shows the download speed, the time left and each update's status.
 - **Faster start**: no boot menu wait while starts go well, smaller start-up
   files, and helpers for older programs start only when one needs them.
 - **Older graphics cards**: if the desktop fails to show twice in a row,
-  Raye switches to a simpler display mode by itself.
+  Slate switches to a simpler display mode by itself.
 - **The installer** can install next to another Linux (it can make ext4 and
   btrfs partitions smaller), works on PCs started in BIOS mode, and asks
   before it erases a disk, deletes a partition or makes one smaller. The USB
   menu has "Check the USB stick for errors", and a stick written badly says
   so instead of a cryptic error.
-- **Try Raye Linux without installing**: the USB menu has a new choice that
+- **Try SlateOS without installing**: the USB menu has a new choice that
   opens the desktop straight from the stick, without Setup popping up.
   Nothing on the PC changes.
-- **Replace and keep your files**: when Raye replaces Windows or another
+- **Replace and keep your files**: when Slate replaces Windows or another
   system, Setup can bring your Desktop, Documents, Downloads, Music,
   Pictures and Videos along. It checks there is room first and asks before
   it deletes anything.
-- **Virtual machines**: Raye now comes with the VirtualBox and VMware guest
+- **Virtual machines**: Slate now comes with the VirtualBox and VMware guest
   tools, and the PC stays awake while Setup installs.
 - **The web apps** you install from your browser and pin to the taskbar keep
   their own icon and name.
 - Ctrl+Win+Enter turns the screen reader on or off.
 
-Raye Linux is based on Ubuntu. It is not affiliated with or endorsed by
+SlateOS is based on Ubuntu. It is not affiliated with or endorsed by
 Canonical Ltd.

@@ -1,7 +1,7 @@
-# Installed on top of raye-desktop in the live image. The installer
+# Installed on top of slate-desktop in the live image. The installer
 # removes the live-only ones (casper, calamares) from the new system.
-raye-desktop
-calamares-settings-raye
+slate-desktop
+calamares-settings-slate
 casper
 language-pack-en
 language-pack-fr
@@ -9,7 +9,7 @@ language-pack-kde-en
 language-pack-kde-fr
 language-pack-gnome-fr
 hunspell-fr
-# Spanish, German, Brazilian Portuguese and Italian: Raye is written in
+# Spanish, German, Brazilian Portuguese and Italian: Slate is written in
 # them, so Setup offers them, and an install has no network to fetch them
 language-pack-es
 language-pack-kde-es
@@ -74,7 +74,7 @@ kde-config-flatpak
 btrfs-assistant
 udisks2-btrfs
 
-# Qt programs that are not ours follow the Raye look (to be restyled)
+# Qt programs that are not ours follow the Slate look (to be restyled)
 adwaita-qt
 adwaita-qt6
 
@@ -92,6 +92,6 @@ libxml-libxml-perl
 # `BindsTo=dev-virtio\x2dports-org.qemu.guest_agent.0.device`, so without
 # that virtio-serial port -- which a laptop does not have -- systemd
 # cannot start it at all. 3.8 MB on a 2.96 GB image, and this beta exists
-# to be tried, which for many people means in a VM. Raye already tunes
-# for that case (release/tuning/raye-vm-cursor).
+# to be tried, which for many people means in a VM. Slate already tunes
+# for that case (release/tuning/slate-vm-cursor).
 qemu-guest-agent

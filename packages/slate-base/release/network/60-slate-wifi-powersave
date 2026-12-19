@@ -1,0 +1,6 @@
+#!/bin/sh
+# NetworkManager: Wi-Fi connected and its power saving set off again. A
+# laptop on battery turns it back on (slate-power-tune).
+[ "${2:-}" = up ] || exit 0
+[ -d "/sys/class/net/${1:-none}/wireless" ] || exit 0
+exec /usr/libexec/slate-power-tune wifi-up "$1"

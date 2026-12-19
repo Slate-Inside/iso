@@ -1,0 +1,12 @@
+PRETTY_NAME="SlateOS 2.0"
+NAME="SlateOS"
+VERSION_ID="2.0"
+VERSION="2.0"
+VERSION_CODENAME=resolute
+ID=slate
+ID_LIKE="ubuntu debian"
+HOME_URL="https://github.com/Slate-Inside"
+SUPPORT_URL="https://github.com/Slate-Inside/handbook"
+BUG_REPORT_URL="https://github.com/Slate-Inside/releases/issues"
+LOGO=slate-eye
+UBUNTU_CODENAME=resolute

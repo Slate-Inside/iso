@@ -43,7 +43,7 @@
 set -uo pipefail
 here=$(cd "$(dirname "$0")/.." && pwd)
 BUILD=$here/build.sh
-PIN_NAME=99raye-build-kernel
+PIN_NAME=99slate-build-kernel
 
 fail=0
 err() { echo "FAIL: $*"; fail=1; }
@@ -113,7 +113,7 @@ check_the_priority_allows_a_downgrade() {
 
 # A version written out here would outlive the archive problem and freeze
 # every later image on an old kernel, in silence. The name of the meta comes from
-# what raye-system depends on, the version from what apt can install.
+# what slate-system depends on, the version from what apt can install.
 check_no_kernel_version_is_written_out() {
     local hits
     hits=$(sed 's/#.*//' "$1" | grep -nE '[0-9]+\.[0-9]+\.[0-9]+-[0-9]+\.[0-9]+' | grep -i 'linux\|kernel\|pin')
@@ -166,7 +166,7 @@ PY
     # 4. a version written out -- as CODE, not in a comment. The first
     #    injection put it in a trailing comment, which the check strips on
     #    purpose, so the self-test failed while the check was right.
-    sed 's|^KERNEL_PIN=.*|KERNEL_PIN=etc/apt/preferences.d/99raye-build-kernel\nLINUX_FALLBACK=linux-generic-hwe-26.04=7.0.0-42.42|' \
+    sed 's|^KERNEL_PIN=.*|KERNEL_PIN=etc/apt/preferences.d/99slate-build-kernel\nLINUX_FALLBACK=linux-generic-hwe-26.04=7.0.0-42.42|' \
         "$BUILD" > "$t/version-en-dur.sh"
     (fail=0; check_no_kernel_version_is_written_out "$t/version-en-dur.sh"; exit $fail) >/dev/null &&
         { echo "self-test: version en dur non attrapee"; ok_all=0; }

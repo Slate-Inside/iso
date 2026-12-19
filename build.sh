@@ -1,22 +1,22 @@
 #!/bin/bash
 #
-# Builds the Raye Linux live ISO.
+# Builds the SlateOS live ISO.
 #
 #   sudo ./build.sh                 everything
-#   sudo ./build.sh packages        only rebuild and republish the Raye packages
+#   sudo ./build.sh packages        only rebuild and republish the Slate packages
 #   sudo ./build.sh iso             only redo the ISO from the existing tree
 #   sudo ./build.sh compiled        only build the compiled packages, to test them
 #
 # Runs on a Debian 13 build machine with mmdebstrap, aptly, xorriso,
-# squashfs-tools and mtools. The other Raye repos (theme, installer) are
+# squashfs-tools and mtools. The other Slate repos (theme, installer) are
 # expected next to this one. Output goes to $OUT (default ./out).
-# KERNEL_DEBS=<folder> puts the Raye kernel built by the kernel repo into
+# KERNEL_DEBS=<folder> puts the Slate kernel built by the kernel repo into
 # the image, so Settings can switch to it without a network.
-# WINE_DEBS=<folder> brings raye-wine, built by the wine repo (./build.sh
-# there, out/, the default). raye-windows-apps depends on it, and a Wine
+# WINE_DEBS=<folder> brings slate-wine, built by the wine repo (./build.sh
+# there, out/, the default). slate-windows-apps depends on it, and a Wine
 # build takes far longer than an image, so it is made on its own and the
 # image refuses to go on without it.
-# DESKTOP_DEBS=<folder> brings the Raye desktop packages built by the
+# DESKTOP_DEBS=<folder> brings the Slate desktop packages built by the
 # desktop repo (./build.sh there, out/). The image INSTALLS these, unlike
 # the kernel, which it only carries: the shell package holds the default
 # layout and the desktop's own bindings, and the look-and-feel package no
@@ -24,7 +24,7 @@
 # build refuses to go on rather than make such an image.
 #
 # What it does:
-#   1. builds the Raye .debs and publishes them in the signed apt repo
+#   1. builds the Slate .debs and publishes them in the signed apt repo
 #   2. bootstraps resolute with mmdebstrap and installs the desktop
 #   3. cleans the tree up, packs it into casper's squashfs
 #   4. lays out the ISO with the signed shim and the CD GRUB, and writes
@@ -38,13 +38,13 @@ version=$(cat "$here/VERSION")
 stamp=$(date +%Y%m%d)
 
 OUT=${OUT:-$here/out}
-WORK=${WORK:-/var/tmp/raye-build}
+WORK=${WORK:-/var/tmp/slate-build}
 MIRROR=${MIRROR:-http://archive.ubuntu.com/ubuntu}
 PROXY=${PROXY-http://127.0.0.1:3142}       # apt-cacher-ng, empty to skip
 LOCAL_REPO=${LOCAL_REPO:-0}                 # 1: no aptly, packages go in straight
-DESKTOP_DEBS=${DESKTOP_DEBS:-}              # the Raye desktop packages, see above
-WINE_DEBS=${WINE_DEBS:-$src/wine/out}       # raye-wine, see above
-PROTON_DEBS=${PROTON_DEBS:-}                # raye-proton, see add_proton_debs
+DESKTOP_DEBS=${DESKTOP_DEBS:-}              # the Slate desktop packages, see above
+WINE_DEBS=${WINE_DEBS:-$src/wine/out}       # slate-wine, see above
+PROTON_DEBS=${PROTON_DEBS:-}                # slate-proton, see add_proton_debs
 # no cache running here: go to the mirror directly
 if [ -n "$PROXY" ] && ! curl -fs -o /dev/null --max-time 3 "$PROXY/acng-report.html"; then
     PROXY=""
@@ -53,7 +53,7 @@ SUITE=resolute
 # named on purpose: mmdebstrap only guesses it when distro-info-data
 # happens to be installed on the build machine
 UBUNTU_KEYRING=/usr/share/keyrings/ubuntu-archive-keyring.gpg
-GPG_KEY=${GPG_KEY:-E00515536D1382C4ABB31485A5B09A59F05E0DA0}  # signing subkey of the archive key
+GPG_KEY=${GPG_KEY:-AA3688B2A835B51C0F7AD805A24EB2629C501567}  # signing subkey of the archive key
 # This was `export GNUPGHOME=...`, and exporting it broke the build.
 #
 # It is wanted by exactly one step -- signing the ISO's .sha256 -- and the
@@ -61,11 +61,11 @@ GPG_KEY=${GPG_KEY:-E00515536D1382C4ABB31485A5B09A59F05E0DA0}  # signing subkey o
 # Exported, it reached every subprocess of the whole build, and gpg refuses to
 # START when GNUPGHOME names a directory that is not there:
 #
-#     gpg: Fatal: /var/lib/raye-release/gnupg: directory does not exist!   rc=2
+#     gpg: Fatal: /var/lib/slate-release/gnupg: directory does not exist!   rc=2
 #
 # That is fatal even for `--show-keys`, which reads nothing but the file it is
 # handed. So any gpg ANYWHERE in the build failed -- and on 2026-11-07 that
-# was raye-update's own keyring tests, in a package that has nothing to do
+# was slate-update's own keyring tests, in a package that has nothing to do
 # with signing. The image could not be built at all.
 #
 # It is therefore NOT exported: the two steps that sign set it per command.
@@ -76,20 +76,20 @@ root=$WORK/chroot
 devroot=${DEVROOT:-/srv/resolute-dev}       # resolute tree for compiled packages
 iso=$WORK/iso
 # VERSION and release-names are the one place the release people read is
-# written; tools/release_name.py writes it into os-release, Raye Setup and
+# written; tools/release_name.py writes it into os-release, Slate Setup and
 # the rest. Refuse to build an image where one of them says something else.
 python3 -B "$here/tools/release_name.py" --check ||
     { echo "build.sh: the release is not the same everywhere (tools/release_name.py --write)" >&2; exit 1; }
 # VERSION is what people read ("0.5 Beta"); files and labels get it
-# squeezed: raye-0.5-beta-<date>-amd64.iso, volume RAYE_0_5_BETA.
+# squeezed: slate-0.5-beta-<date>-amd64.iso, volume SLATE_0_5_BETA.
 # The release name (release-names) is only in os-release and friends.
-name=raye-$(tr 'A-Z ' 'a-z-' <<<"$version")-$stamp-amd64
-volume=$(tr 'a-z. ' 'A-Z__' <<<"RAYE $version")
+name=slate-$(tr 'A-Z ' 'a-z-' <<<"$version")-$stamp-amd64
+volume=$(tr 'a-z. ' 'A-Z__' <<<"SLATE $version")
 
 say() { printf '\n\033[1;35m==>\033[0m %s\n' "$*"; }
 die() { printf 'build.sh: %s\n' "$*" >&2; exit 1; }
 
-# The Raye desktop packages are needed as soon as the look-and-feel package
+# The Slate desktop packages are needed as soon as the look-and-feel package
 # has stopped carrying a default layout: from then on the shell package is
 # the only place a new account's desktop comes from. Reading the theme tree
 # rather than a flag keeps the two in step by itself -- put a layout back
@@ -101,7 +101,7 @@ desktop_debs_needed() {
 add_desktop_debs() {
     local debs=$1 deb found=0
     if [ -n "$DESKTOP_DEBS" ]; then
-        for deb in "$DESKTOP_DEBS"/*+raye*.deb; do
+        for deb in "$DESKTOP_DEBS"/*+slate*.deb; do
             [ -e "$deb" ] || continue
             case "$deb" in *-dbgsym_*|*.ddeb) continue ;; esac
             cp "$deb" "$debs/"
@@ -109,49 +109,49 @@ add_desktop_debs() {
         done
     fi
     if [ "$found" -eq 0 ] && desktop_debs_needed; then
-        die "the Raye desktop packages are missing, and this image must not be built without them.
-    raye/theme ships no look-and-feel layout any more, so a new account would be
+        die "the Slate desktop packages are missing, and this image must not be built without them.
+    slate/theme ships no look-and-feel layout any more, so a new account would be
     handed no desktop layout at all and would start with no taskbar. Build them
     and pass the folder:
         (cd $src/desktop && ./build.sh) && DESKTOP_DEBS=$src/desktop/out $0 $*"
     fi
-    [ "$found" -eq 0 ] || echo "$found Raye desktop package(s) added"
+    [ "$found" -eq 0 ] || echo "$found Slate desktop package(s) added"
 }
 
 add_wine_debs() {
     local debs=$1 deb found=0
-    # raye-wine comes in parts (raye-wine-i386, -mono, ...); take them all
-    for deb in "$WINE_DEBS"/raye-wine*_*.deb; do
+    # slate-wine comes in parts (slate-wine-i386, -mono, ...); take them all
+    for deb in "$WINE_DEBS"/slate-wine*_*.deb; do
         [ -e "$deb" ] || continue
         cp "$deb" "$debs/"
-        case ${deb##*/} in raye-wine_*) found=$((found + 1)) ;; esac
+        case ${deb##*/} in slate-wine_*) found=$((found + 1)) ;; esac
     done
-    [ "$found" -gt 0 ] || die "raye-wine is missing: raye-windows-apps needs it. Build it and pass the folder:
+    [ "$found" -gt 0 ] || die "slate-wine is missing: slate-windows-apps needs it. Build it and pass the folder:
         (cd $src/wine && ./build.sh) && WINE_DEBS=$src/wine/out $0 $*"
-    echo "raye-wine added"
+    echo "slate-wine added"
 }
 
-# raye-gaming depends on raye-proton, built from GE-Proton in its own
-# container (packages/raye-proton, hours and ~80 GB): like raye-wine, it is
+# slate-gaming depends on slate-proton, built from GE-Proton in its own
+# container (packages/slate-proton, hours and ~80 GB): like slate-wine, it is
 # made apart and dropped in PROTON_DEBS; the image refuses to go on without it.
 add_proton_debs() {
     local debs=$1 deb found=0
-    for deb in "$PROTON_DEBS"/raye-proton_*.deb; do
+    for deb in "$PROTON_DEBS"/slate-proton_*.deb; do
         [ -e "$deb" ] || continue
         cp "$deb" "$debs/"
         found=$((found + 1))
     done
-    [ "$found" -gt 0 ] || die "raye-proton is missing: raye-gaming needs it. Build it (packages/raye-proton) and pass the folder in PROTON_DEBS"
-    echo "raye-proton added"
+    [ "$found" -gt 0 ] || die "slate-proton is missing: slate-gaming needs it. Build it (packages/slate-proton) and pass the folder in PROTON_DEBS"
+    echo "slate-proton added"
 }
 
 # The image must hold the very file apt is offered for a version it already
-# has. A package whose version did not move (raye-account, raye-archive,
-# raye-scx) is built again by every image build, and the new build is never
+# has. A package whose version did not move (slate-account, slate-archive,
+# slate-scx) is built again by every image build, and the new build is never
 # the same file: apt then knows two packages under one version, and the
 # first check of a fresh install offered them as updates, a restart included
-# (1.0 Beta Sundog on VM 130, 2026-11-20: "raye-account 0.5.4~beta1 ->
-# 0.5.4~beta1", "raye-scx 1.1.4-1 -> 1.1.4-1"). PUBLISHED_DEBS=<folder> holds
+# (1.0 Beta Sundog on VM 130, 2026-11-20: "slate-account 0.5.4~beta1 ->
+# 0.5.4~beta1", "slate-scx 1.1.4-1 -> 1.1.4-1"). PUBLISHED_DEBS=<folder> holds
 # the .deb files of the published archive: a build of a package, version and
 # architecture found there is replaced by the published file. A package
 # whose code changed without a new version is publish-repo's to refuse; here
@@ -183,11 +183,11 @@ prefer_published() {
 
 # Packages with compiled code are built against resolute's libraries, in
 # a resolute tree of their own; the plain ones are built on the host.
-# archive comes before files, which builds against libraye-archive-dev
-# account: raye-desktop depends on raye-account (Raye account, since 0.5.4)
-# raye-scx (game mode's scheduler) needs packages/raye-scx/upstream, which
+# archive comes before files, which builds against libslate-archive-dev
+# account: slate-desktop depends on slate-account (Slate account, since 0.5.4)
+# slate-scx (game mode's scheduler) needs packages/slate-scx/upstream, which
 # fetch-scx.sh fills once; the build itself does not touch the network.
-compiled_sources() { echo "$src/installer $src/settings $src/store $src/theme $src/archive $src/files $src/apps $src/account $src/community $here/packages/raye-scx"; }
+compiled_sources() { echo "$src/installer $src/settings $src/store $src/theme $src/archive $src/files $src/apps $src/account $src/community $here/packages/slate-scx"; }
 
 make_devroot() {
     [ -x "$devroot/usr/bin/dpkg-buildpackage" ] && return
@@ -211,16 +211,16 @@ build_compiled() {
     mkdir -p "$devroot/build"
     cp -a "$dir" "$devroot/build/"
     # what this pass already built is a package source too: files needs
-    # libraye-archive-dev, which no Ubuntu mirror has
+    # libslate-archive-dev, which no Ubuntu mirror has
     mkdir -p "$devroot/build/local"
     cp "$out"/*.deb "$devroot/build/local/" 2>/dev/null || true
-    # Files keeps its own copy of the org.raye.ui colour table; its test
+    # Files keeps its own copy of the org.slate.ui colour table; its test
     # compares it with the theme's only when it can load the theme's QML.
     cp -a "$src/theme/qml" "$devroot/build/theme-qml"
     # the tree may have been made on another machine: use this one's DNS
     cp -L /etc/resolv.conf "$devroot/etc/resolv.conf"
     mount -t proc proc "$devroot/proc"
-    # A package test may need a terminal: raye-settings drives passwd on a
+    # A package test may need a terminal: slate-settings drives passwd on a
     # pty. mmdebstrap leaves dev/pts empty, so forkpty() failed with "out of
     # pty devices" and three of its tests went red here while they passed in
     # every other build tree (2026-11-08). A new devpts instance of its own,
@@ -243,16 +243,16 @@ build_compiled() {
         DEB_CFLAGS_APPEND="${DEB_CFLAGS_APPEND:-}" \
         DEB_CXXFLAGS_APPEND="${DEB_CXXFLAGS_APPEND:-}" \
         DEB_LDFLAGS_APPEND="${DEB_LDFLAGS_APPEND:-}" \
-        RAYE_THEME_QML_DIR=/build/theme-qml \
+        SLATE_THEME_QML_DIR=/build/theme-qml \
         PATH=/usr/sbin:/usr/bin:/sbin:/bin sh -ec "
             (cd /build/local && dpkg-scanpackages --multiversion . /dev/null > Packages 2>/dev/null)
-            echo 'deb [trusted=yes] file:/build/local ./' > /etc/apt/sources.list.d/raye-build-local.list
+            echo 'deb [trusted=yes] file:/build/local ./' > /etc/apt/sources.list.d/slate-build-local.list
             apt-get update -q
             cd /build/$name
             apt-get build-dep -y -q --no-install-recommends ./
-            rm -f /etc/apt/sources.list.d/raye-build-local.list
+            rm -f /etc/apt/sources.list.d/slate-build-local.list
             dpkg-buildpackage -b -us -uc
-        " || { rm -f "$devroot/etc/apt/sources.list.d/raye-build-local.list"
+        " || { rm -f "$devroot/etc/apt/sources.list.d/slate-build-local.list"
                umount "$devroot/dev/pts"; umount "$devroot/proc"; return 1; }
     umount "$devroot/dev/pts"
     umount "$devroot/proc"
@@ -260,12 +260,12 @@ build_compiled() {
 }
 
 build_packages() {
-    say "Building Raye packages"
+    say "Building Slate packages"
     local debs=$WORK/debs pkgsrc=$WORK/pkgsrc
     rm -rf "${debs:?}" "${pkgsrc:?}"
     mkdir -p "$debs" "$pkgsrc"
     # `>/dev/null` here threw away the only diagnosis there was. Measured
-    # 2026-11-07: raye-update's test step failed and the build log carried
+    # 2026-11-07: slate-update's test step failed and the build log carried
     # nothing but `make[1]: *** [debian/rules:9: override_dh_auto_test] Error
     # 1` -- pytest reports to STDOUT, so the names of the failing tests went
     # to /dev/null while only make's stderr survived. Three faithful
@@ -277,7 +277,7 @@ build_packages() {
     # own file, and a FAILURE prints the tail of it -- a build that dies has
     # earned the right to be noisy.
     local name buildlog
-    for dir in "$here/packages/raye-base" "$src/update"; do
+    for dir in "$here/packages/slate-base" "$src/update"; do
         cp -a "$dir" "$pkgsrc/"
         name=$(basename "$dir")
         buildlog=$WORK/$name.build.log
@@ -307,19 +307,19 @@ build_packages() {
         return
     fi
 
-    say "Publishing the Raye repo"
+    say "Publishing the Slate repo"
     local snap
-    snap=raye-$SUITE-$(date +%Y%m%d%H%M%S)
-    aptly repo show "raye-$SUITE" >/dev/null 2>&1 ||
-        aptly repo create -distribution=$SUITE -component=main "raye-$SUITE"
-    aptly repo add -force-replace "raye-$SUITE" "$debs" >/dev/null
-    aptly snapshot create "$snap" from repo "raye-$SUITE" >/dev/null
-    if aptly publish list -raw | grep -q "^raye $SUITE\$"; then
+    snap=slate-$SUITE-$(date +%Y%m%d%H%M%S)
+    aptly repo show "slate-$SUITE" >/dev/null 2>&1 ||
+        aptly repo create -distribution=$SUITE -component=main "slate-$SUITE"
+    aptly repo add -force-replace "slate-$SUITE" "$debs" >/dev/null
+    aptly snapshot create "$snap" from repo "slate-$SUITE" >/dev/null
+    if aptly publish list -raw | grep -q "^slate $SUITE\$"; then
         GNUPGHOME=$GPG_HOME aptly publish switch -force-overwrite \
-            -gpg-key="$GPG_KEY" $SUITE raye "$snap" >/dev/null
+            -gpg-key="$GPG_KEY" $SUITE slate "$snap" >/dev/null
     else
         GNUPGHOME=$GPG_HOME aptly publish snapshot -force-overwrite \
-            -gpg-key="$GPG_KEY" -distribution=$SUITE "$snap" raye >/dev/null
+            -gpg-key="$GPG_KEY" -distribution=$SUITE "$snap" slate >/dev/null
     fi
     echo "published $snap"
 }
@@ -380,13 +380,13 @@ configure_apt() {
     say "Setting up apt in the image"
     rm -f "${root:?}/etc/apt/sources.list" "${root:?}"/etc/apt/sources.list.d/*
     install -m644 "$here/config/ubuntu.sources" "$root/etc/apt/sources.list.d/ubuntu.sources"
-    # ubuntu.sources reads its servers from these; raye-system ships the
+    # ubuntu.sources reads its servers from these; slate-system ships the
     # same files later, apt needs them now
-    install -D -m644 "$here/packages/raye-base/release/apt/ubuntu-mirrors.list" \
+    install -D -m644 "$here/packages/slate-base/release/apt/ubuntu-mirrors.list" \
         "$root/etc/apt/mirrors/ubuntu.list"
-    install -D -m644 "$here/packages/raye-base/release/apt/ubuntu-security-mirrors.list" \
+    install -D -m644 "$here/packages/slate-base/release/apt/ubuntu-security-mirrors.list" \
         "$root/etc/apt/mirrors/ubuntu-security.list"
-    # what ubuntu.sources reads; raye-ubuntu-mirrors writes them again with
+    # what ubuntu.sources reads; slate-ubuntu-mirrors writes them again with
     # the country mirror first once the machine has a time zone. Until then
     # they are the lists above, in the same order.
     install -m644 "$root/etc/apt/mirrors/ubuntu.list" \
@@ -394,23 +394,23 @@ configure_apt() {
     install -m644 "$root/etc/apt/mirrors/ubuntu-security.list" \
         "$root/etc/apt/mirrors/ubuntu-security-nearby.list"
     # the keyring and release packages bring their own sources and pins,
-    # but they come from the Raye repo, so bootstrap that one by hand
-    install -m644 "$here/packages/raye-base/keyring/raye-archive-keyring.gpg" \
-        "$root/usr/share/keyrings/raye-archive-keyring.gpg"
+    # but they come from the Slate repo, so bootstrap that one by hand
+    install -m644 "$here/packages/slate-base/keyring/slate-archive-keyring.gpg" \
+        "$root/usr/share/keyrings/slate-archive-keyring.gpg"
     if [ "$LOCAL_REPO" = 1 ]; then
-        mkdir -p "$root/var/cache/raye-local"
-        cp "$WORK"/debs/*.deb "$WORK/debs/Packages" "$root/var/cache/raye-local/"
-        echo "deb [trusted=yes] file:/var/cache/raye-local ./" \
-            > "$root/etc/apt/sources.list.d/raye-local.list"
-        # raye-archive-keyring brings the online Raye source; during the
+        mkdir -p "$root/var/cache/slate-local"
+        cp "$WORK"/debs/*.deb "$WORK/debs/Packages" "$root/var/cache/slate-local/"
+        echo "deb [trusted=yes] file:/var/cache/slate-local ./" \
+            > "$root/etc/apt/sources.list.d/slate-local.list"
+        # slate-archive-keyring brings the online Slate source; during the
         # build the packages come from the folder above only (the online
         # repo may not exist yet, or hold other builds of the same versions)
         mkdir -p "$root/etc/dpkg/dpkg.cfg.d"
-        echo 'path-exclude=/etc/apt/sources.list.d/raye.sources' \
-            > "$root/etc/dpkg/dpkg.cfg.d/99raye-build"
+        echo 'path-exclude=/etc/apt/sources.list.d/slate.sources' \
+            > "$root/etc/dpkg/dpkg.cfg.d/99slate-build"
     else
-        install -m644 "$here/packages/raye-base/release/apt/raye.sources" \
-            "$root/etc/apt/sources.list.d/raye.sources"
+        install -m644 "$here/packages/slate-base/release/apt/slate.sources" \
+            "$root/etc/apt/sources.list.d/slate.sources"
     fi
     mkdir -p "$root/etc/apt/apt.conf.d"
     {
@@ -425,7 +425,7 @@ configure_apt() {
             # the cache only speaks http, https sources go straight out
             echo 'Acquire::https::Proxy "DIRECT";'
         fi
-    } > "$root/etc/apt/apt.conf.d/99raye-build"
+    } > "$root/etc/apt/apt.conf.d/99slate-build"
     in_root apt-get update -q
 }
 
@@ -445,19 +445,19 @@ configure_apt() {
 # find. That is why this says it in one line instead.
 #
 # The version is NOT written out here, and that is the whole point. The
-# meta's NAME is read from what raye-system depends on, and the VERSION is the
+# meta's NAME is read from what slate-system depends on, and the VERSION is the
 # newest one apt can actually simulate installing. The day Ubuntu finishes
 # publishing, the newest simulates clean, no pin is written, and this function
 # does nothing -- the only acceptable shape for a workaround to someone else's
 # archive, because a pinned version left behind would freeze every future image
 # on an old kernel in silence.
-KERNEL_PIN=etc/apt/preferences.d/99raye-build-kernel
+KERNEL_PIN=etc/apt/preferences.d/99slate-build-kernel
 pin_installable_kernel() {
     local meta versions v newest chosen=""
-    meta=$(in_root apt-cache depends raye-system 2>/dev/null |
+    meta=$(in_root apt-cache depends slate-system 2>/dev/null |
            awk '/Depends: linux-/ {print $2; exit}')
     if [ -z "$meta" ]; then
-        echo "note: raye-system depends on no linux-* meta-package, nothing to pin"
+        echo "note: slate-system depends on no linux-* meta-package, nothing to pin"
         return 0
     fi
     versions=$(in_root apt-cache madison "$meta" 2>/dev/null | awk '{print $3}' | uniq)
@@ -479,7 +479,7 @@ pin_installable_kernel() {
     done
     if [ -z "$chosen" ]; then
         rm -f "$root/$KERNEL_PIN"
-        echo "!! no version of $meta can be installed at all: the archive is broken for this kernel, not Raye" >&2
+        echo "!! no version of $meta can be installed at all: the archive is broken for this kernel, not Slate" >&2
         return 1
     fi
     if [ "$chosen" = "$newest" ]; then
@@ -509,45 +509,45 @@ Pin-Priority: 1001
 EOF
 }
 
-# Raye rebuilds a few Ubuntu packages (plasma-workspace, plasma-desktop...) with
-# its own patches, versioned "+raye". Two things break the image when Ubuntu
+# Slate rebuilds a few Ubuntu packages (plasma-workspace, plasma-desktop...) with
+# its own patches, versioned "+slate". Two things break the image when Ubuntu
 # publishes a newer point release of them, measured on 2026-11-18 (Plasma 6.6.7):
-#  - the local build folder has no Release file, so the "o=Raye" pins of
-#    raye-pins.pref cannot reach it, and Ubuntu's 6.6.7 beats Raye's 6.6.6;
+#  - the local build folder has no Release file, so the "o=Slate" pins of
+#    slate-pins.pref cannot reach it, and Ubuntu's 6.6.7 beats Slate's 6.6.6;
 #  - the other 6.6.7 packages (powerdevil...) need the 6.6.7 libraries, which
-#    Raye's 6.6.6 does not provide.
+#    Slate's 6.6.6 does not provide.
 # Same shape as the kernel pin: simulate first, pin only if it fails, and the
-# file never ships (clean_image removes it). The real fix is to rebase the Raye
+# file never ships (clean_image removes it). The real fix is to rebase the Slate
 # patches on the new point release; this keeps the image consistent until then.
-HOLD_PIN=etc/apt/preferences.d/99raye-build-hold
-pin_raye_rebuilds() {
-    local dump raye p v hold
+HOLD_PIN=etc/apt/preferences.d/99slate-build-hold
+pin_slate_rebuilds() {
+    local dump slate p v hold
     rm -f "$root/$HOLD_PIN"
     if in_root apt-get install -q --simulate "$@" > /dev/null 2>&1; then
         echo "ok: the package list installs without any build pin"
         return 0
     fi
     # every version of every package (apt-cache dumpavail shows the candidate
-    # only, which hides the very Raye rebuilds this is about); the local
+    # only, which hides the very Slate rebuilds this is about); the local
     # folder is read in place by apt, it is not copied to the lists
-    dump=$(cat "$root"/var/lib/apt/lists/*_Packages "$root"/var/cache/raye-local/Packages 2>/dev/null || true)
-    raye=$(awk '/^Package:/{p=$2} /^Version:/{if ($2 ~ /\+raye/) print p}' <<<"$dump" | sort -u)
-    if [ -z "$raye" ]; then
-        echo "!! the package list does not install, and no Raye rebuild is involved" >&2
+    dump=$(cat "$root"/var/lib/apt/lists/*_Packages "$root"/var/cache/slate-local/Packages 2>/dev/null || true)
+    slate=$(awk '/^Package:/{p=$2} /^Version:/{if ($2 ~ /\+slate/) print p}' <<<"$dump" | sort -u)
+    if [ -z "$slate" ]; then
+        echo "!! the package list does not install, and no Slate rebuild is involved" >&2
         in_root apt-get install -q --simulate "$@" 2>&1 | tail -15 >&2
         return 1
     fi
-    # Raye's version of each rebuilt package
+    # Slate's version of each rebuilt package
     declare -A rv=()
     while read -r p v; do rv[$p]=$v; done < <(
-        awk '/^Package:/{p=$2} /^Version:/{if ($2 ~ /\+raye/) print p, $2}' <<<"$dump" | sort -V)
+        awk '/^Package:/{p=$2} /^Version:/{if ($2 ~ /\+slate/) print p, $2}' <<<"$dump" | sort -V)
     # Ubuntu versions of other packages that need a NEWER build of a rebuilt
-    # package than Raye has (powerdevil 6.6.7 needs libkworkspace6-6 >= 6.6.7):
+    # package than Slate has (powerdevil 6.6.7 needs libkworkspace6-6 >= 6.6.7):
     # those are held, apt falls back to the version that fits. Holding the
     # whole point release is NOT possible: the archive keeps only the newest
-    # update, and Raye's own packages were built against parts of it.
+    # update, and Slate's own packages were built against parts of it.
     hold=$(awk '/^Package:/{p=$2} /^Source:/{src=$2} /^Version:/{v=$2} /^(Pre-)?Depends:/{d=d","substr($0,index($0,":")+1)}
-                /^$/{ if (v !~ /\+raye/) { n=split(d,a,/[,|]/); for(i=1;i<=n;i++) { x=a[i]; if (x !~ /\(>= /) continue
+                /^$/{ if (v !~ /\+slate/) { n=split(d,a,/[,|]/); for(i=1;i<=n;i++) { x=a[i]; if (x !~ /\(>= /) continue
                     nm=x; sub(/^ +/,"",nm); sub(/[ (:].*/,"",nm); mv=x; sub(/.*\(>= */,"",mv); sub(/\).*/,"",mv); print (src ? src : p), v, nm, mv } } p=v=d=src="" }' <<<"$dump" |
         while read -r p v dep min; do
             [ -n "${rv[$dep]:-}" ] || continue
@@ -560,14 +560,14 @@ pin_raye_rebuilds() {
                 /^$/{ if (((src ? src : p)" "v) in h) print p, v; p=v=src="" }' \
                <(printf '%s\n' "$hold") - <<<"$dump" | sort -u) || true
     {
-        echo "# Build-time only: clean_image removes this file. See pin_raye_rebuilds in iso/build.sh."
+        echo "# Build-time only: clean_image removes this file. See pin_slate_rebuilds in iso/build.sh."
         echo "Package: ${!rv[*]}"
-        echo "Pin: version /raye/"
+        echo "Pin: version /slate/"
         echo "Pin-Priority: 1001"
         while read -r p v; do
             [ -n "$p" ] || continue
             printf '\nPackage: %s\nPin: version %s\nPin-Priority: -1\n' "$p" "$v"
-            echo "!! holding $p $v back for this build: it needs a newer Raye rebuild than the one built" >&2
+            echo "!! holding $p $v back for this build: it needs a newer Slate rebuild than the one built" >&2
         done <<<"$hold"
     } > "$root/$HOLD_PIN"
     if ! in_root apt-get install -q --simulate "$@" > /dev/null 2>&1; then
@@ -579,54 +579,54 @@ pin_raye_rebuilds() {
 }
 
 install_system() {
-    say "Installing Raye"
+    say "Installing Slate"
     mount_chroot
     # no services starting inside the build
     printf '#!/bin/sh\nexit 101\n' > "$root/usr/sbin/policy-rc.d"
     chmod +x "$root/usr/sbin/policy-rc.d"
 
-    # raye-release first: it brings the pins that keep snapd and friends out
-    in_root apt-get install -y -q raye-release
+    # slate-release first: it brings the pins that keep snapd and friends out
+    in_root apt-get install -y -q slate-release
     in_root apt-get update -q
     # before anything pulls the kernel in by dependency
     pin_installable_kernel
     local pkgs
     mapfile -t pkgs < <(grep -v '^\s*#' "$here/config/live.list" | grep -v '^\s*$')
-    pin_raye_rebuilds "${pkgs[@]}"
+    pin_slate_rebuilds "${pkgs[@]}"
     in_root apt-get install -y -q "${pkgs[@]}"
     in_root apt-get -y -q full-upgrade
 
-    # the Raye kernel the installed system switches to: its packages travel
+    # the Slate kernel the installed system switches to: its packages travel
     # with the image (NVIDIA's modules for it too) so switching works
     # offline. The live session and the installer keep Ubuntu's signed
     # kernel, which starts with Secure Boot on without any key to enroll.
     if [ -n "${KERNEL_DEBS:-}" ]; then
         local deb
-        install -d "$root/usr/share/raye/kernel/debs"
-        for deb in "$KERNEL_DEBS"/linux-image-*-raye_*.deb "$KERNEL_DEBS"/linux-headers-*-raye_*.deb \
-            "$KERNEL_DEBS"/linux-modules-nvidia-*-raye_*.deb; do
+        install -d "$root/usr/share/slate/kernel/debs"
+        for deb in "$KERNEL_DEBS"/linux-image-*-slate_*.deb "$KERNEL_DEBS"/linux-headers-*-slate_*.deb \
+            "$KERNEL_DEBS"/linux-modules-nvidia-*-slate_*.deb; do
             case "$deb" in *-dbg_*|*\**) continue ;; esac
-            install -m644 "$deb" "$root/usr/share/raye/kernel/debs/"
+            install -m644 "$deb" "$root/usr/share/slate/kernel/debs/"
         done
     fi
 
     # old PCs: Setup puts grub-pc in on a PC started in BIOS mode, so GRUB
-    # updates reach the start of its disk (installer raye-bios-grub). It
+    # updates reach the start of its disk (installer slate-bios-grub). It
     # travels as files at the version of the GRUB already in the image: in
     # the image itself it would ask where to install GRUB on UEFI PCs too.
     local grub_version
     grub_version=$(in_root dpkg-query -W -f='${Version}' grub-pc-bin) ||
         die "grub-pc-bin is missing from the image: no BIOS install"
-    install -d "$root/usr/share/raye/grub-pc"
-    in_root sh -c "cd /usr/share/raye/grub-pc && apt-get download -q grub-pc=$grub_version grub-gfxpayload-lists" ||
+    install -d "$root/usr/share/slate/grub-pc"
+    in_root sh -c "cd /usr/share/slate/grub-pc && apt-get download -q grub-pc=$grub_version grub-gfxpayload-lists" ||
         die "cannot fetch grub-pc $grub_version for BIOS installs"
-    ls "$root"/usr/share/raye/grub-pc/grub-pc_*.deb "$root"/usr/share/raye/grub-pc/grub-gfxpayload-lists_*.deb >/dev/null ||
+    ls "$root"/usr/share/slate/grub-pc/grub-pc_*.deb "$root"/usr/share/slate/grub-pc/grub-gfxpayload-lists_*.deb >/dev/null ||
         die "grub-pc is not in the image: BIOS installs would never update GRUB"
 
     install -m644 "$here/config/casper.conf" "$root/etc/casper.conf"
     in_root locale-gen en_US.UTF-8 fr_CA.UTF-8 fr_FR.UTF-8 es_ES.UTF-8 de_DE.UTF-8 pt_BR.UTF-8 it_IT.UTF-8 >/dev/null
     printf 'LANG=en_US.UTF-8\n' > "$root/etc/default/locale"
-    echo raye > "$root/etc/hostname"
+    echo slate > "$root/etc/hostname"
 
     in_root update-initramfs -u -k all
     umount_chroot
@@ -640,7 +640,7 @@ check_image() {
             echo "!! $p is installed"; bad=1
         fi
     done
-    grep -q '^ID=raye$' "$root/usr/lib/os-release" || { echo "!! os-release is not Raye's"; bad=1; }
+    grep -q '^ID=slate$' "$root/usr/lib/os-release" || { echo "!! os-release is not Slate's"; bad=1; }
     in_root dpkg-query -W -f='${Version}\n' firefox | grep -qv snap ||
         { echo "!! firefox is the snap wrapper"; bad=1; }
     for p in rsync netplan.io; do
@@ -651,11 +651,11 @@ check_image() {
         { echo "!! no netplan config, wired networks would stay unmanaged"; bad=1; }
 
     # The first login. desktop_debs_needed() asks the SOURCE tree whether the
-    # Raye desktop packages are needed; nothing until now asked the IMAGE whether
+    # Slate desktop packages are needed; nothing until now asked the IMAGE whether
     # they actually arrived, and the two are not the same question.
     #
     # Measured on 2026-11-05: the image was built from plasma-desktop packages
-    # dated 00:27, while the patch adding `Provides: raye-desktop-layout` was
+    # dated 00:27, while the patch adding `Provides: slate-desktop-layout` was
     # committed at 21:12 -- and plasma-workspace, which carries the whole
     # layout-lookup fix, had never been built at all. The image came out looking
     # perfectly normal. An image whose packages came from the archive instead is
@@ -669,9 +669,9 @@ check_image() {
     for pkg in plasma-workspace plasma-desktop-data; do
         version=$(in_root dpkg-query -W -f='${Version}' "$pkg" 2>/dev/null)
         case "$version" in
-            *+raye*) ;;
+            *+slate*) ;;
             "") echo "!! $pkg is not installed in the image"; bad=1 ;;
-            *) echo "!! $pkg in the image is $version, not a +raye build: this is the archive's package, so the Raye desktop patches are ABSENT from this image"; bad=1 ;;
+            *) echo "!! $pkg in the image is $version, not a +slate build: this is the archive's package, so the Slate desktop patches are ABSENT from this image"; bad=1 ;;
         esac
     done
     # where libplasma reads a layout that belongs to the desktop itself
@@ -679,14 +679,14 @@ check_image() {
         { echo "!! no layout.js in the shell package: a new account would start with no taskbar at all"; bad=1; }
     # and the look-and-feel must NOT carry one, or the shape of the bar travels
     # with the colour scheme again -- the defect the whole series undoes
-    if ls -d "$root"/usr/share/plasma/look-and-feel/org.raye.*/contents/layouts >/dev/null 2>&1; then
-        echo "!! a Raye look-and-feel ships layouts/ again: libplasma reads it FIRST, so switching look would hand the account somebody else's desktop"; bad=1
+    if ls -d "$root"/usr/share/plasma/look-and-feel/org.slate.*/contents/layouts >/dev/null 2>&1; then
+        echo "!! a Slate look-and-feel ships layouts/ again: libplasma reads it FIRST, so switching look would hand the account somebody else's desktop"; bad=1
     fi
 
     # a French session: a package left out fails nothing, the words stay English
     bash "$here/tests/test_french_session.sh" --root "$root" || bad=1
 
-    [ "$bad" = 0 ] && echo "ok: no snap, no reporters, Raye os-release, Firefox as a deb, Raye desktop packages installed with their layout"
+    [ "$bad" = 0 ] && echo "ok: no snap, no reporters, Slate os-release, Firefox as a deb, Slate desktop packages installed with their layout"
     return "$bad"
 }
 
@@ -694,16 +694,16 @@ clean_image() {
     say "Cleaning up"
     nothing_mounted_under "$root"
     # 99mmdebstrap holds the build proxy too, it must not ship
-    rm -f "${root:?}/usr/sbin/policy-rc.d" "${root:?}/etc/apt/apt.conf.d/99raye-build" \
-          "${root:?}/etc/apt/apt.conf.d/99mmdebstrap" "${root:?}/etc/apt/sources.list.d/raye-local.list"
-    rm -rf "${root:?}/var/cache/raye-local"
-    rm -f "${root:?}/etc/dpkg/dpkg.cfg.d/99raye-build"
+    rm -f "${root:?}/usr/sbin/policy-rc.d" "${root:?}/etc/apt/apt.conf.d/99slate-build" \
+          "${root:?}/etc/apt/apt.conf.d/99mmdebstrap" "${root:?}/etc/apt/sources.list.d/slate-local.list"
+    rm -rf "${root:?}/var/cache/slate-local"
+    rm -f "${root:?}/etc/dpkg/dpkg.cfg.d/99slate-build"
     rm -f "${root:?}/$HOLD_PIN"
     # the build-time kernel pin must never ship: it would freeze the image on an
     # old kernel for ever, and nothing in the image would say why
     rm -f "${root:?}/$KERNEL_PIN"
-    install -m644 "$here/packages/raye-base/release/apt/raye.sources" \
-        "$root/etc/apt/sources.list.d/raye.sources"
+    install -m644 "$here/packages/slate-base/release/apt/slate.sources" \
+        "$root/etc/apt/sources.list.d/slate.sources"
     in_root apt-get clean
     rm -rf "${root:?}"/var/lib/apt/lists/* "${root:?}"/tmp/* "${root:?}"/var/tmp/* \
            "${root:?}"/var/cache/apt/*.bin "${root:?}"/root/.bash_history
@@ -719,12 +719,12 @@ clean_image() {
 }
 
 # Hyprland, the other desktop Setup offers: not in the live system, a flat apt
-# folder on the stick that the installer's rayedesktop job installs from, so
+# folder on the stick that the installer's slatedesktop job installs from, so
 # picking it needs no network. Only what the live system lacks is fetched,
 # which is what the installed system lacks too. About 5 MB.
 gather_desktop_pool() {
     say "Gathering the Hyprland and KDE Plasma (standard) desktops for Setup"
-    local pool=$WORK/desktops cache=/var/cache/raye-desktops
+    local pool=$WORK/desktops cache=/var/cache/slate-desktops
     rm -rf "$pool" "${root:?}$cache"
     mkdir -p "$pool" "$root$cache/partial"
     # /etc/resolv.conf of the image is resolved's stub link by now, and the
@@ -733,28 +733,28 @@ gather_desktop_pool() {
     mkdir -p "$root/run/systemd/resolve"
     cp -L /etc/resolv.conf "$root/run/systemd/resolve/stub-resolv.conf"
     in_root apt-get install -q -y --no-install-recommends --download-only \
-        -o Dir::Cache::archives="$cache" raye-hyprland raye-plasma-standard
+        -o Dir::Cache::archives="$cache" slate-hyprland slate-plasma-standard
     mv "$root$cache"/*.deb "$pool/"
     rm -rf "${root:?}$cache"
-    # Raye's own packages come from a file: source when LOCAL_REPO=1, and apt
+    # Slate's own packages come from a file: source when LOCAL_REPO=1, and apt
     # uses such a package where it lies, never copying it to the cache
-    if ! ls "$pool"/raye-hyprland_*.deb >/dev/null 2>&1; then
-        cp "$WORK"/debs/raye-hyprland_*.deb "$pool/"
+    if ! ls "$pool"/slate-hyprland_*.deb >/dev/null 2>&1; then
+        cp "$WORK"/debs/slate-hyprland_*.deb "$pool/"
     fi
-    if ! ls "$pool"/raye-plasma-standard_*.deb >/dev/null 2>&1; then
-        cp "$WORK"/debs/raye-plasma-standard_*.deb "$pool/"
+    if ! ls "$pool"/slate-plasma-standard_*.deb >/dev/null 2>&1; then
+        cp "$WORK"/debs/slate-plasma-standard_*.deb "$pool/"
     fi
-    # KDE's Dolphin for KDE Plasma (standard), from raye/desktop
-    if ! ls "$pool"/raye-kde-dolphin_*.deb >/dev/null 2>&1; then
-        cp "$WORK"/debs/raye-kde-dolphin_*.deb "$pool/"
+    # KDE's Dolphin for KDE Plasma (standard), from slate/desktop
+    if ! ls "$pool"/slate-kde-dolphin_*.deb >/dev/null 2>&1; then
+        cp "$WORK"/debs/slate-kde-dolphin_*.deb "$pool/"
     fi
     (cd "$pool" && dpkg-scanpackages --multiversion . /dev/null > Packages 2>/dev/null)
-    grep -qx 'Package: raye-hyprland' "$pool/Packages" ||
-        die "raye-hyprland is not in the desktop pool: Setup would offer a Hyprland it cannot install offline"
-    grep -qx 'Package: raye-plasma-standard' "$pool/Packages" ||
-        die "raye-plasma-standard is not in the desktop pool: Setup would offer a KDE Plasma it cannot install offline"
-    grep -qx 'Package: raye-kde-dolphin' "$pool/Packages" ||
-        die "raye-kde-dolphin is not in the desktop pool: KDE Plasma (standard) would install offline without its Dolphin"
+    grep -qx 'Package: slate-hyprland' "$pool/Packages" ||
+        die "slate-hyprland is not in the desktop pool: Setup would offer a Hyprland it cannot install offline"
+    grep -qx 'Package: slate-plasma-standard' "$pool/Packages" ||
+        die "slate-plasma-standard is not in the desktop pool: Setup would offer a KDE Plasma it cannot install offline"
+    grep -qx 'Package: slate-kde-dolphin' "$pool/Packages" ||
+        die "slate-kde-dolphin is not in the desktop pool: KDE Plasma (standard) would install offline without its Dolphin"
     echo "ok: desktop pool, $(grep -c '^Package:' "$pool/Packages") packages, $(du -sh "$pool" | cut -f1)"
 }
 
@@ -772,13 +772,13 @@ make_iso() {
     cp "$root/boot/initrd.img-$kver" "$iso/casper/initrd"
 
     in_root dpkg-query -W --showformat='${Package} ${Version}\n' > "$iso/casper/filesystem.manifest"
-    grep -E '^(casper|calamares|calamares-settings-raye|libcalamares[^ ]*|calamares-data) ' \
+    grep -E '^(casper|calamares|calamares-settings-slate|libcalamares[^ ]*|calamares-data) ' \
         "$iso/casper/filesystem.manifest" | cut -d' ' -f1 > "$iso/casper/filesystem.manifest-remove"
     du -sx --block-size=1 "$root" | cut -f1 > "$iso/casper/filesystem.size"
 
     if [ -f "$WORK/desktops/Packages" ]; then
-        mkdir -p "$iso/raye"
-        cp -r "$WORK/desktops" "$iso/raye/desktops"
+        mkdir -p "$iso/slate"
+        cp -r "$WORK/desktops" "$iso/slate/desktops"
     fi
 
     say "Packing the squashfs (this is the slow part)"
@@ -790,14 +790,14 @@ make_iso() {
         ${SQUASHFS_COMP:--comp zstd -Xcompression-level 22 -b 1M} \
         -noappend -quiet -mem 1G -processors "${SQUASHFS_PROCS:-3}"
 
-    echo "Raye Linux $version - amd64 ($stamp)" > "$iso/.disk/info"
+    echo "SlateOS $version - amd64 ($stamp)" > "$iso/.disk/info"
     touch "$iso/.disk/base_installable"
     echo "full_cd/single" > "$iso/.disk/cd_type"
     # Read back by grub.cfg: placed after every other file (--sort-weight -1
     # below), it reads back only from a copy that reached the end of the
     # image. A Ventoy copy that never finished otherwise fails on GRUB's
     # "invalid magic number" (tests/test_damaged_copy.sh).
-    echo 'set raye_complete=1' > "$iso/.disk/raye-complete"
+    echo 'set slate_complete=1' > "$iso/.disk/slate-complete"
 
     # Secure Boot chain: Microsoft-signed shim, then the signed CD GRUB
     if [ -f "$root/usr/lib/shim/shimx64.efi.signed.latest" ]; then
@@ -812,25 +812,25 @@ make_iso() {
         cp "$root/usr/share/grub/unicode.pf2" "$iso/boot/grub/fonts/"
     fi
     # the menu's look: theme and its text pictures from here, background,
-    # eye and highlight from grub-theme-raye so it matches the installed one
-    local theme=$iso/boot/grub/themes/raye f
-    cp -r "$here/boot/grub/themes/raye" "$iso/boot/grub/themes/"
+    # eye and highlight from grub-theme-slate so it matches the installed one
+    local theme=$iso/boot/grub/themes/slate f
+    cp -r "$here/boot/grub/themes/slate" "$iso/boot/grub/themes/"
     for f in background.png logo.png select_c.png select_e.png select_w.png; do
-        cp "$root/usr/share/grub/themes/raye/$f" "$theme/"
+        cp "$root/usr/share/grub/themes/slate/$f" "$theme/"
     done
 
     # BIOS boot for old PCs, laid out like Ubuntu's own image: GRUB's El
     # Torito image, its modules (grub.cfg loads vbe there), and the hybrid
     # MBR so a USB stick starts in BIOS mode too. grub-pc-bin comes with
-    # raye-system; without it the image would quietly be UEFI-only.
+    # slate-system; without it the image would quietly be UEFI-only.
     local bios=$root/usr/lib/grub/i386-pc
     [ -f "$bios/boot_hybrid.img" ] || die "grub-pc-bin is missing from the image: no BIOS boot"
     mkdir -p "$iso/boot/grub/i386-pc"
     cp "$bios"/*.mod "$bios"/*.lst "$iso/boot/grub/i386-pc/"
     chroot "$root" grub-mkimage -O i386-pc-eltorito -d /usr/lib/grub/i386-pc -p /boot/grub \
-        -o /tmp/raye-eltorito.img biosdisk iso9660 part_msdos part_gpt search \
+        -o /tmp/slate-eltorito.img biosdisk iso9660 part_msdos part_gpt search \
         normal configfile linux echo test font gfxterm vbe all_video sleep reboot
-    mv "$root/tmp/raye-eltorito.img" "$iso/boot/grub/i386-pc/eltorito.img"
+    mv "$root/tmp/slate-eltorito.img" "$iso/boot/grub/i386-pc/eltorito.img"
 
     # A stick written with a tool that changed it fails this check, from
     # the "Check the USB stick for errors" entry (casper integrity-check)
@@ -840,7 +840,7 @@ make_iso() {
     # image and as the ESP when the ISO is written to a USB stick
     local efi=$WORK/efi.img
     rm -f "${efi:?}"
-    mkfs.vfat -C -n RAYE_EFI "$efi" 8192 >/dev/null
+    mkfs.vfat -C -n SLATE_EFI "$efi" 8192 >/dev/null
     mmd -i "$efi" ::/EFI ::/EFI/BOOT ::/boot ::/boot/grub ::/.disk
     mcopy -i "$efi" "$iso"/EFI/BOOT/* ::/EFI/BOOT/
     mcopy -i "$efi" "$iso/boot/grub/grub.cfg" ::/boot/grub/
@@ -857,7 +857,7 @@ make_iso() {
         -b /boot/grub/i386-pc/eltorito.img -no-emul-boot -boot-load-size 4 -boot-info-table --grub2-boot-info \
         -eltorito-alt-boot \
         -e --interval:appended_partition_2:all:: -no-emul-boot \
-        --sort-weight -1 /.disk/raye-complete \
+        --sort-weight -1 /.disk/slate-complete \
         "$iso"
 
     (cd "$OUT" && sha256sum "$name.iso" > "$name.iso.sha256")

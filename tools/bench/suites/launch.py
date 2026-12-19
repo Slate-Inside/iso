@@ -24,16 +24,16 @@ import common  # noqa: E402
 NAME = "launch"
 PER_BOOT = False
 SCRIPT = HERE.parent / "kwin-launch-timer" / "contents" / "code" / "main.js"
-PLUGIN = "raye-launch-timer"
-MARK = "raye-launch-timer "
+PLUGIN = "slate-launch-timer"
+MARK = "slate-launch-timer "
 
 # key: (command, window class parts, process names that mean "already open")
 APPS = {
     "files": (["dolphin"], ("dolphin",), ("dolphin",)),
     "browser": (["firefox", "--new-window", "about:blank"], ("firefox",), ("firefox", "firefox-bin")),
-    "settings": (["raye-settings"], ("org.raye.settings", "raye-settings"), ("raye-settings",)),
+    "settings": (["slate-settings"], ("org.slate.settings", "slate-settings"), ("slate-settings",)),
     "terminal": (["konsole"], ("konsole",), ("konsole",)),
-    "store": (["raye-store"], ("org.raye.store", "raye-store"), ("raye-store",)),
+    "store": (["slate-store"], ("org.slate.store", "slate-store"), ("slate-store",)),
 }
 
 

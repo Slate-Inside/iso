@@ -1,0 +1,4 @@
+# Where the Slate packages come from, tried in this order (lowest
+# priority first). Both hold the same signed tree.
+https://dl.slateos.invalid/apt/	priority:1
+https://slate-inside.github.io/packages/	priority:2

@@ -13,7 +13,7 @@ import pytest
 
 ROOT = Path(__file__).resolve().parent.parent
 LIVE = (ROOT / "config/live.list").read_text(encoding="utf-8").split("\n")
-CONTROL = (ROOT / "packages/raye-base/debian/control").read_text(encoding="utf-8")
+CONTROL = (ROOT / "packages/slate-base/debian/control").read_text(encoding="utf-8")
 BUILD = (ROOT / "build.sh").read_text(encoding="utf-8")
 LANGS = {"es": ("es", "hunspell-es", "firefox-l10n-es-es", "es_ES"),
          "de": ("de", "hunspell-de-de", "firefox-l10n-de", "de_DE"),
@@ -22,7 +22,7 @@ LANGS = {"es": ("es", "hunspell-es", "firefox-l10n-es-es", "es_ES"),
 
 
 def desktop_depends():
-    block = CONTROL[CONTROL.index("Package: raye-desktop"):]
+    block = CONTROL[CONTROL.index("Package: slate-desktop"):]
     block = block[:block.index("\n\n")] if "\n\n" in block else block
     lines = [li for li in block.splitlines() if not li.lstrip().startswith("#")]
     text = "\n".join(lines)
@@ -35,6 +35,6 @@ def test_language_support_is_in_the_image(lang):
     live = [li.strip() for li in LIVE if li.strip() and not li.startswith("#")]
     for name in (f"language-pack-{pack}", f"language-pack-kde-{pack}", f"language-pack-gnome-{pack}", hunspell):
         assert name in live, f"{name} is not in config/live.list"
-    assert firefox in desktop_depends(), f"raye-desktop does not depend on {firefox}"
+    assert firefox in desktop_depends(), f"slate-desktop does not depend on {firefox}"
     line = next(li for li in BUILD.splitlines() if "locale-gen" in li and "in_root" in li)
     assert f"{locale}.UTF-8" in line, f"{locale} is not generated"

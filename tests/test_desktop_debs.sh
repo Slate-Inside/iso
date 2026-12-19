@@ -1,11 +1,11 @@
 #!/bin/bash
 #
-# Checks the guard that keeps an image from shipping without the Raye
+# Checks the guard that keeps an image from shipping without the Slate
 # desktop packages:
 #  - build.sh says what DESKTOP_DEBS is for;
 #  - desktop_debs_needed() answers from the theme tree, so the two stay in
 #    step by themselves;
-#  - add_desktop_debs() copies the +raye packages in, skips the debug ones,
+#  - add_desktop_debs() copies the +slate packages in, skips the debug ones,
 #    and refuses to go on when they are missing and needed;
 #  - the theme as it stands today needs them, which is what makes the guard
 #    live rather than decorative.
@@ -33,10 +33,10 @@ functions_of() {
 sandbox() {
     local layout=$1; shift
     local box
-    box=$(mktemp -d "${TMPDIR:-/tmp}/raye-desktop-debs-XXXXXX")
-    mkdir -p "$box/src/theme/lookandfeel/org.raye.night.desktop/contents" "$box/debs" "$box/out"
+    box=$(mktemp -d "${TMPDIR:-/tmp}/slate-desktop-debs-XXXXXX")
+    mkdir -p "$box/src/theme/lookandfeel/org.slate.night.desktop/contents" "$box/debs" "$box/out"
     [ "$layout" = with-layout ] &&
-        mkdir -p "$box/src/theme/lookandfeel/org.raye.night.desktop/contents/layouts"
+        mkdir -p "$box/src/theme/lookandfeel/org.slate.night.desktop/contents/layouts"
     local f
     for f in "$@"; do
         : > "$box/out/$f"
@@ -85,8 +85,8 @@ check() {
 
     # 2. needed, and the packages are there: it must go on and take them
     box=$(sandbox no-layout \
-        plasma-desktop_6.6.6-0ubuntu0.1+raye1_amd64.deb \
-        plasma-desktop-data_6.6.6-0ubuntu0.1+raye1_all.deb)
+        plasma-desktop_6.6.6-0ubuntu0.1+slate1_amd64.deb \
+        plasma-desktop-data_6.6.6-0ubuntu0.1+slate1_all.deb)
     out=$(try "$box" "$build" "$box/debs" "$box/out")
     [ "$(head -1 <<<"$out")" = "WENT ON" ] ||
         err "$label: refuses although the desktop packages are there"
@@ -96,8 +96,8 @@ check() {
 
     # 3. the debug packages are not image material
     box=$(sandbox no-layout \
-        plasma-desktop_6.6.6-0ubuntu0.1+raye1_amd64.deb \
-        plasma-desktop-dbgsym_6.6.6-0ubuntu0.1+raye1_amd64.ddeb)
+        plasma-desktop_6.6.6-0ubuntu0.1+slate1_amd64.deb \
+        plasma-desktop-dbgsym_6.6.6-0ubuntu0.1+slate1_amd64.ddeb)
     [ "$(try "$box" "$build" "$box/debs" "$box/out" | tail -1)" = 1 ] ||
         err "$label: the debug package went into the image"
     cleanup "$box"
@@ -112,14 +112,14 @@ check() {
 # only ever a folder this script made with mktemp -d
 cleanup() {
     case "$1" in
-        */raye-desktop-debs-*) rm -rf -- "$1" ;;
+        */slate-desktop-debs-*) rm -rf -- "$1" ;;
         *) echo "cleanup: refusing $1" >&2 ;;
     esac
 }
 
 if [ "${1:-}" = --self-test ]; then
     echo "== self-test: the checks must fail on a build.sh without the guard"
-    broken=$(mktemp "${TMPDIR:-/tmp}/raye-build-XXXXXX.sh")
+    broken=$(mktemp "${TMPDIR:-/tmp}/slate-build-XXXXXX.sh")
     # a build.sh that takes the packages when they are there but never refuses
     {
         sed -n '1,/^add_desktop_debs()/p' "$BUILD" | sed '$d'
@@ -127,7 +127,7 @@ if [ "${1:-}" = --self-test ]; then
 add_desktop_debs() {
     local debs=$1 deb found=0
     if [ -n "$DESKTOP_DEBS" ]; then
-        for deb in "$DESKTOP_DEBS"/*+raye*.deb; do
+        for deb in "$DESKTOP_DEBS"/*+slate*.deb; do
             [ -e "$deb" ] || continue
             cp "$deb" "$debs/"
             found=$((found + 1))

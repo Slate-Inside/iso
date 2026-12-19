@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Every folder of the apt tree has an index.html, and only that.
 
-dl.rayelinux.com and the GitHub Pages mirror show a folder browser. The
+dl.slateos.invalid and the GitHub Pages mirror show a folder browser. The
 pages must never turn into a way around the audit: an index.html that is
 not a page these tools write, or that carries a key, is refused like any
 other file; nothing else but index.html is allowed next to the packages.
@@ -22,8 +22,8 @@ TOOLS = pathlib.Path(__file__).resolve().parents[1]
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(TOOLS))
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-import raye_pages  # noqa: E402
-import raye_publish as rp  # noqa: E402
+import slate_pages  # noqa: E402
+import slate_publish as rp  # noqa: E402
 from testkey import make_test_key  # noqa: E402
 from test_publish_guard import fake_iso, load  # noqa: E402
 from test_publish_repo import make_deb, missing  # noqa: E402
@@ -50,7 +50,7 @@ class FolderPageTests(unittest.TestCase):
         self.work = pathlib.Path(tempfile.mkdtemp(dir=self.tmp))
         self.debs = self.work / "debs"
         self.debs.mkdir()
-        make_deb(self.debs, "raye-demo", "1.0")
+        make_deb(self.debs, "slate-demo", "1.0")
         self.out = self.work / "apt"
         pr.build(sorted(self.debs.glob("*.deb")), self.out, self.conf, keyring=self.keyring)
         self.suite = self.out / "dists" / self.conf["SUITE"]
@@ -67,7 +67,7 @@ class FolderPageTests(unittest.TestCase):
         folders = [self.out, *(p for p in self.out.rglob("*") if p.is_dir())]
         self.assertGreater(len(folders), 6)
         for f in folders:
-            self.assertTrue(raye_pages.is_folder_page(f / "index.html"), f)
+            self.assertTrue(slate_pages.is_folder_page(f / "index.html"), f)
         self.assertEqual(self.problems(), [])
 
     def test_apt_never_reads_the_pages(self):
@@ -84,9 +84,9 @@ class FolderPageTests(unittest.TestCase):
             self.assertIn(f'<a href="{name}">{name}</a>', page)
 
     def test_a_page_lists_its_folder_and_links_up(self):
-        folder = self.out / "pool/main/r/raye-demo"
+        folder = self.out / "pool/main/s/slate-demo"
         page = (folder / "index.html").read_text()
-        self.assertIn('<a href="raye-demo_1.0_all.deb">raye-demo_1.0_all.deb</a>', page)
+        self.assertIn('<a href="slate-demo_1.0_all.deb">slate-demo_1.0_all.deb</a>', page)
         self.assertIn('<a href="../">../</a>', page)
         self.assertNotIn(">index.html<", page)
         top = (self.out / "index.html").read_text()
@@ -104,21 +104,21 @@ class FolderPageTests(unittest.TestCase):
         d = self.work / "odd"
         (d / "a b").mkdir(parents=True)
         (d / "<x>&.deb").write_bytes(b"x")
-        page = raye_pages.folder_page(d, d, eye="")
+        page = slate_pages.folder_page(d, d, eye="")
         self.assertIn('href="a%20b/"', page)
         self.assertIn("&lt;x&gt;&amp;.deb", page)
         self.assertNotIn("<x>", page)
 
     def test_the_top_page_of_the_bucket(self):
-        page = raye_pages.root_page()
-        self.assertTrue(page.startswith(raye_pages.DOCTYPE))
+        page = slate_pages.root_page()
+        self.assertTrue(page.startswith(slate_pages.DOCTYPE))
         self.assertIn('<a href="apt/">apt/</a>', page)
         self.assertIn("image will be published here", page)
         self.assertNotIn(".iso", page)
 
     # ---- the audit does not loosen
     def test_an_iso_named_index_html(self):
-        fake_iso(self.out / "pool/main/r/raye-demo/index.html")
+        fake_iso(self.out / "pool/main/s/slate-demo/index.html")
         self.assertRefused("not a folder page")
         self.assertRefused("ISO 9660 image")
 
@@ -128,15 +128,15 @@ class FolderPageTests(unittest.TestCase):
         self.assertRefused("secret key material")
 
     def test_another_html_file_in_the_pool(self):
-        (self.out / "pool/main/r/raye-demo/notes.html").write_text(raye_pages.DOCTYPE + "\n")
+        (self.out / "pool/main/s/slate-demo/notes.html").write_text(slate_pages.DOCTYPE + "\n")
         self.assertRefused("not a package file")
 
     def test_a_page_with_another_case(self):
-        (self.out / "pool/main/r/raye-demo/Index.html").write_text(raye_pages.DOCTYPE + "\n")
+        (self.out / "pool/main/s/slate-demo/Index.html").write_text(slate_pages.DOCTYPE + "\n")
         self.assertRefused("not a folder page")
 
     def test_a_page_too_big(self):
-        (self.out / "pool/index.html").write_text(raye_pages.DOCTYPE + "x" * raye_pages.PAGE_LIMIT)
+        (self.out / "pool/index.html").write_text(slate_pages.DOCTYPE + "x" * slate_pages.PAGE_LIMIT)
         self.assertRefused("not a folder page")
 
     def test_an_iso_at_the_top_still_refused(self):
@@ -162,8 +162,8 @@ class R2PageTests(unittest.TestCase):
             time.sleep(0.01)
             r2.write_root_page(stage)   # unchanged text: the file is left alone
             self.assertEqual(page.stat().st_mtime_ns, before)
-            (what, cmd), = r2.root_steps(page, "raye-dl")
-            self.assertEqual(cmd[:3], ["copyto", str(page), "r2:raye-dl/index.html"])
+            (what, cmd), = r2.root_steps(page, "slate-dl")
+            self.assertEqual(cmd[:3], ["copyto", str(page), "r2:slate-dl/index.html"])
             self.assertEqual(cmd[-1], r2.SHORT)
 
 

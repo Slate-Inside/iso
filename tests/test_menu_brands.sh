@@ -2,14 +2,14 @@
 #
 # Which applications the Start menu shows under someone else's brand.
 #
-# Raye ships Plasma, so the image carries KDE's .desktop files. Most are
+# Slate ships Plasma, so the image carries KDE's .desktop files. Most are
 # daemons or hidden and never appear in the menu; a few do, and a user then
-# reads "KDE Connect" in a menu that is otherwise Raye's.
+# reads "KDE Connect" in a menu that is otherwise Slate's.
 #
 #   tests/test_menu_brands.sh                the repository cannot answer this
 #                                            on its own; it says so
 #   tests/test_menu_brands.sh --root DIR     question the image tree DIR
-#                                            ($RAYE_ROOT is read the same way)
+#                                            ($SLATE_ROOT is read the same way)
 #   tests/test_menu_brands.sh --list         print every menu-visible entry
 #   tests/test_menu_brands.sh --self-test    show that the checks fail on bad input
 #
@@ -29,7 +29,7 @@
 #
 # NotShowIn. kdesystemsettings.desktop ("KDE System Settings") and
 # org.kde.kdeconnect.nonplasma.desktop ("KDE Connect Indicator") look like
-# leaks and are not: both carry NotShowIn=KDE;, and both Raye sessions
+# leaks and are not: both carry NotShowIn=KDE;, and both Slate sessions
 # declare DesktopNames=KDE, so Plasma hides them. A scan that honours only
 # NoDisplay/Hidden/OnlyShowIn reports five leaks where there are three.
 #
@@ -40,16 +40,16 @@
 # the image it says NoDisplay=true, so it is not a leak either.
 #
 # The session names are read from the image's own session files, never
-# assumed: the day Raye stops calling its session KDE, NotShowIn=KDE stops
+# assumed: the day Slate stops calling its session KDE, NotShowIn=KDE stops
 # hiding anything and those entries appear. That is exactly the kind of
 # change this test exists to notice.
 
 set -uo pipefail
 
-ROOT=${RAYE_ROOT:-}
+ROOT=${SLATE_ROOT:-}
 MODE=check
 
-# The entries allowed to show a foreign brand: none since raye-desktop puts
+# The entries allowed to show a foreign brand: none since slate-desktop puts
 # its own entries in place (release/identity/apps). Each one is a FILE NAME,
 # because a Name can be translated and a file name cannot. Never lengthen
 # this list without saying, in the commit, which package brought the entry.
@@ -168,7 +168,7 @@ check_tree() {
         else
             err "$file shows \"$shown\" in the menu, and it is not one of the known" \
                 "ones. A new package brought it, or an entry stopped being hidden." \
-                "Hide it or rename it in packages/raye-base/release/identity/apps," \
+                "Hide it or rename it in packages/slate-base/release/identity/apps," \
                 "or add the file to KNOWN and say in the commit what brought it"
         fi
     done < <(sed -n 's/^brand=//p' <<<"$out")
@@ -195,11 +195,11 @@ org.kde.partitionmanager.desktop"
     t=$(mktemp -d)
     mkdir -p "$t/img/usr/share/applications" "$t/img/usr/share/wayland-sessions" \
              "$t/img/opt/elsewhere" "$t/vide/usr/share/applications"
-    printf '[Desktop Entry]\nName=Raye\nDesktopNames=KDE\n' \
+    printf '[Desktop Entry]\nName=Slate\nDesktopNames=KDE\n' \
         > "$t/img/usr/share/wayland-sessions/plasma.desktop"
     mk() { printf '[Desktop Entry]\nType=Application\nName=%s\n%s\n' "$2" "${3-}" \
            > "$t/img/usr/share/applications/$1"; }
-    mk raye-files.desktop "Files"
+    mk slate-files.desktop "Files"
     mk org.kde.kdeconnect.app.desktop "KDE Connect"
     mk org.kde.kdeconnect.sms.desktop "KDE Connect SMS"
     mk org.kde.partitionmanager.desktop "KDE Partition Manager"
@@ -283,9 +283,9 @@ if [ -z "$ROOT" ]; then
     # entries come from the desktop's own packages, and only the finished
     # image holds them all.
     # 77, not 0. Exiting 0 here prints a note and NOTHING countable, so
-    # tools/raye-tests reports "nothing could be counted in the output: the
+    # tools/slate-tests reports "nothing could be counted in the output: the
     # suite may not have run at all" -- a FAIL on a run that was simply asked
-    # for --no-iso. Measured 2026-11-07: `raye-tests --repo iso --no-iso` went
+    # for --no-iso. Measured 2026-11-07: `slate-tests --repo iso --no-iso` went
     # red on this suite alone, over a repository with nothing wrong with it.
     #
     # And the other direction is worse: a suite that exits 0 having checked
@@ -294,7 +294,7 @@ if [ -z "$ROOT" ]; then
     # other tests here already use it.
     note "no image given, and the repository cannot answer this on its own:" \
          "the entries come from the desktop's packages. Give --root <image tree>" \
-         "or \$RAYE_ROOT (tools/raye-tests does it from the ISO)."
+         "or \$SLATE_ROOT (tools/slate-tests does it from the ISO)."
     echo "skipped: no image given, so the Start menu cannot be read" >&2
     exit 77
 fi

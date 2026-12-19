@@ -17,7 +17,7 @@ TOOLS = pathlib.Path(__file__).resolve().parents[1]
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(TOOLS))
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-import raye_publish as rp  # noqa: E402
+import slate_publish as rp  # noqa: E402
 from testkey import make_test_key  # noqa: E402
 from test_publish_guard import fake_iso, load  # noqa: E402
 from test_publish_repo import make_deb, missing  # noqa: E402
@@ -54,7 +54,7 @@ class MirrorTests(unittest.TestCase):
         self.stage = pathlib.Path(tempfile.mkdtemp(dir=self.tmp))
         self.debs = self.stage / "debs"
         self.debs.mkdir()
-        make_deb(self.debs, "raye-demo", "1.0")
+        make_deb(self.debs, "slate-demo", "1.0")
         pr.build(sorted(self.debs.glob("*.deb")), self.stage / "apt", self.conf, keyring=self.keyring)
 
     def sync(self, runner, **kw):
@@ -79,7 +79,7 @@ class MirrorTests(unittest.TestCase):
 
     def test_a_new_tree_is_sent_again(self):
         self.sync(Runner())
-        make_deb(self.debs, "raye-demo", "1.1")
+        make_deb(self.debs, "slate-demo", "1.1")
         pr.build(sorted(self.debs.glob("*_1.1_*.deb")), self.stage / "apt", self.conf,
                  keyring=self.keyring)
         r = Runner()
@@ -92,14 +92,14 @@ class MirrorTests(unittest.TestCase):
         # release stayed on the machine while --if-changed said all was sent)
         self.sync(Runner())
         dev = pr.with_suite(self.conf, pr.channel_suites(self.conf)[-1])
-        make_deb(self.debs, "raye-demo", "1.2")
+        make_deb(self.debs, "slate-demo", "1.2")
         pr.build(sorted(self.debs.glob("*.deb")), self.stage / "apt", dev, keyring=self.keyring)
         r = Runner()
         self.sync(r, if_changed=True)
         self.assertEqual(r.calls, ["publish-r2", "publish-github"])
 
     def test_a_refused_tree_goes_nowhere(self):
-        fake_iso(self.stage / "apt/pool/main/r/raye-demo/index.html")
+        fake_iso(self.stage / "apt/pool/main/s/slate-demo/index.html")
         r = Runner()
         with self.assertRaisesRegex(rp.PublishError, "must not be published"):
             self.sync(r)
@@ -120,12 +120,12 @@ class UnitFileTests(unittest.TestCase):
     def test_path_unit_watches_the_stage_and_a_timer_catches_up(self):
         # publish-repo swaps the whole apt/ folder (rename): a watch on a file
         # inside it dies with the old folder, so the stage folder is watched
-        path = (self.UNITS / "raye-publish-mirrors.path").read_text()
+        path = (self.UNITS / "slate-publish-mirrors.path").read_text()
         self.assertIn("PathChanged=/srv/publish\n", path)
         self.assertNotIn("PathChanged=/srv/publish/apt", path)
-        timer = (self.UNITS / "raye-publish-mirrors.timer").read_text()
+        timer = (self.UNITS / "slate-publish-mirrors.timer").read_text()
         self.assertIn("OnUnitInactiveSec=", timer)
-        service = (self.UNITS / "raye-publish-mirrors.service").read_text()
+        service = (self.UNITS / "slate-publish-mirrors.service").read_text()
         self.assertIn("publish-mirrors --if-changed", service)
         self.assertNotIn(" all", service)
 

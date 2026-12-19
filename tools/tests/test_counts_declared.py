@@ -8,7 +8,7 @@
 `files/desktop-file` printed no figure at all in the report -- a blank
 where its two sibling suites printed "1 test(s)". The script was not at
 fault: it does two real checks and ends with "ok: 2 checks, 0 failed".
-Its entry in raye_tests_suites.py simply had no `count=`, and
+Its entry in slate_tests_suites.py simply had no `count=`, and
 `counts(how, out)` returns None for `how is None` whatever the output is.
 So the suite went green, forever, with nothing counted, and the only
 trace was an empty column.
@@ -28,7 +28,7 @@ It cuts both ways, and that is the point:
 
 ⚠️ What this file does NOT do: demand that `count=` be correct. Whether
 "shell" or "pytest" reads a given output is a question only the output
-answers, and `raye-tests` already fails a counted suite whose output it
+answers, and `slate-tests` already fails a counted suite whose output it
 cannot count ("nothing could be counted in the output"). The gap this
 file closes is the one that rule cannot see -- an UNcounted suite, which
 that rule never looks at.
@@ -39,7 +39,7 @@ import pathlib
 import unittest
 
 HERE = pathlib.Path(__file__).resolve()
-TABLE = HERE.parents[1] / "raye_tests_suites.py"
+TABLE = HERE.parents[1] / "slate_tests_suites.py"
 
 # Every suite that runs without counting anything, and why. Each reason is
 # measured, not assumed: it names what the suite prints and why no counter
@@ -54,7 +54,7 @@ UNCOUNTED = {
         'all end with "all checks passed" and are counted',
     "installer/paths-strict":
         "it is a release gate that is MEANT to be red until every '?' in "
-        "debian/raye-paths is written, and what matters is the COUNT of "
+        "debian/slate-paths is written, and what matters is the COUNT of "
         "remaining ones in its own output, not a pass/fail tally. Measured "
         "2026-11-06: 12 errors, each naming a missing path",
     "theme/run-shortcut-update":
@@ -65,7 +65,7 @@ UNCOUNTED = {
 
 
 def manifest():
-    spec = importlib.util.spec_from_file_location("raye_tests_suites", TABLE)
+    spec = importlib.util.spec_from_file_location("slate_tests_suites", TABLE)
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     return mod.MANIFEST
@@ -75,7 +75,7 @@ class CountsAreDeclared(unittest.TestCase):
     def setUp(self):
         self.assertTrue(TABLE.is_file(), "%s is missing" % TABLE)
         # The table is data; importing it must not leave bytecode beside it,
-        # which is the very thing raye-tests promises not to do.
+        # which is the very thing slate-tests promises not to do.
         self.suites = manifest()
         self.runnable = [s for s in self.suites if "never" not in s]
 
@@ -93,7 +93,7 @@ class CountsAreDeclared(unittest.TestCase):
         ] + ["    %s" % n for n in undeclared] + [
             "",
             "Either give the entry count= (\"shell\", \"pytest\", \"unittest\",",
-            "\"qmltest\", \"ctest\"), which also makes raye-tests require that at",
+            "\"qmltest\", \"ctest\"), which also makes slate-tests require that at",
             "least one test ran -- or add the name to UNCOUNTED in %s with the"
             % HERE.name,
             "reason, after looking at what the suite actually prints.",

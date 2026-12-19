@@ -16,8 +16,8 @@ spec = spec_from_loader(loader.name, loader)
 nv = module_from_spec(spec)
 loader.exec_module(nv)
 
-R4 = "7.0.14-44r4-raye"
-R5 = "7.0.14-44r5-raye"
+R4 = "7.0.14-44r4-slate"
+R5 = "7.0.14-44r5-slate"
 VERSION = "595.99.02-0ubuntu1"
 
 
@@ -39,7 +39,7 @@ class NvidiaAutobuildTests(unittest.TestCase):
         for suite, release, version, suffix in zip(
                 nv.SUITES, (R4, R4, R5, R4), ("7.0.14-44r4",) * 2 + ("7.0.14-44r5", "7.0.14-44r4"),
                 ("", ".xz", ".gz", "")):
-            self.index(suite, f"Package: linux-image-raye\nVersion: {version}\n"
+            self.index(suite, f"Package: linux-image-slate\nVersion: {version}\n"
                               f"Depends: linux-image-{release} (= {version})\n"
                               "Architecture: amd64\nFilename: pool/image-meta.deb\n", suffix=suffix)
 
@@ -80,8 +80,8 @@ class NvidiaAutobuildTests(unittest.TestCase):
                        for target in nv.kernel_targets(nv.packages(self.tree, suite)))
         self.assertEqual(kernels, {R4: "7.0.14-44r4", R5: "7.0.14-44r5"})
         name = nv.module_name("595-open", R4)
-        self.deb(name, VERSION + "+raye10")
-        self.deb(nv.module_name("595-open", R5), "595.1-0ubuntu1+raye1")
+        self.deb(name, VERSION + "+slate10")
+        self.deb(nv.module_name("595-open", R5), "595.1-0ubuntu1+slate1")
         with patch.object(nv, "run", side_effect=lambda *args, **kwargs: args[2].stem.split("_")[1]):
             pool = nv.pool_debs(self.tree)
         self.assertEqual(list(nv.builds(pool, kernels, {"595-open": VERSION})),
@@ -91,7 +91,7 @@ class NvidiaAutobuildTests(unittest.TestCase):
         suite = "resolute-dev"
         package = nv.module_name("595-open", R5)
         old = [self.deb("base", "1"), self.deb("base", "2"), self.deb(package, "2"),
-               self.deb(package, "1"), self.deb("linux-modules-nvidia-580-raye", "1")]
+               self.deb(package, "1"), self.deb("linux-modules-nvidia-580-slate", "1")]
         self.index(suite, "\n".join(
             f"Package: {deb.name}\nVersion: {deb.version}\nArchitecture: {deb.arch}\n"
             f"Filename: {deb.path.relative_to(self.tree)}\n" for deb in old))
@@ -132,7 +132,7 @@ class NvidiaAutobuildTests(unittest.TestCase):
     def test_keeps_old_module_required_by_an_unchanged_meta(self):
         suite = "resolute-beta"
         name = nv.module_name("595-open", R4)
-        meta = nv.module_name("595-open", "raye")
+        meta = nv.module_name("595-open", "slate")
         self.index(suite, f"Package: {name}\nVersion: 1\nArchitecture: amd64\n"
                           "Filename: pool/old.deb\n\n"
                           f"Package: {meta}\nVersion: 1\nArchitecture: amd64\n"
@@ -183,21 +183,21 @@ class NvidiaAutobuildTests(unittest.TestCase):
         def lock_held(*args):
             nonlocal locked
             locked = True
-            self.index("resolute-dev", f"Package: linux-image-raye\nVersion: {version}\n"
+            self.index("resolute-dev", f"Package: linux-image-slate\nVersion: {version}\n"
                        f"Depends: linux-image-{R5} (= {version})\nArchitecture: amd64\n"
                        "Filename: pool/image-meta.deb\n\nPackage: added-while-building\n"
                        "Version: 1\nArchitecture: amd64\nFilename: pool/other.deb\n")
 
         def build(args, work, headers, release, branch, candidate, out):
             name = nv.module_name(branch, release)
-            path = out / f"{name}_{candidate}+raye1_amd64.deb"
+            path = out / f"{name}_{candidate}+slate1_amd64.deb"
             path.touch()
-            return nv.Deb(name, candidate + "+raye1", "amd64", path)
+            return nv.Deb(name, candidate + "+slate1", "amd64", path)
 
         def metas(args, work, release, kver, pool, modules):
             [module] = modules
             self.assertEqual(module.name, nv.module_name("595-open", release))
-            name = nv.module_name("595-open", "raye")
+            name = nv.module_name("595-open", "slate")
             ver = f"{kver}+nv595.99.02"
             path = work / f"{name}_{ver}_amd64.deb"
             path.touch()
@@ -206,7 +206,7 @@ class NvidiaAutobuildTests(unittest.TestCase):
         def publish(tree, suite, files):
             self.assertTrue(locked)
             published.append((suite, [deb.name for deb in files],
-                              [deb.version for deb in files if deb.name.endswith("595-open-raye")]))
+                              [deb.version for deb in files if deb.name.endswith("595-open-slate")]))
 
         errors, counts = [], {"published": 0}
         with patch.object(nv, "select_branches", return_value=({"595-open": VERSION}, [])), \
@@ -230,7 +230,7 @@ class NvidiaAutobuildTests(unittest.TestCase):
             self.assertTrue(work.is_dir())
             if release == R4:
                 raise subprocess.CalledProcessError(1, "build-nvidia-modules.sh")
-            return nv.Deb(nv.module_name(branch, release), version + "+raye1", "amd64", headers)
+            return nv.Deb(nv.module_name(branch, release), version + "+slate1", "amd64", headers)
 
         with patch.object(nv, "select_branches", return_value=({"595-open": VERSION}, [])), \
                 patch.object(nv, "build_module", side_effect=build), \

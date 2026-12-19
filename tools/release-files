@@ -8,13 +8,13 @@
 
 Writes, next to each other:
     SHA256SUMS, SHA256SUMS.asc   checksums of the ISO and of its parts, signed
-    raye-archive.asc             the public key that signed them
+    slate-archive.asc             the public key that signed them
     release-notes-<release>.md, release-notes-<release>.fr.md
     release.json                 name, size, checksum, addresses (the download page reads it)
     parts/                       the ISO cut under GitHub's 2 GiB limit per file
 
 The ISO itself is not copied: publish-r2 uploads it from where it is,
-under the name raye-<release>-amd64.iso.
+under the name slate-<release>-amd64.iso.
 """
 from __future__ import annotations
 
@@ -29,14 +29,14 @@ import sys
 
 sys.dont_write_bytecode = True  # no __pycache__ in the repo
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-import raye_publish as rp  # noqa: E402
+import slate_publish as rp  # noqa: E402
 
 PART_SIZE = 1900 * 1024 * 1024
 DOCS = rp.HERE.parent / "docs"
 
 
 def iso_name(conf):
-    return f"raye-{conf['RELEASE']}-amd64.iso"
+    return f"slate-{conf['RELEASE']}-amd64.iso"
 
 
 def notes_of(conf):
@@ -102,12 +102,12 @@ def write(conf, iso, out, signed=True, keyring=rp.KEYRING, cut=True):
     tmp.mkdir(parents=True)
     if cut:
         digest, parts = split(iso, tmp / "parts", name)
-    else:  # the releases link to the whole ISO on dl.rayelinux.com: no parts
+    else:  # the releases link to the whole ISO on dl.slateos.invalid: no parts
         digest, parts = digest_of(iso), []
     size = iso.stat().st_size
     lines = [f"{digest}  {name}"] + [f"{h}  {p}" for p, _, h in parts]
     (tmp / "SHA256SUMS").write_text("\n".join(lines) + "\n")
-    shutil.copy2(rp.KEYRING.with_name("raye-archive.asc"), tmp / "raye-archive.asc")
+    shutil.copy2(rp.KEYRING.with_name("slate-archive.asc"), tmp / "slate-archive.asc")
     for src in notes_of(conf):
         if not src.is_file():
             raise rp.PublishError(f"missing {src}")
@@ -142,7 +142,7 @@ def main(argv=None):
     ap.add_argument("--dry-run", action="store_true", help="say what would be written")
     ap.add_argument("--no-sign", action="store_true", help="for a test only")
     ap.add_argument("--no-parts", action="store_true",
-                    help="no parts/: the releases link to the whole ISO on dl.rayelinux.com")
+                    help="no parts/: the releases link to the whole ISO on dl.slateos.invalid")
     args = ap.parse_args(argv)
     iso, out = pathlib.Path(args.iso).resolve(), pathlib.Path(args.out)
     try:
@@ -152,7 +152,7 @@ def main(argv=None):
         count = -(-size // PART_SIZE)
         print(f"{iso} ({rp.human(size)})")
         print(f"  -> {out}/: SHA256SUMS{'' if args.no_sign else ', SHA256SUMS.asc'}, "
-              f"raye-archive.asc, release notes, release.json"
+              f"slate-archive.asc, release notes, release.json"
               + ("" if args.no_parts else f", parts/ ({count} parts)"))
         print(f"  published as {iso_name(conf)}; {urls(conf)['r2']}")
         if args.dry_run:

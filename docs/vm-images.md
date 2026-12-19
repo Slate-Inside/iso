@@ -1,14 +1,14 @@
 # Ready-made virtual machines
 
-Raye already installed, for people who want to try it in a virtual machine
+Slate already installed, for people who want to try it in a virtual machine
 without going through the installer. Made from the ISO by `tools/vm-images`.
 
 | File | For |
 |---|---|
-| `raye-<release>-amd64.qcow2` | QEMU, virt-manager, Proxmox, GNOME Boxes |
-| `raye-<release>-amd64-virtualbox.ova` | VirtualBox: File > Import Appliance |
-| `raye-<release>-amd64-vmware.ova` | VMware Workstation, Fusion, ESXi |
-| `raye-<release>-amd64-vm.sha256` | their checksums |
+| `slate-<release>-amd64.qcow2` | QEMU, virt-manager, Proxmox, GNOME Boxes |
+| `slate-<release>-amd64-virtualbox.ova` | VirtualBox: File > Import Appliance |
+| `slate-<release>-amd64-vmware.ova` | VMware Workstation, Fusion, ESXi |
+| `slate-<release>-amd64-vm.sha256` | their checksums |
 
 Each machine: UEFI with Secure Boot off, 4 GB of memory, 2 processors, a
 64 GiB disk that only takes what is written on it, an e1000 network card on
@@ -17,7 +17,7 @@ three.
 
 ## What is on the disk
 
-The layout Raye Setup makes when it erases a disk: GPT, EFI (1 GiB, FAT),
+The layout Slate Setup makes when it erases a disk: GPT, EFI (1 GiB, FAT),
 `/boot` (2 GiB, ext4), btrfs for the rest with the subvolumes `@`, `@home`,
 `@var_log` and `@cache`. The system is the squashfs of the ISO, minus casper,
 plus the guest tools (qemu-guest-agent, spice-vdagent, open-vm-tools,
@@ -27,18 +27,18 @@ and in the removable path `EFI/BOOT`, without touching any firmware entry.
 
 ## The first start
 
-There is no account and no password in the image. The machine starts Raye
+There is no account and no password in the image. The machine starts Slate
 Setup with the questions of a new PC: language, region, keyboard, network,
 PC name, account, privacy. Then it restarts once, to the sign-in screen.
 
-How: SDDM signs in `raye-setup`, a system account with a locked password,
+How: SDDM signs in `slate-setup`, a system account with a locked password,
 into the same setup session as the USB stick. `/usr/local/bin/calamares`
-starts Calamares with the settings in `/var/lib/raye-first-start/xdg`
-(`dont-chroot`, no disk page). Its last job runs `raye-first-start done`;
-at the next start `raye-first-start.service`, before the sign-in screen,
-deletes `raye-setup`, removes Calamares and itself. The pages are Raye
+starts Calamares with the settings in `/var/lib/slate-first-start/xdg`
+(`dont-chroot`, no disk page). Its last job runs `slate-first-start done`;
+at the next start `slate-first-start.service`, before the sign-in screen,
+deletes `slate-setup`, removes Calamares and itself. The pages are Slate
 Setup's own, copied from the image with a few words changed
-(`BRANDING_EDITS` in `tools/raye_vmimage.py`); if Setup's pages change under
+(`BRANDING_EDITS` in `tools/slate_vmimage.py`); if Setup's pages change under
 those words, the build stops and says which.
 
 The files the image gets for this are in `tools/first-start/`.
@@ -48,8 +48,8 @@ The files the image gets for this are in `tools/first-start/`.
 As root, on a machine with qemu-img, squashfs-tools, btrfs-progs,
 dosfstools and e2fsprogs (the agents' chroot has them all):
 
-    tools/vm-images --iso /var/tmp/raye/isos/latest.iso --name raye-1.0-beta-amd64
-    tools/vm-images check /var/tmp/raye/vm-images/raye-1.0-beta-amd64.qcow2
+    tools/vm-images --iso /var/tmp/slate/isos/latest.iso --name slate-1.0-beta-amd64
+    tools/vm-images check /var/tmp/slate/vm-images/slate-1.0-beta-amd64.qcow2
     tools/vm-images --dry-run           # what it would run
 
 About 8 minutes and 10 GB of disk for the three files, about 20 GB while it
@@ -64,9 +64,9 @@ menu...).
 
 Next to the ISO, in the same release folder:
 
-    https://dl.rayelinux.com/iso/<release>/raye-<release>-amd64.qcow2
-    https://dl.rayelinux.com/iso/<release>/raye-<release>-amd64-virtualbox.ova
-    https://dl.rayelinux.com/iso/<release>/raye-<release>-amd64-vmware.ova
+    https://dl.slateos.invalid/iso/<release>/slate-<release>-amd64.qcow2
+    https://dl.slateos.invalid/iso/<release>/slate-<release>-amd64-virtualbox.ova
+    https://dl.slateos.invalid/iso/<release>/slate-<release>-amd64-vmware.ova
 
 and their lines added to that release's SHA256SUMS before it is signed.
 Each file is about 3.1 GB: over GitHub's 2 GiB limit per release file, so

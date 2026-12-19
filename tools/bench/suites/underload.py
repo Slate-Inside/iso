@@ -78,7 +78,7 @@ def measure(opts=None):
     launch.refuse_root()
     names = getattr(opts, "apps", None) or list(launch.APPS)
     quick = getattr(opts, "quick", False)
-    folder = getattr(opts, "io_dir", None) or os.path.expanduser("~/.cache/raye-bench")
+    folder = getattr(opts, "io_dir", None) or os.path.expanduser("~/.cache/slate-bench")
     copy_mib = 512 if quick else 4096
     os.makedirs(folder, exist_ok=True)
     if shutil.disk_usage(folder).free < copy_mib * 3 * 1024 ** 2:
@@ -86,7 +86,7 @@ def measure(opts=None):
     out, detail, skipped = {}, {}, {}
     stream = launch.EventStream(getattr(opts, "kwin_log", None))
     try:
-        with launch.KWinTimer(), tempfile.TemporaryDirectory(prefix="raye-bench-", dir=folder) as d:
+        with launch.KWinTimer(), tempfile.TemporaryDirectory(prefix="slate-bench-", dir=folder) as d:
             kind, load = compile_load(d)
             detail["cpu_load"] = kind
             load.start()

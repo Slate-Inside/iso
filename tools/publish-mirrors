@@ -10,7 +10,7 @@
 
 The master copy is $STAGE/apt, on the host's SSD (/srv). R2 and GitHub
 are copies of it: a change made on either of them by hand is overwritten
-at the next sync. The tree is audited first (raye_publish.audit_tree);
+at the next sync. The tree is audited first (slate_publish.audit_tree);
 a refused tree goes nowhere.
 
 Both mirrors are tried even if the first one fails, so one outage does
@@ -35,10 +35,10 @@ import time
 sys.dont_write_bytecode = True  # no __pycache__ in the repo
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-import raye_publish as rp  # noqa: E402
+import slate_publish as rp  # noqa: E402
 
 MIRRORS = (("r2", "publish-r2"), ("github", "publish-github"))
-LOCK = "/run/lock/raye-publish-mirrors.lock"
+LOCK = "/run/lock/slate-publish-mirrors.lock"
 
 
 def tree_stamp(tree, conf):

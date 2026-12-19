@@ -1,6 +1,6 @@
 #!/usr/bin/python3
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Build signed NVIDIA modules for the Raye kernels in the published archive."""
+"""Build signed NVIDIA modules for the Slate kernels in the published archive."""
 
 import argparse
 import fcntl
@@ -19,13 +19,13 @@ from typing import NamedTuple
 
 SUITES = ("resolute", "resolute-public-beta", "resolute-dev", "resolute-beta")
 TARGETS = SUITES[2:]
-LOCK = Path("/run/lock/raye-publish-repo.lock")
-LOG = Path("/var/log/raye-nvidia-autobuild.log")
+LOCK = Path("/run/lock/slate-publish-repo.lock")
+LOG = Path("/var/log/slate-nvidia-autobuild.log")
 PUBLISH = Path(__file__).with_name("publish-repo").resolve()
 DEFAULT_BRANCHES = ("580", "580-open", "595-open", "620-open")
 BRANCH = r"[0-9]+(?:-open)?"
-MODULE = re.compile(rf"linux-modules-nvidia-({BRANCH})-(.+-raye|raye)")
-IMAGE = re.compile(r"linux-image-([a-z0-9][a-z0-9.+~-]*-raye)")
+MODULE = re.compile(rf"linux-modules-nvidia-({BRANCH})-(.+-slate|slate)")
+IMAGE = re.compile(r"linux-image-([a-z0-9][a-z0-9.+~-]*-slate)")
 ERRORS = (OSError, ValueError, KeyError, subprocess.CalledProcessError)
 
 
@@ -128,7 +128,7 @@ def source_paths(tree, suite):
 
 def kernel_targets(records):
     for item in records:
-        if item["Package"] != "linux-image-raye":
+        if item["Package"] != "linux-image-slate":
             continue
         for dependency in re.split(r"[,|]", item["Depends"]):
             name, *constraint = dependency.split()
@@ -177,7 +177,7 @@ def builds(pool, kernels, candidates):
     for release in sorted(kernels):
         for branch, version in candidates.items():
             name = module_name(branch, release)
-            if not any(pkg == name and re.fullmatch(re.escape(version) + r"\+raye[0-9]+", ver)
+            if not any(pkg == name and re.fullmatch(re.escape(version) + r"\+slate[0-9]+", ver)
                        for pkg, ver, arch in pool):
                 yield release, branch, version
 
@@ -199,10 +199,10 @@ def build_module(args, work, headers, release, branch, version, out):
            "sh", args.kernel_dir / "nvidia/build-nvidia-modules.sh",
            f"{inside}/{headers.name}", f"{inside}/{sources[0].name}", f"{inside}/out")
     name = module_name(branch, release)
-    binary = work / "out" / f"{name}_{version}+raye1_amd64.deb"
+    binary = work / "out" / f"{name}_{version}+slate1_amd64.deb"
     destination = out / binary.name
     shutil.move(binary, destination)
-    return Deb(name, version + "+raye1", "amd64", destination)
+    return Deb(name, version + "+slate1", "amd64", destination)
 
 
 def meta_debs(args, work, release, version, pool, modules):
@@ -228,7 +228,7 @@ def composition(tree, suite, additions):
     pinned = set()
     for record in records:
         match = MODULE.fullmatch(record["Package"])
-        if match and match[2] == "raye" and (record["Package"], record["Architecture"]) not in replaced:
+        if match and match[2] == "slate" and (record["Package"], record["Architecture"]) not in replaced:
             for name, version in re.findall(r"(linux-modules-nvidia-\S+)\s+\(=\s+(\S+)\)",
                                             record.get("Depends", "")):
                 pinned.add((name, version))
@@ -292,9 +292,9 @@ def plan_suite(tree, suite, modules, metas):
 
 def current_module(deb, candidates):
     match = MODULE.fullmatch(deb.name)
-    if not match or match[2] == "raye" or match[1] not in candidates:
+    if not match or match[2] == "slate" or match[1] not in candidates:
         return False
-    return re.fullmatch(re.escape(candidates[match[1]]) + r"\+raye[0-9]+", deb.version) is not None
+    return re.fullmatch(re.escape(candidates[match[1]]) + r"\+slate[0-9]+", deb.version) is not None
 
 
 def execute(args, output, errors, counts):
@@ -316,7 +316,7 @@ def execute(args, output, errors, counts):
     for release, branch, version in pending:
         name = module_name(branch, release)
         if args.dry_run:
-            ver = version + "+raye1"
+            ver = version + "+slate1"
             prospective.append(Deb(name, ver, "amd64", Path(f"{name}_{ver}_amd64.deb")))
             continue
         if not space_available(args.min_free_gb):
@@ -344,7 +344,7 @@ def execute(args, output, errors, counts):
         predicted = []
         for deb in active:
             branch = MODULE.fullmatch(deb.name)[1]
-            name = module_name(branch, "raye")
+            name = module_name(branch, "slate")
             upstream = candidates[branch].split("-", 1)[0]
             ver = f"{version}+nv{upstream}"
             predicted.append(Deb(name, ver, "amd64", Path(f"{name}_{ver}_amd64.deb")))
@@ -412,9 +412,9 @@ def execute(args, output, errors, counts):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--chroot", type=Path, default=Path("/var/tmp/raye/agents"))
-    parser.add_argument("--branches-file", type=Path, default=Path("/etc/raye/nvidia-branches"))
-    parser.add_argument("--tree", type=Path, default=Path("/srv/raye-publish/apt"))
+    parser.add_argument("--chroot", type=Path, default=Path("/var/tmp/slate/agents"))
+    parser.add_argument("--branches-file", type=Path, default=Path("/etc/slate/nvidia-branches"))
+    parser.add_argument("--tree", type=Path, default=Path("/srv/slate-publish/apt"))
     parser.add_argument("--kernel-dir", type=Path, default=Path("/build/noyau/kernel"))
     parser.add_argument("--keys", type=Path, default=Path("/build/noyau-keys"))
     parser.add_argument("--min-free-gb", type=float, default=8)
@@ -429,11 +429,11 @@ def main(argv=None):
         if args.dry_run:
             execute(args, None, errors, counts)
         elif args.no_publish:
-            output = Path(tempfile.mkdtemp(prefix="raye-nvidia-"))
+            output = Path(tempfile.mkdtemp(prefix="slate-nvidia-"))
             print(f"Output: {output}")
             execute(args, output, errors, counts)
         else:
-            with tempfile.TemporaryDirectory(prefix="raye-nvidia-") as folder:
+            with tempfile.TemporaryDirectory(prefix="slate-nvidia-") as folder:
                 execute(args, Path(folder), errors, counts)
     except ERRORS as error:
         errors.append(str(error))

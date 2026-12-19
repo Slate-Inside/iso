@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""publish-repo and the Raye Insider channels: one tree, one suite per
+"""publish-repo and the Slate Insider channels: one tree, one suite per
 channel (resolute, resolute-public-beta, resolute-beta, resolute-dev), and
 publishing one suite never drops another one.
 
@@ -49,9 +49,9 @@ class ChannelSuiteTests(unittest.TestCase):
 
     def test_publishing_stable_keeps_the_beta_suite_and_its_files(self):
         out = self.tmp / "keep" / "apt"
-        self.publish(out, "resolute-beta", self.debs("b", ("raye-demo", "2.0~beta1")))
+        self.publish(out, "resolute-beta", self.debs("b", ("slate-demo", "2.0~beta1")))
         beta_release = (out / "dists/resolute-beta/InRelease").read_bytes()
-        self.publish(out, "resolute", self.debs("s", ("raye-demo", "1.0")))
+        self.publish(out, "resolute", self.debs("s", ("slate-demo", "1.0")))
         # the stable publish did not take the beta suite away
         self.assertEqual((out / "dists/resolute-beta/InRelease").read_bytes(), beta_release)
         idx = (out / "dists/resolute-beta/main/binary-amd64/Packages").read_text()
@@ -64,28 +64,28 @@ class ChannelSuiteTests(unittest.TestCase):
     def test_publishing_stable_keeps_the_source_files_of_the_dev_suite(self):
         out = self.tmp / "keep-src" / "apt"
         src = pathlib.Path(tempfile.mkdtemp(dir=self.tmp, prefix="src"))
-        tar = src / "raye-demo_2.0.tar.xz"
+        tar = src / "slate-demo_2.0.tar.xz"
         tar.write_bytes(b"demo source")
-        (src / "raye-demo_2.0.dsc").write_text(
-            "Format: 3.0 (native)\nSource: raye-demo\nBinary: raye-demo\n"
-            "Architecture: all\nVersion: 2.0\nMaintainer: Raye <raye@example.invalid>\n"
+        (src / "slate-demo_2.0.dsc").write_text(
+            "Format: 3.0 (native)\nSource: slate-demo\nBinary: slate-demo\n"
+            "Architecture: all\nVersion: 2.0\nMaintainer: Slate <slate@example.invalid>\n"
             f"Checksums-Sha256:\n {rp.sha256(tar)} {tar.stat().st_size} {tar.name}\n"
             f"Files:\n 00000000000000000000000000000000 {tar.stat().st_size} {tar.name}\n")
         conf = pr.with_suite(self.conf, "resolute-dev")
-        pr.build(sorted(self.debs("d", ("raye-demo", "2.0")).glob("*.deb")), out, conf,
-                 keyring=self.keyring, dscs=[src / "raye-demo_2.0.dsc"])
-        self.publish(out, "resolute", self.debs("s", ("raye-demo", "1.0")))
+        pr.build(sorted(self.debs("d", ("slate-demo", "2.0")).glob("*.deb")), out, conf,
+                 keyring=self.keyring, dscs=[src / "slate-demo_2.0.dsc"])
+        self.publish(out, "resolute", self.debs("s", ("slate-demo", "1.0")))
         index = (out / "dists/resolute-dev/main/source/Sources").read_text()
         folder = next(l.split(": ", 1)[1] for l in index.splitlines() if l.startswith("Directory:"))
-        names = [f"{folder}/{n}" for n in ("raye-demo_2.0.dsc", "raye-demo_2.0.tar.xz")]
+        names = [f"{folder}/{n}" for n in ("slate-demo_2.0.dsc", "slate-demo_2.0.tar.xz")]
         self.assertEqual(len(names), 2, names)
         for rel in names:
             self.assertTrue((out / rel).is_file(), rel)
 
     def test_apt_on_the_beta_channel_sees_the_newer_version(self):
         out = self.tmp / "apt-view" / "apt"
-        self.publish(out, "resolute", self.debs("s2", ("raye-demo", "1.0")))
-        self.publish(out, "resolute-beta", self.debs("b2", ("raye-demo", "2.0~beta1")))
+        self.publish(out, "resolute", self.debs("s2", ("slate-demo", "1.0")))
+        self.publish(out, "resolute-beta", self.debs("b2", ("slate-demo", "2.0~beta1")))
         self.assertTrue(rp.verify(self.keyring, out / "dists/resolute-beta/InRelease"))
         self.assertTrue(rp.verify(self.keyring, out / "dists/resolute/InRelease"))
         stable = (out / "dists/resolute/main/binary-amd64/Packages").read_text()
@@ -116,10 +116,10 @@ class PromotionTests(unittest.TestCase):
     def test_promote_copies_the_exact_set_of_the_channel_below(self):
         out = self.tmp / "promo" / "apt"
         d = pathlib.Path(tempfile.mkdtemp(dir=self.tmp))
-        make_deb(d, "raye-demo", "1.0~rc3", payload="rc3")
+        make_deb(d, "slate-demo", "1.0~rc3", payload="rc3")
         pr.build(sorted(d.glob("*.deb")), out, pr.with_suite(self.conf, "resolute-dev"), keyring=self.keyring)
         s = pathlib.Path(tempfile.mkdtemp(dir=self.tmp))
-        make_deb(s, "raye-demo", "0.9", payload="stable")
+        make_deb(s, "slate-demo", "0.9", payload="stable")
         pr.build(sorted(s.glob("*.deb")), out, pr.with_suite(self.conf, "resolute"), keyring=self.keyring)
         stable_before = (out / "dists/resolute/InRelease").read_bytes()
         pr.promote(out, self.conf, "resolute-dev", "resolute-beta", keyring=self.keyring)
@@ -137,7 +137,7 @@ class PromotionTests(unittest.TestCase):
     def test_promote_only_goes_one_channel_up(self):
         out = self.tmp / "order" / "apt"
         d = pathlib.Path(tempfile.mkdtemp(dir=self.tmp))
-        make_deb(d, "raye-demo", "1.0", payload="x")
+        make_deb(d, "slate-demo", "1.0", payload="x")
         pr.build(sorted(d.glob("*.deb")), out, pr.with_suite(self.conf, "resolute-dev"), keyring=self.keyring)
         for src, dst in (("resolute-dev", "resolute"), ("resolute-beta", "resolute-dev"),
                          ("resolute-dev", "resolute-public-beta")):
@@ -147,7 +147,7 @@ class PromotionTests(unittest.TestCase):
     def test_promote_refuses_an_empty_channel(self):
         out = self.tmp / "empty" / "apt"
         d = pathlib.Path(tempfile.mkdtemp(dir=self.tmp))
-        make_deb(d, "raye-demo", "1.0", payload="x")
+        make_deb(d, "slate-demo", "1.0", payload="x")
         pr.build(sorted(d.glob("*.deb")), out, pr.with_suite(self.conf, "resolute"), keyring=self.keyring)
         with self.assertRaises(rp.PublishError):
             pr.promote(out, self.conf, "resolute-beta", "resolute-public-beta", keyring=self.keyring)
@@ -177,7 +177,7 @@ class ShrinkGuardTests(unittest.TestCase):
         return sorted(d.glob("*.deb"))
 
     def full(self, out, suite):
-        many = [f"raye-p{i}" for i in range(12)]
+        many = [f"slate-p{i}" for i in range(12)]
         pr.build(self.debs(*many), out, pr.with_suite(self.conf, suite), keyring=self.keyring)
         return many
 
@@ -186,7 +186,7 @@ class ShrinkGuardTests(unittest.TestCase):
         self.full(out, "resolute-dev")
         before = (out / "dists/resolute-dev/InRelease").read_bytes()
         with self.assertRaises(rp.PublishError) as e:
-            pr.build(self.debs("linux-image-6.12.119-raye"), out,
+            pr.build(self.debs("linux-image-6.12.119-slate"), out,
                      pr.with_suite(self.conf, "resolute-dev"), keyring=self.keyring)
         self.assertIn("allow-shrink", str(e.exception))
         self.assertEqual((out / "dists/resolute-dev/InRelease").read_bytes(), before)
@@ -194,14 +194,14 @@ class ShrinkGuardTests(unittest.TestCase):
     def test_asked_for_it_goes_through(self):
         out = self.tmp / "asked" / "apt"
         self.full(out, "resolute-dev")
-        pr.build(self.debs("raye-p0"), out, pr.with_suite(self.conf, "resolute-dev"),
+        pr.build(self.debs("slate-p0"), out, pr.with_suite(self.conf, "resolute-dev"),
                  keyring=self.keyring, allow_shrink=True)
         self.assertEqual(len(pr.published(out, pr.with_suite(self.conf, "resolute-dev"))), 1)
 
     def test_a_promotion_cannot_empty_the_channel_above(self):
         out = self.tmp / "promo" / "apt"
         self.full(out, "resolute-beta")
-        pr.build(self.debs("raye-p0"), out, pr.with_suite(self.conf, "resolute-dev"), keyring=self.keyring)
+        pr.build(self.debs("slate-p0"), out, pr.with_suite(self.conf, "resolute-dev"), keyring=self.keyring)
         with self.assertRaises(rp.PublishError):
             pr.promote(out, self.conf, "resolute-dev", "resolute-beta", keyring=self.keyring)
 

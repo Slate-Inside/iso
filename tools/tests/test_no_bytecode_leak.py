@@ -3,7 +3,7 @@
 
 🚨 Why this file exists, measured on 2026-11-06.
 
-`raye-tests` sets PYTHONDONTWRITEBYTECODE=1 for every suite, and that is
+`slate-tests` sets PYTHONDONTWRITEBYTECODE=1 for every suite, and that is
 enough for the suites themselves. It is NOT enough for a test that
 re-execs python: `-I` is isolated mode, and isolated mode ignores every
 PYTHON* variable. The child therefore writes
@@ -18,7 +18,7 @@ the shipped deb, and that export is exactly what `-I` ignores.
 
 Two guards now exist, and they catch different things:
 
-  * `raye-tests --strict` fails the run on any cache left under a
+  * `slate-tests --strict` fails the run on any cache left under a
     repository. It MEASURES (tree before, tree after), so nothing can
     hide from it -- but only for a suite that actually ran. A skipped
     suite leaks nothing today and still carries the defect.
@@ -40,7 +40,7 @@ import unittest
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ISO = os.path.dirname(os.path.dirname(HERE))          # the iso repository
-TREE = os.path.dirname(ISO)                           # /srv/raye, when it exists
+TREE = os.path.dirname(ISO)                           # /srv/slate, when it exists
 
 # Every repository that holds python tests. A missing one is skipped, not
 # invented: a single-repository checkout is a legitimate place to run this.
@@ -91,7 +91,7 @@ def _is_test_file(path):
     base = os.path.basename(path)
     if base.startswith("test_") and base.endswith((".py", ".cpp")):
         return True
-    return base == "raye_tests_suites.py"
+    return base == "slate_tests_suites.py"
 
 
 def _files():
@@ -128,7 +128,7 @@ class IsolatedPythonNeverWritesBytecode(unittest.TestCase):
                            "stopped scanning anything" % (len(self.files), TREE))
         names = [p for p, _ in self.files]
         self.assertTrue(
-            any(p.endswith("raye_tests_suites.py") for p in names),
+            any(p.endswith("slate_tests_suites.py") for p in names),
             "the suite table is not in the scan, and it is the one file that "
             "decides how every suite is launched")
 

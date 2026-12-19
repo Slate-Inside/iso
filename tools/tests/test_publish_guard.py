@@ -22,7 +22,7 @@ TOOLS = pathlib.Path(__file__).resolve().parents[1]
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(TOOLS))
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-import raye_publish as rp  # noqa: E402
+import slate_publish as rp  # noqa: E402
 from testkey import make_test_key  # noqa: E402
 from test_publish_repo import make_deb, missing  # noqa: E402
 
@@ -64,7 +64,7 @@ class GuardTests(unittest.TestCase):
         self.work = pathlib.Path(tempfile.mkdtemp(dir=self.tmp))
         self.debs = self.work / "debs"
         self.debs.mkdir()
-        make_deb(self.debs, "raye-demo", "1.0")
+        make_deb(self.debs, "slate-demo", "1.0")
         self.out = self.work / "apt"
         # every update channel is published: a mirror never goes out with one missing
         for suite in reversed(pr.channel_suites(self.conf)):
@@ -109,7 +109,7 @@ class GuardTests(unittest.TestCase):
 
     # ---- the ISO, never
     def test_an_iso_by_its_name(self):
-        (self.out / "pool/main/r/raye-demo/raye-0.1-beta-amd64.iso").write_bytes(b"x")
+        (self.out / "pool/main/s/slate-demo/slate-0.1-beta-amd64.iso").write_bytes(b"x")
         self.assertRefused("image file name")
 
     def test_the_iso_checksum_file(self):
@@ -117,7 +117,7 @@ class GuardTests(unittest.TestCase):
         self.assertRefused("image file name")
 
     def test_an_iso_under_another_name(self):
-        fake_iso(self.out / "pool/main/r/raye-demo/raye-demo_1.0.orig.tar.xz")
+        fake_iso(self.out / "pool/main/s/slate-demo/slate-demo_1.0.orig.tar.xz")
         self.assertRefused("ISO 9660 image")
 
     def test_an_iso_at_the_top_of_the_tree(self):
@@ -149,7 +149,7 @@ class GuardTests(unittest.TestCase):
         self.assertRefused("secret key material")
 
     def test_a_gnupg_home(self):
-        d = self.out / "pool/main/r/raye-demo/private-keys-v1.d"
+        d = self.out / "pool/main/s/slate-demo/private-keys-v1.d"
         d.mkdir()
         (d / "ABCD.key").write_text("(private-key)")
         self.assertRefused("key or secret file")
@@ -193,7 +193,7 @@ class GuardTests(unittest.TestCase):
         size = (src / "demo_1.0.tar.xz").stat().st_size
         (src / "demo_1.0.dsc").write_text(
             f"Format: 3.0 (native)\nSource: demo\nBinary: demo\nArchitecture: any\n"
-            f"Version: 1.0\nMaintainer: Raye <bonjour@rayelinux.com>\n"
+            f"Version: 1.0\nMaintainer: Slate <bonjour@slateos.invalid>\n"
             f"Checksums-Sha256:\n {digest} {size} demo_1.0.tar.xz\n"
             f"Files:\n 00000000000000000000000000000000 {size} demo_1.0.tar.xz\n")
         pr.build(sorted(self.debs.glob("*.deb")), self.out, self.conf,
@@ -212,7 +212,7 @@ if __name__ == "__main__":
 
 @unittest.skipIf(missing, f"missing {', '.join(missing)}")
 class LargePackageTests(unittest.TestCase):
-    """A package GitHub cannot hold (100 MB or more: the Raye kernel, Raye
+    """A package GitHub cannot hold (100 MB or more: the Slate kernel, Slate
     Proton) stays on R2 only; the GitHub copy leaves it out and must still
     stay under 1 GB. The limit is moved just under the size of one demo
     package, a random 300 kB one, so no test writes 100 MB."""
@@ -224,8 +224,8 @@ class LargePackageTests(unittest.TestCase):
         self.work = pathlib.Path(tempfile.mkdtemp(dir=self.tmp))
         debs = self.work / "debs"
         debs.mkdir()
-        make_deb(debs, "raye-demo", "1.0")
-        big = make_deb(debs, "raye-big", "1.0", payload=os.urandom(300_000).hex())
+        make_deb(debs, "slate-demo", "1.0")
+        big = make_deb(debs, "slate-big", "1.0", payload=os.urandom(300_000).hex())
         self.out = self.work / "apt"
         for suite in reversed(pr.channel_suites(self.conf)):
             pr.build(sorted(debs.glob("*.deb")), self.out, pr.with_suite(self.conf, suite),
@@ -267,7 +267,7 @@ class LargePackageTests(unittest.TestCase):
 
 @unittest.skipIf(missing, f"missing {', '.join(missing)}")
 class WinLayerOnR2Tests(unittest.TestCase):
-    """Raye WinLayer's big packages (pool/.../raye-wine/) stay on R2 only,
+    """Slate WinLayer's big packages (pool/.../slate-wine/) stay on R2 only,
     whatever their size, so the GitHub Pages copy stays under 1 GB; its
     small ones, and every other package, still go to both."""
 
@@ -279,9 +279,9 @@ class WinLayerOnR2Tests(unittest.TestCase):
         debs = self.work / "debs"
         debs.mkdir()
         payload = os.urandom(300_000).hex()
-        names = {"wine": make_deb(debs, "raye-wine", "1.0", payload=payload),
-                 "compat": make_deb(debs, "raye-wine-compat", "1.0"),
-                 "other": make_deb(debs, "raye-demo", "1.0", payload=payload)}
+        names = {"wine": make_deb(debs, "slate-wine", "1.0", payload=payload),
+                 "compat": make_deb(debs, "slate-wine-compat", "1.0"),
+                 "other": make_deb(debs, "slate-demo", "1.0", payload=payload)}
         self.out = self.work / "apt"
         for suite in reversed(pr.channel_suites(self.conf)):
             pr.build(sorted(debs.glob("*.deb")), self.out, pr.with_suite(self.conf, suite),
@@ -320,30 +320,30 @@ class WinLayerOnR2Tests(unittest.TestCase):
     def test_a_retired_winlayer_package_needs_no_github_room(self):
         self.assertTrue(rp.stays_on_r2(self.rel["wine"], rp.R2_ONLY_MIN))
         self.assertFalse(rp.stays_on_r2(self.rel["other"], rp.R2_ONLY_MIN))
-        self.assertFalse(rp.stays_on_r2("dists/resolute/raye-wine/x", rp.GITHUB_FILE_LIMIT))
+        self.assertFalse(rp.stays_on_r2("dists/resolute/slate-wine/x", rp.GITHUB_FILE_LIMIT))
 
 
 class V3KernelStaysOnR2Tests(unittest.TestCase):
-    """The x86-64-v3 Raye kernel (release name ...-r1v3-raye), its headers and
+    """The x86-64-v3 Slate kernel (release name ...-r1v3-slate), its headers and
     its NVIDIA modules are served from R2 only, so the GitHub Pages copy stays
     under 1 GB. The generic kernel packages and everything else keep the old rule."""
 
     V3 = "pool/main/l/linux-upstream/"
 
     def test_the_v3_kernel_packages_stay_on_r2(self):
-        for name in ("linux-image-7.3.8-r1v3-raye_7.3.8+raye1_amd64.deb",
-                     "linux-headers-7.3.8-r1v3-raye_7.3.8+raye1_amd64.deb",
-                     "linux-modules-nvidia-580-open-7.3.8-r1v3-raye_580.196.07-0ubuntu0.26.04.1+raye1_amd64.deb"):
+        for name in ("linux-image-7.3.8-r1v3-slate_7.3.8+slate1_amd64.deb",
+                     "linux-headers-7.3.8-r1v3-slate_7.3.8+slate1_amd64.deb",
+                     "linux-modules-nvidia-580-open-7.3.8-r1v3-slate_580.196.07-0ubuntu0.26.04.1+slate1_amd64.deb"):
             self.assertTrue(rp.stays_on_r2(self.V3 + name, rp.R2_ONLY_MIN), name)
 
     def test_the_generic_kernel_packages_do_not_change(self):
-        for name in ("linux-headers-7.3.8-r1-raye_7.3.8+raye1_amd64.deb",
-                     "linux-modules-nvidia-580-open-7.3.8-r1-raye_580.196.07-0ubuntu0.26.04.1+raye1_amd64.deb"):
+        for name in ("linux-headers-7.3.8-r1-slate_7.3.8+slate1_amd64.deb",
+                     "linux-modules-nvidia-580-open-7.3.8-r1-slate_580.196.07-0ubuntu0.26.04.1+slate1_amd64.deb"):
             self.assertFalse(rp.stays_on_r2(self.V3 + name, rp.R2_ONLY_MIN), name)
 
     def test_the_small_v3_metapackage_goes_to_github(self):
-        self.assertFalse(rp.stays_on_r2(self.V3 + "raye-kernel-v3_7.3.8+raye1_amd64.deb", 2000))
-        self.assertFalse(rp.stays_on_r2(self.V3 + "linux-image-7.3.8-r1v3-raye_x_amd64.deb", 2000))
+        self.assertFalse(rp.stays_on_r2(self.V3 + "slate-kernel-v3_7.3.8+slate1_amd64.deb", 2000))
+        self.assertFalse(rp.stays_on_r2(self.V3 + "linux-image-7.3.8-r1v3-slate_x_amd64.deb", 2000))
 
     def test_only_the_pool_is_concerned(self):
-        self.assertFalse(rp.stays_on_r2("dists/x/linux-image-7.3.8-r1v3-raye_x_amd64.deb", rp.R2_ONLY_MIN))
+        self.assertFalse(rp.stays_on_r2("dists/x/linux-image-7.3.8-r1v3-slate_x_amd64.deb", rp.R2_ONLY_MIN))

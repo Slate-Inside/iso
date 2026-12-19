@@ -1,11 +1,11 @@
 {
  "format": 2,
- "tool": "raye-bench",
- "os": "raye",
+ "tool": "slate-bench",
+ "os": "slate",
  "taken": "2026-10-31T23:25:21+00:00",
  "runs": 3,
  "fingerprint": {
-  "os": "Raye Linux 0.1",
+  "os": "SlateOS 0.1",
   "cpu": "AMD EPYC 7551P 32-Core Processor",
   "threads": 4,
   "ram_mib": 3903,
@@ -26,8 +26,8 @@
    "libgl1-mesa-dri": "26.0.8",
    "mesa-vulkan-drivers": "26.0.8",
    "plasma-workspace": "4:6.6.6",
-   "raye-desktop": "0.1~dev5",
-   "raye-system": "0.1~dev5",
+   "slate-desktop": "0.1~dev5",
+   "slate-system": "0.1~dev5",
    "systemd": "259.9"
   }
  },

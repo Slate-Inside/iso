@@ -10,7 +10,7 @@ next to this one enforces -- fires only when ctest selected **zero**
 tests. It cannot see a set that was merely CUT SHORT. And cut short is
 what a glob does:
 
-    file(GLOB RAYE_TEST_SOURCES CONFIGURE_DEPENDS tests/test_*.cpp)
+    file(GLOB SLATE_TEST_SOURCES CONFIGURE_DEPENDS tests/test_*.cpp)
 
 Rename tests/, and settings' registered tests fall from 43 to 2 -- the
 two that do not come from the glob. **Two is not zero**, so the variable
@@ -55,7 +55,7 @@ import tempfile
 import unittest
 
 HERE = pathlib.Path(__file__).resolve()
-RAYE = pathlib.Path(os.environ.get("RAYE_REPOS") or HERE.parents[3])
+SLATE = pathlib.Path(os.environ.get("SLATE_REPOS") or HERE.parents[3])
 
 # A glob is "about tests" when what it matches is test files. Matching on
 # the variable name would miss `file(GLOB sources ... tests/test_*.cpp)`;
@@ -69,17 +69,17 @@ GLOB = re.compile(r"file\s*\(\s*GLOB(?:_RECURSE)?\s+([A-Za-z_][A-Za-z0-9_]*)"
 # commit saying which repository added a glob and why it may stay open.
 OPEN = {
     "settings/CMakeLists.txt": (
-        "RAYE_TEST_SOURCES (tests/test_*.cpp) IS guarded -- that is the "
+        "SLATE_TEST_SOURCES (tests/test_*.cpp) IS guarded -- that is the "
         "worked example everything below is told to copy. Its sibling "
-        "RAYE_TEST_SCRIPTS (tests/test_*.sh) is not, and line 257 "
+        "SLATE_TEST_SCRIPTS (tests/test_*.sh) is not, and line 257 "
         "registers three shell tests from it: test_reset_settings.sh, "
         "test_storage_clean.sh, test_version.sh. Rename or move those "
         "three and the .cpp guard stays quiet, because its own glob still "
         "matches"),
-    "files/tests/raye/CMakeLists.txt": (
+    "files/tests/slate/CMakeLists.txt": (
         "two globs, test_*.cpp and test_*.sh, feed ecm_add_test and "
         "add_test with no check that either matched. The whole of files' "
-        "ctest run is registered through them: rename tests/raye and the "
+        "ctest run is registered through them: rename tests/slate and the "
         "build is green with nothing run"),
     "store/CMakeLists.txt": (
         "two globs, tests/test_*.cpp and tests/test_*.py, inside an "
@@ -90,8 +90,8 @@ OPEN = {
 def cmake_files():
     """Every CMakeLists.txt of the tree, excluding build folders."""
     out = []
-    for p in RAYE.rglob("CMakeLists.txt"):
-        rel = p.relative_to(RAYE).as_posix()
+    for p in SLATE.rglob("CMakeLists.txt"):
+        rel = p.relative_to(SLATE).as_posix()
         if any(part in rel.split("/") for part in
                ("build", "obj-x86_64-linux-gnu", ".git", "out", "_build")):
             continue
@@ -154,7 +154,7 @@ class TheDetectorItselfWorks(unittest.TestCase):
     tree."""
 
     def setUp(self):
-        self.tmp = tempfile.mkdtemp(prefix="raye-globguard.")
+        self.tmp = tempfile.mkdtemp(prefix="slate-globguard.")
         self.addCleanup(shutil.rmtree, self.tmp, ignore_errors=True)
 
     def write(self, body):
@@ -217,13 +217,13 @@ class TestGlobsRefuseEmpty(unittest.TestCase):
         for p in cls.files:
             found = globs_that_collect(p)
             if found:
-                cls.globbers[p.relative_to(RAYE).as_posix()] = (p, found)
+                cls.globbers[p.relative_to(SLATE).as_posix()] = (p, found)
 
     def test_the_tree_was_really_read(self):
         """A guard that found no CMakeLists.txt would pass everything."""
         self.assertGreater(len(self.files), 10,
                            "only %d CMakeLists.txt found under %s: the tree "
-                           "was not read" % (len(self.files), RAYE))
+                           "was not read" % (len(self.files), SLATE))
         self.assertGreater(len(self.globbers), 0,
                            "no test-collecting glob found anywhere, which "
                            "contradicts the measurement this file records")
@@ -278,7 +278,7 @@ class TestGlobsRefuseEmpty(unittest.TestCase):
                   "out of OPEN in %s" % (rel, HERE.name))
         # a name that no longer matches any file at all is a dead entry and
         # would hide a real hole if the path came back
-        unknown = [r for r in gone if not (RAYE / r).exists()]
+        unknown = [r for r in gone if not (SLATE / r).exists()]
         self.assertEqual(unknown, [], "OPEN names files that do not exist: "
                                       "%s" % unknown)
 
@@ -291,12 +291,12 @@ class TestGlobsRefuseEmpty(unittest.TestCase):
             self.skipTest("settings/CMakeLists.txt has no test glob any more")
         path, found = entry
         names = [v for v, _ in found]
-        self.assertIn("RAYE_TEST_SOURCES", names,
+        self.assertIn("SLATE_TEST_SOURCES", names,
                       "settings no longer globs tests/test_*.cpp into "
-                      "RAYE_TEST_SOURCES; re-read its CMakeLists.txt before "
+                      "SLATE_TEST_SOURCES; re-read its CMakeLists.txt before "
                       "trusting the rule below")
         self.assertTrue(
-            guards(path, "RAYE_TEST_SOURCES"),
+            guards(path, "SLATE_TEST_SOURCES"),
             "settings stopped refusing an empty tests/test_*.cpp glob. That "
             "FATAL_ERROR is the worked example this whole file points at, and "
             "without it 43 registered tests can fall to 2 with ctest saying "

@@ -15,10 +15,10 @@
 # back as zeros.
 #
 # So the image checks that its own end reads back:
-#  - build.sh writes .disk/raye-complete ("set raye_complete=1") and gives it
+#  - build.sh writes .disk/slate-complete ("set slate_complete=1") and gives it
 #    the lowest sort weight, so xorriso puts it after every other file;
 #  - grub.cfg sources it after the search and shows "This USB stick was not
-#    written correctly" when raye_complete is not set;
+#    written correctly" when slate_complete is not set;
 #  - every linux and initrd line of the menu is followed by a check of its
 #    status, so damage elsewhere in a boot file ends on the same message
 #    instead of GRUB's;
@@ -37,8 +37,8 @@ set -uo pipefail
 here=$(cd "$(dirname "$0")/.." && pwd)
 CFG=$here/boot/grub/grub.cfg
 BUILD=$here/build.sh
-MARK=/.disk/raye-complete
-MARK_LINE='set raye_complete=1'
+MARK=/.disk/slate-complete
+MARK_LINE='set slate_complete=1'
 
 fail=0
 err() { echo "FAIL: $*"; fail=1; }
@@ -52,25 +52,25 @@ check_cfg() {
         index($0, "source " m) && s && !src { src = NR }
         END { exit !(s && src > s) }' "$cfg" ||
         err "grub.cfg does not source $MARK after finding the image"
-    grep -Eq 'if \[ "\$raye_complete" != 1 \]; then set raye_broken=1; fi' "$cfg" ||
+    grep -Eq 'if \[ "\$slate_complete" != 1 \]; then set slate_broken=1; fi' "$cfg" ||
         err "grub.cfg does not call a stick whose $MARK does not read back broken"
-    grep -q '^function raye_damaged' "$cfg" || err "grub.cfg defines no raye_damaged"
+    grep -q '^function slate_damaged' "$cfg" || err "grub.cfg defines no slate_damaged"
     awk '/^menuentry "This USB stick was not written correctly"/ { e = 1; next }
          e && /^}/ { exit !ok }
-         e && /^[[:space:]]*raye_damaged[[:space:]]*$/ { ok = 1 }
+         e && /^[[:space:]]*slate_damaged[[:space:]]*$/ { ok = 1 }
          END { if (!e) exit 1 }' "$cfg" ||
-        err "the \"not written correctly\" entry does not run raye_damaged"
+        err "the \"not written correctly\" entry does not run slate_damaged"
     # each linux / initrd line, followed by the check of its status
     unchecked=$(awk '
         /^[[:space:]]*menuentry / { inside = 1 }
         inside && /^}/ { inside = 0 }
-        want { if ($0 !~ /^[[:space:]]*if \[ "\$\?" != 0 \]; then raye_damaged; fi[[:space:]]*$/) print want; want = "" }
+        want { if ($0 !~ /^[[:space:]]*if \[ "\$\?" != 0 \]; then slate_damaged; fi[[:space:]]*$/) print want; want = "" }
         inside && /^[[:space:]]*(linux|initrd)[[:space:]]/ { want = NR ": " $0 }
         END { if (want) print want }' "$cfg")
     [ -z "$unchecked" ] ||
         err "boot lines whose failure ends on GRUB's own words: $(tr '\n' '|' <<<"$unchecked")"
     # the way out, for the way most people make a stick of several ISOs
-    msg=$(awk '/^function raye_damaged/,/^}/' "$cfg")
+    msg=$(awk '/^function slate_damaged/,/^}/' "$cfg")
     grep -q 'Ventoy' <<<"$msg" || err "the damaged-copy message says nothing to Ventoy users"
     grep -qi 'checksum\|SHA-256' <<<"$msg" || err "the damaged-copy message does not say how to check the file"
     grep -q 'Rufus' <<<"$msg" || err "the damaged-copy message lost Rufus (DD Image mode)"
@@ -159,11 +159,11 @@ self_test() {
     try "a menu that does not read the marker" check_cfg "$t/c1"
     awk -v m="$MARK" '/^search / { print "    source " m } !index($0, "source " m)' "$CFG" > "$t/c2"
     try "the marker read before root is found" check_cfg "$t/c2"
-    awk 'f && /raye_damaged; fi/ { f = 0; next } /^[[:space:]]*linux .*raye\.try/ { f = 1 } { print }' "$CFG" > "$t/c3"
+    awk 'f && /slate_damaged; fi/ { f = 0; next } /^[[:space:]]*linux .*slate\.try/ { f = 1 } { print }' "$CFG" > "$t/c3"
     try "a Try entry whose kernel failure is not checked" check_cfg "$t/c3"
-    awk 'f && /raye_damaged; fi/ { f = 0; next } /^[[:space:]]*initrd/ && !d { f = 1; d = 1 } { print }' "$CFG" > "$t/c4"
+    awk 'f && /slate_damaged; fi/ { f = 0; next } /^[[:space:]]*initrd/ && !d { f = 1; d = 1 } { print }' "$CFG" > "$t/c4"
     try "an initrd failure not checked" check_cfg "$t/c4"
-    sed '/^function raye_damaged/,/^}/ { /Ventoy/d }' "$CFG" > "$t/c5"
+    sed '/^function slate_damaged/,/^}/ { /Ventoy/d }' "$CFG" > "$t/c5"
     try "a message without Ventoy" check_cfg "$t/c5"
     sed 's/--sort-weight -1 /--sort-weight 0 /' "$BUILD" > "$t/b1"
     try "the marker not placed last" check_build "$t/b1"

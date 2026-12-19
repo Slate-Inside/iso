@@ -1,0 +1,16 @@
+[Unit]
+Description=Size the memory the kernel keeps free for this PC
+Documentation=https://github.com/Slate-Inside/handbook
+DefaultDependencies=no
+After=systemd-sysctl.service
+Before=sysinit.target shutdown.target
+Conflicts=shutdown.target
+ConditionPathIsReadWrite=/proc/sys/vm/min_free_kbytes
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/libexec/slate-min-free
+
+[Install]
+WantedBy=sysinit.target

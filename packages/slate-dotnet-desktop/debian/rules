@@ -1,0 +1,15 @@
+#!/usr/bin/make -f
+
+%:
+	dh $@
+
+override_dh_auto_test:
+ifeq (,$(filter nocheck,$(DEB_BUILD_OPTIONS)))
+	bash tests/test_slate_dotnet.sh
+endif
+
+override_dh_auto_install:
+	install -D -m 0755 slate-dotnet debian/slate-dotnet-desktop/usr/bin/slate-dotnet
+	install -d debian/slate-dotnet-desktop/usr/share/slate-dotnet-desktop
+	cp -r templates debian/slate-dotnet-desktop/usr/share/slate-dotnet-desktop/
+	install -D -m 0644 slate-dotnet-desktop.desktop debian/slate-dotnet-desktop/usr/share/applications/slate-dotnet-desktop.desktop

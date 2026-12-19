@@ -1,12 +1,12 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""raye-tests Image.close(): it stops at a busy mount instead of pulling
+"""slate-tests Image.close(): it stops at a busy mount instead of pulling
 the floor out from under it.
 
 🚨 Measured on 2026-11-06, on a real run of the launcher. The report ended
 with two lines:
 
-    raye-tests: WARNING: .../image is still mounted
-    raye-tests: WARNING: .../iso is still mounted
+    slate-tests: WARNING: .../image is still mounted
+    slate-tests: WARNING: .../iso is still mounted
 
 and three separate defects stood behind them.
 
@@ -58,7 +58,7 @@ def load(name):
     return module
 
 
-rt = load("raye-tests")
+rt = load("slate-tests")
 
 
 def mounted(at):
@@ -83,7 +83,7 @@ class ImageCloseStopsAtABusyMount(unittest.TestCase):
     """
 
     def setUp(self):
-        self.work = tempfile.mkdtemp(prefix="raye-close-test.")
+        self.work = tempfile.mkdtemp(prefix="slate-close-test.")
         self.low = os.path.join(self.work, "low")
         self.tree = os.path.join(self.work, "image")
         up = os.path.join(self.work, "up")

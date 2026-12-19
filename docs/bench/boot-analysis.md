@@ -14,8 +14,8 @@ final numbers).
 
 ## In short
 
-1. **The network holds the boot.** `raye-kernel-finish.service` and
-   `raye-drivers.service` both have `Wants=` and
+1. **The network holds the boot.** `slate-kernel-finish.service` and
+   `slate-drivers.service` both have `Wants=` and
    `After=network-online.target` and are enabled in
    `multi-user.target`. Their conditions fail on every normal boot, but a
    condition is only checked when the unit runs: the `Wants=` has already
@@ -51,13 +51,13 @@ final numbers).
 
 ## How it was measured
 
-The test VM `raye-test` was busy with other work, so these boots ran on
+The test VM `slate-test` was busy with other work, so these boots ran on
 a throwaway virtual disk built from the same image. It is what the
 installer leaves on a disk, done by hand:
 
 - the image's `filesystem.squashfs` unpacked; the live-only packages
   removed as the installer does (`calamares*`, `casper`); a machine id,
-  one user (`raye`, no automatic login), a host name; the driver step
+  one user (`slate`, no automatic login), a host name; the driver step
   marked done ("nothing to install", as in a VM without NVIDIA); the
   initramfs rebuilt;
 - a GPT disk: 1 GiB EFI (FAT32) and btrfs with the installer's
@@ -82,7 +82,7 @@ copy of that disk, so every boot is a cold boot from the same state.
 A unit on the test disk only (never in the image) waits for the boot to
 finish, saves `systemd-analyze`, `blame`, `critical-chain`, `plot`, the
 unit and timer lists, the journal and `dmesg`, runs
-`raye-bench --suites boot,memory,disk` (KP-1), and powers off:
+`slate-bench --suites boot,memory,disk` (KP-1), and powers off:
 
 ```
 [Unit]
@@ -103,7 +103,7 @@ Scenarios, each from the same disk state:
 | base | nothing | 5 |
 | initcall | `initcall_debug log_buf_len=16M` | 1 |
 | nodhcp | network link up, nobody answers DHCP | 2 |
-| wnet | the two network-online pulls removed (`systemd.mask=` of the two Raye units, which are skipped on these boots anyway) | 3 |
+| wnet | the two network-online pulls removed (`systemd.mask=` of the two Slate units, which are skipped on these boots anyway) | 3 |
 | wnodhcp | wnet without a DHCP answer | 2 |
 | wtrim | wnet plus the cut candidates masked: `systemd-binfmt`, the binfmt_misc automount, `gpu-manager`, `snapperd`, `snapper-boot.timer`, `e2scrub_reap`, `cups.service` | 3 |
 | rbase | nothing: the control for wtrim, taken right after it on the same, quieter host | 3 |
@@ -193,15 +193,15 @@ time should be taken from the journal line above (a change for KP-1's
 millisecond of `network-online.target`:
 
 ```
-raye-drivers.service - Install the graphics driver … skipped, unmet condition check ConditionPathExists=!/var/lib/raye/drivers-done
-raye-kernel-finish.service - Switch to the Raye kernel … skipped, unmet condition check ConditionDirectoryNotEmpty=/var/lib/raye-kernel
+slate-drivers.service - Install the graphics driver … skipped, unmet condition check ConditionPathExists=!/var/lib/slate/drivers-done
+slate-kernel-finish.service - Switch to the Slate kernel … skipped, unmet condition check ConditionDirectoryNotEmpty=/var/lib/slate-kernel
 Reached target multi-user.target
 ```
 
 Both units waited for the network only to be skipped, and
 `multi-user.target` waited for both. `systemctl list-dependencies
 --reverse network-online.target` lists five units; the other three
-(`fwupd-refresh`, `raye-store-catalog`, `raye-update`) are started by
+(`fwupd-refresh`, `slate-store-catalog`, `slate-update`) are started by
 timers, minutes later, not at boot. With the two units masked (wnet),
 `network-online.target` and `NetworkManager-wait-online` are not started
 at all: nothing else pulls them.
@@ -234,22 +234,22 @@ What the 60 s wait does when nobody answers DHCP:
 - anything ordered after `multi-user.target` or `graphical.target`
   waits, and `systemd-analyze` reports a 75 s boot.
 
-KP-8 already removes the pull from `raye-kernel-finish.service` (the
+KP-8 already removes the pull from `slate-kernel-finish.service` (the
 repo copy has `After=NetworkManager.service` and no `Wants=` now; the
 image of 2026-10-30 still has the old one). It stays a oneshot in
 `multi-user.target`, so a boot where the script does have work (the
-switch to the Raye kernel, once) still waits for it; every other boot
+switch to the Slate kernel, once) still waits for it; every other boot
 does not.
 
-**`raye-drivers.service` needs a change too, but not the same one.** The
+**`slate-drivers.service` needs a change too, but not the same one.** The
 script exits 75 ("try again later") when it has no network, and nothing
 retries it but the next boot. Without the wait it would run before the
 network is up and never install anything. What works: take it out of
 `multi-user.target` and start it from a timer (`OnBootSec=1min`, with
-`ConditionPathExists=!/var/lib/raye/drivers-done` on the timer and the
+`ConditionPathExists=!/var/lib/slate/drivers-done` on the timer and the
 service) keeping `Wants=`/`After=network-online.target` on the service:
 a service started by a timer does not hold any boot target.
-`raye-drivers-check.service` is started on demand from Settings and may
+`slate-drivers-check.service` is started on demand from Settings and may
 keep its `Wants=`.
 
 ## What the cut candidates are worth
@@ -368,14 +368,14 @@ than a few milliseconds.
 | `NetworkManager.service` | 0.97 | 5/5 | on the path to SDDM (`network.target`) |
 | `snapper-boot.service` (by its timer) | 0.74 | 5/5 | a btrfs snapshot at every start |
 | `gpu-manager.service` | 0.67 | 5/5 | `Before=display-manager.service`; hybrid graphics helper |
-| `e2scrub_reap.service` | 0.55 | 5/5 | ext4 scrub snapshots; Raye is on btrfs |
+| `e2scrub_reap.service` | 0.55 | 5/5 | ext4 scrub snapshots; Slate is on btrfs |
 | `snapperd.service` | 0.54 | 5/5 | enabled in `sysinit.target`, but it is a D-Bus service |
 | `systemd-binfmt.service` (static) | 0.51 | 5/5 | holds `sysinit.target`; only rule: Python `.pyc` |
-| `NetworkManager-wait-online.service` | 0.46 | 5/5 | pulled by the two Raye units, holds `multi-user.target` |
+| `NetworkManager-wait-online.service` | 0.46 | 5/5 | pulled by the two Slate units, holds `multi-user.target` |
 | `power-profiles-daemon.service` | 0.37 | after | `After=multi-user.target` |
 | `keyboard-setup.service` | 0.35 | 5/5 | console keymap |
 | `switcheroo-control.service` | 0.33 | 5/5 | GPU switching; D-Bus activated |
-| `raye-dualboot.service` | 0.31 | 5/5 | finds Windows; could run after the login screen |
+| `slate-dualboot.service` | 0.31 | 5/5 | finds Windows; could run after the login screen |
 | `netplan-configure.service` | 0.31 | 5/5 | |
 | `avahi-daemon.service` | 0.29 | 5/5 | network printers and shares |
 | `cups.service` | 0.28 | 5/5 | in the chain to `multi-user.target`; `cups.socket` and `cups.path` are enough |
@@ -389,8 +389,8 @@ than a few milliseconds.
 | `ufw.service` | 0.05 | 5/5 | firewall, keep |
 | `NetworkManager-dispatcher.service` | - | 5/5 | D-Bus activated |
 | `polkit-agent-helper.socket`, `uuidd.socket`, `cups.socket`, `avahi-daemon.socket`, resolved sockets | ~0 | - | sockets |
-| `raye-drivers.service`, `raye-kernel-finish.service` | skipped | - | but wait for the network first (above) |
-| `raye-snapshots.service` | skipped | - | first boot only (2.0 s then) |
+| `slate-drivers.service`, `slate-kernel-finish.service` | skipped | - | but wait for the network first (above) |
+| `slate-snapshots.service` | skipped | - | first boot only (2.0 s then) |
 | `smartmontools.service`, `ssl-cert.service`, `systemd-pstore.service`, `grub-initrd-fallback.service`, `grub2-common.service`, `tpm-udev.path` | skipped | - | conditions not met in the VM |
 | `bluetooth.service` | not started | - | no Bluetooth in the VM |
 | `getty@tty1.service` | - | - | |
@@ -401,9 +401,9 @@ Timers (only `snapper-boot` runs before the login screen):
 | Timer | When | Note |
 |---|---|---|
 | `snapper-boot.timer` | 1 s after boot | the 0.74 s snapshot above, while the login screen starts |
-| `raye-store-catalog.timer` | 1 min after boot, then 12 h | Flatpak catalogue, idle priority; lands in the "5 minutes after login" measuring window |
+| `slate-store-catalog.timer` | 1 min after boot, then 12 h | Flatpak catalogue, idle priority; lands in the "5 minutes after login" measuring window |
 | `motd-news.timer` | 1 min after start, then 12 h | downloads a news line for terminal logins; useless on a desktop |
-| `raye-update.timer` | 10 min after boot, then 6 h | |
+| `slate-update.timer` | 10 min after boot, then 6 h | |
 | `snapper-cleanup.timer`, `systemd-tmpfiles-clean.timer` | 10 and 15 min after boot | |
 | `apt-daily.timer`, `apt-daily-upgrade.timer`, `fwupd-refresh.timer`, `dpkg-db-backup.timer`, `e2scrub_all.timer`, `fstrim.timer` | calendar, randomised | `Persistent=true`: a missed run starts right after boot |
 
@@ -421,18 +421,18 @@ cut.
 
 | # | Cut | How | Expected | Check after |
 |---|---|---|---|---|
-| 1 | No `network-online.target` at boot | KP-8's fix of `raye-kernel-finish.service` (done in the repo); `raye-drivers.service` started by a timer instead of `multi-user.target` (above, owner of `release/drivers/`). Do **not** disable `NetworkManager-wait-online.service`: once nothing at boot pulls it, it costs nothing, and the timer services need a real "online" | up to 0.5 s with DHCP; **60 s, and no failed unit,** without network | network after login; driver install on a first boot with and without network (unplug, boot, plug in: installed within minutes); Raye kernel trial boot |
+| 1 | No `network-online.target` at boot | KP-8's fix of `slate-kernel-finish.service` (done in the repo); `slate-drivers.service` started by a timer instead of `multi-user.target` (above, owner of `release/drivers/`). Do **not** disable `NetworkManager-wait-online.service`: once nothing at boot pulls it, it costs nothing, and the timer services need a real "online" | up to 0.5 s with DHCP; **60 s, and no failed unit,** without network | network after login; driver install on a first boot with and without network (unplug, boot, plug in: installed within minutes); Slate kernel trial boot |
 | 2 | `cups.service` on demand | preset `disable cups.service`, keep `cups.socket` and `cups.path` enabled | 0.3 s off `multi-user.target` | print a test page; `lpstat` |
 | 3 | `snapperd.service` on demand | preset `disable snapperd.service` (D-Bus activation stays); only pays with cut 8, since `snapper-boot` asks for it at every boot | 0.5 s of CPU and disk at login, one daemon less | `snapper list` as root; an apt snapshot pair |
-| 4 | `gpu-manager.service` | preset `disable` (it only matters for hybrid NVIDIA setups the driver flow handles; check `raye-drivers` first) | 0.7 s before the login screen | a hybrid laptop on real hardware (KP-15) |
-| 5 | `e2scrub_reap.service` | preset `disable` (it removes leftover LVM snapshots of ext4 scrubs; Raye installs no LVM) | 0.5 s | - |
-| 6 | `systemd-binfmt` | `/etc/binfmt.d/python3.14.conf → /dev/null` is not enough (the unit still runs); either leave it or mask the unit and the binfmt_misc automount if no Raye feature needs binfmt (none does today) | 0.5–0.8 s on the path to `sysinit.target` | `.exe` double-click still works (Raye's own launcher, not binfmt) |
-| 7 | Parallel port modules | `install lp /bin/true` and `install ppdev /bin/true` in a `modprobe.d` file (a `blacklist` line does not stop a module named in `modules-load.d`; the `cups-filters` file is not Raye's to change) | 0.3 s of kernel work in `sysinit` | `systemd-modules-load` still succeeds |
+| 4 | `gpu-manager.service` | preset `disable` (it only matters for hybrid NVIDIA setups the driver flow handles; check `slate-drivers` first) | 0.7 s before the login screen | a hybrid laptop on real hardware (KP-15) |
+| 5 | `e2scrub_reap.service` | preset `disable` (it removes leftover LVM snapshots of ext4 scrubs; Slate installs no LVM) | 0.5 s | - |
+| 6 | `systemd-binfmt` | `/etc/binfmt.d/python3.14.conf → /dev/null` is not enough (the unit still runs); either leave it or mask the unit and the binfmt_misc automount if no Slate feature needs binfmt (none does today) | 0.5–0.8 s on the path to `sysinit.target` | `.exe` double-click still works (Slate's own launcher, not binfmt) |
+| 7 | Parallel port modules | `install lp /bin/true` and `install ppdev /bin/true` in a `modprobe.d` file (a `blacklist` line does not stop a module named in `modules-load.d`; the `cups-filters` file is not Slate's to change) | 0.3 s of kernel work in `sysinit` | `systemd-modules-load` still succeeds |
 | 8 | `snapper-boot.timer` | owner's call: a snapshot at each start is not what Windows does; restore points come from apt | 0.7 s of disk work at login, fewer snapshots | `snapper list` |
 | 9 | `motd-news.timer` | preset `disable` | a download a minute after every boot | - |
 | 10 | `accounts-daemon`, `udisks2`, `switcheroo-control` | try removing them from `graphical.target.wants` (they are D-Bus activated when asked) | CPU while the login screen starts | the greeter's user list; Files' devices; GPU offload menu |
 | 11 | `power-profiles-daemon.service` | nothing to change: it waits for `multi-user.target`, which no longer waits for the network once cut 1 is in | power mode ready at login, also offline | quick settings power mode after an offline boot |
-| 12 | `raye-dualboot.service` | order it after `graphical.target` (it only adds a menu entry) | 0.3 s | "Restart to Windows" shows |
+| 12 | `slate-dualboot.service` | order it after `graphical.target` (it only adds a menu entry) | 0.3 s | "Restart to Windows" shows |
 
 Do not touch: `ufw`, `systemd-resolved`, `systemd-timesyncd`,
 `NetworkManager` itself, `keyboard-setup`/`console-setup` (keyboard
@@ -443,7 +443,7 @@ Settings' printers page).
 
 Experiments that need real hardware or a kernel build:
 
-- **btrfs built into the Raye kernel** (`CONFIG_BTRFS_FS=y`, KP-11's
+- **btrfs built into the Slate kernel** (`CONFIG_BTRFS_FS=y`, KP-11's
   config): no module to load in the initramfs (0.8–1.0 s here) and the
   raid6 benchmark moves into the kernel; with
   `CONFIG_RAID6_PQ_BENCHMARK=n` it goes away (72 ms).
@@ -461,7 +461,7 @@ Experiments that need real hardware or a kernel build:
 - **`serial8250.nr_uarts`, `loop` device count**: the 74 ms and 100 ms
   initcalls, on real hardware.
 - **The login screen itself**: KWin and the greeter's first frame with a
-  real GPU; the Raye greeter theme (this image still shows the stock
+  real GPU; the Slate greeter theme (this image still shows the stock
   one) loaded and timed.
 
 ## Notes for other owners
@@ -470,20 +470,20 @@ Experiments that need real hardware or a kernel build:
   the journal (`sddm-greeter-qt6 … Adding view for`), and the userspace
   milestones `sysinit.target`, `network.target`, `sddm.service`;
   `handover_to_login_s` is `graphical.target` today.
-- **raye-drivers.service** (`raye-base/release/drivers/`): the
+- **slate-drivers.service** (`slate-base/release/drivers/`): the
   network-online pull, cut 1: a timer instead of `multi-user.target`.
 - **SDDM theme**: the image of 2026-10-30 has `Current=breeze` in
-  `/etc/sddm.conf.d/sddm-raye.conf`; the login screen measured here is
+  `/etc/sddm.conf.d/sddm-slate.conf`; the login screen measured here is
   the stock one.
 - **Boot screen font** (Plymouth theme owner): the initramfs carries the
   base's stock UI fonts (1.4 MB, regular and mono) for Plymouth's text,
-  and no Inter. The Raye theme draws its hints as pictures; any text it
+  and no Inter. The Slate theme draws its hints as pictures; any text it
   draws as text falls back to those fonts. Either ship Inter there or
   leave the stock fonts out (part of the smaller initramfs above).
 
 ## Real hardware
 
-To do when Raye is on its own disk on the owner's PC: three cold boots
-with `raye-bench`, one with `initcall_debug`, `systemd-analyze plot`
+To do when Slate is on its own disk on the owner's PC: three cold boots
+with `slate-bench`, one with `initcall_debug`, `systemd-analyze plot`
 kept as `boot-hw.svg`, the same tables as above, and the cuts verified.
 Firmware and boot menu times only exist there.

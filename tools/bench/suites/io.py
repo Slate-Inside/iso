@@ -3,7 +3,7 @@
 """Disk I/O with fio: 4k random read and write, 1M sequential read and write.
 
 Writes one test file (1 GiB by default) in a new folder inside
-~/.cache/raye-bench, or inside the folder given with --io-dir, and deletes
+~/.cache/slate-bench, or inside the folder given with --io-dir, and deletes
 it after. Needs fio.
 """
 
@@ -59,7 +59,7 @@ def measure(opts=None):
     if not common.have("fio"):
         raise RuntimeError("fio is missing: sudo apt install fio")
     quick = getattr(opts, "quick", False)
-    folder = getattr(opts, "io_dir", None) or os.path.expanduser("~/.cache/raye-bench")
+    folder = getattr(opts, "io_dir", None) or os.path.expanduser("~/.cache/slate-bench")
     size = getattr(opts, "io_size", None) or (256 if quick else 1024)
     seconds = 5 if quick else 20
     os.makedirs(folder, exist_ok=True)
@@ -68,7 +68,7 @@ def measure(opts=None):
     detail = {"folder": folder, "size_mib": size, "direct": True}
     # a private folder of our own: nothing of the user's can be overwritten,
     # even through a link someone left there
-    with tempfile.TemporaryDirectory(prefix="raye-bench-", dir=folder) as d:
+    with tempfile.TemporaryDirectory(prefix="slate-bench-", dir=folder) as d:
         path = os.path.join(d, "fio.dat")
         res = common.run(fio_command(path, size, seconds, True), timeout=seconds * 8 + 600)
         if res is not None and res.returncode != 0:

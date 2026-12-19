@@ -1,6 +1,6 @@
 {
   "format": 2,
-  "tool": "raye-bench.ps1",
+  "tool": "slate-bench.ps1",
   "os": "windows",
   "taken": "2026-10-31T19:30:00+00:00",
   "runs": 3,

@@ -9,11 +9,11 @@
 # Exit 0 when everything holds, 1 otherwise.
 #
 # Why, seen on 2026-11-20 (1.0 Beta Sundog, VM 130): every image build makes
-# raye-account, raye-archive and raye-scx again, at a version that did not
+# slate-account, slate-archive and slate-scx again, at a version that did not
 # move, and the new build is never the same file as the published one. apt
 # then knows two packages under one version: the first "Check for updates"
-# of a fresh install offered "raye-account 0.5.4~beta1 -> 0.5.4~beta1" and
-# "raye-scx 1.1.4-1 -> 1.1.4-1", with a restart. publish-repo refuses to
+# of a fresh install offered "slate-account 0.5.4~beta1 -> 0.5.4~beta1" and
+# "slate-scx 1.1.4-1 -> 1.1.4-1", with a restart. publish-repo refuses to
 # publish the image's builds (same version, other contents), so the image
 # must take the published files.
 
@@ -61,12 +61,12 @@ check() {
         err "prefer_published runs after the image's package list is written"
 
     rm -rf "$work/built" "$work/pub"; mkdir -p "$work/built" "$work/pub"
-    deb "$work/built" raye-account 0.5.4~beta1 "image build"
-    deb "$work/pub"   raye-account 0.5.4~beta1 "published build"
-    deb "$work/built" raye-store 1.0~beta2 "new"
-    deb "$work/pub"   raye-store 1.0~beta1 "old"
-    deb "$work/built" raye-scx 1.1.4-1 "same"
-    cp "$work/built/raye-scx_1.1.4-1_all.deb" "$work/pub/"
+    deb "$work/built" slate-account 0.5.4~beta1 "image build"
+    deb "$work/pub"   slate-account 0.5.4~beta1 "published build"
+    deb "$work/built" slate-store 1.0~beta2 "new"
+    deb "$work/pub"   slate-store 1.0~beta1 "old"
+    deb "$work/built" slate-scx 1.1.4-1 "same"
+    cp "$work/built/slate-scx_1.1.4-1_all.deb" "$work/pub/"
     local fn
     fn=$(printf 'prefer_published() {\n%s\n}\n' "$corps")
     (
@@ -74,21 +74,21 @@ check() {
         PUBLISHED_DEBS=$work/pub
         prefer_published "$work/built" > "$work/out.log"
     ) || err "prefer_published failed"
-    cmp -s "$work/built/raye-account_0.5.4~beta1_all.deb" "$work/pub/raye-account_0.5.4~beta1_all.deb" ||
+    cmp -s "$work/built/slate-account_0.5.4~beta1_all.deb" "$work/pub/slate-account_0.5.4~beta1_all.deb" ||
         err "a package published at the same version keeps the image's build"
-    dpkg-deb --fsys-tarfile "$work/built/raye-store_1.0~beta2_all.deb" | tar -xO ./usr/share/raye-store/what |
+    dpkg-deb --fsys-tarfile "$work/built/slate-store_1.0~beta2_all.deb" | tar -xO ./usr/share/slate-store/what |
         grep -qx new || err "a newer build was replaced by an older published file"
-    grep -q 'raye-account' "$work/out.log" || err "the build log does not name the package taken from the archive"
-    grep -q 'raye-scx' "$work/out.log" && err "an identical file is reported as replaced"
+    grep -q 'slate-account' "$work/out.log" || err "the build log does not name the package taken from the archive"
+    grep -q 'slate-scx' "$work/out.log" && err "an identical file is reported as replaced"
 
     rm -rf "$work/built"; mkdir -p "$work/built"
-    deb "$work/built" raye-account 0.5.4~beta1 "image build"
+    deb "$work/built" slate-account 0.5.4~beta1 "image build"
     (
         eval "$fn"
         PUBLISHED_DEBS=
         prefer_published "$work/built" > /dev/null
     ) || err "prefer_published fails when no archive is given"
-    dpkg-deb --fsys-tarfile "$work/built/raye-account_0.5.4~beta1_all.deb" | tar -xO ./usr/share/raye-account/what |
+    dpkg-deb --fsys-tarfile "$work/built/slate-account_0.5.4~beta1_all.deb" | tar -xO ./usr/share/slate-account/what |
         grep -qx "image build" || err "without PUBLISHED_DEBS the build's own file must stay"
 }
 

@@ -5,7 +5,7 @@
 
 🚨 Why this file exists, measured on 2026-11-06.
 
-Eleven suites of raye_tests_suites.py are skipped with the `no_build`
+Eleven suites of slate_tests_suites.py are skipped with the `no_build`
 policy, which says the package build runs them instead. The sentence used
 to end "and that run is verified -- apps.log ends 100% tests passed out of
 11", and a reader checked the figure, found it, and stopped.
@@ -36,7 +36,7 @@ be checked by anyone, which is why nobody did for five days.
 What this guard demands, and all of it is checkable with NO build:
 
   1. the reason names the registration -- "<path>:<line>" of the
-     add_test()/ecm_add_test()/raye_add_qtest() a package build reaches;
+     add_test()/ecm_add_test()/slate_add_qtest() a package build reaches;
   2. that path exists and that LINE really registers a test. This is the
      half that cannot rot: move the file or the line and the guard says so,
      which a sentence of prose never does;
@@ -67,14 +67,14 @@ import re
 import unittest
 
 HERE = pathlib.Path(__file__).resolve()
-TABLE = HERE.parents[1] / "raye_tests_suites.py"
-RAYE = HERE.parents[3]          # /srv/raye
+TABLE = HERE.parents[1] / "slate_tests_suites.py"
+SLATE = HERE.parents[3]          # /srv/slate
 
 # The first words of the policy. A skip reason carrying this claims the
 # package build runs the suite, and must then prove it.
 POLICY = "needs a compiled build tree, and this launcher never builds"
 
-# "<path>:<line>", path relative to /srv/raye, pointing at CMake or at a
+# "<path>:<line>", path relative to /srv/slate, pointing at CMake or at a
 # debian/rules. Both kinds rot the same way, so both are resolved.
 SITE = re.compile(r"\b([A-Za-z0-9_][A-Za-z0-9_./+-]*"
                   r"(?:CMakeLists\.txt|\.cmake|debian/rules)):(\d+)\b")
@@ -83,7 +83,7 @@ LOG = re.compile(r"\b([A-Za-z0-9_.+-]+\.log)\b")
 DATED_LOG = re.compile(r"\b[A-Za-z0-9_.+-]+\.log\s*\((\d{4}-\d{2}-\d{2})\)")
 # A line that REGISTERS a test. At least one cited site must be one of
 # these: it is the only kind of line that makes a test exist.
-REGISTERS = re.compile(r"\b(?:add_test|ecm_add_test|raye_add_qtest)\s*\(")
+REGISTERS = re.compile(r"\b(?:add_test|ecm_add_test|slate_add_qtest)\s*\(")
 # A line that merely REACHES a registration -- the add_subdirectory, the
 # if(EXISTS ...) or the -DBUILD_TESTING a build goes through. Citing one is
 # legitimate and often the interesting half (apps/qtest's sharepicker is
@@ -91,8 +91,8 @@ REGISTERS = re.compile(r"\b(?:add_test|ecm_add_test|raye_add_qtest)\s*\(")
 # allowed -- but they are resolved exactly like the others, because a
 # wiring citation goes stale the same way. What they may NOT do is stand
 # alone: a reason naming only wiring has not named the test.
-REACHES = re.compile(r"\b(?:add_subdirectory|if\s*\(\s*EXISTS|raye_add_app"
-                     r"|BUILD_TESTING|RAYE_TREES|dh_auto_test|dh_auto_configure"
+REACHES = re.compile(r"\b(?:add_subdirectory|if\s*\(\s*EXISTS|slate_add_app"
+                     r"|BUILD_TESTING|SLATE_TREES|dh_auto_test|dh_auto_configure"
                      r"|set_tests_properties|LABELS|FATAL_ERROR|find_program)\b")
 
 # The suites nothing builds at all. They must NOT use the policy.
@@ -108,7 +108,7 @@ NOT_BUILT_ANYWHERE = {
 
 
 def manifest():
-    spec = importlib.util.spec_from_file_location("raye_tests_suites", TABLE)
+    spec = importlib.util.spec_from_file_location("slate_tests_suites", TABLE)
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     return mod.MANIFEST
@@ -118,7 +118,7 @@ def code_of(line):
     """The CMake code of a line, without its comment.
 
     🚨 Found by this file's own regression bench on 2026-11-06: commenting
-    out `add_test(NAME raye-ui ...)` left every check GREEN, because the
+    out `add_test(NAME slate-ui ...)` left every check GREEN, because the
     pattern matched the text inside the `#`. A registration that has been
     commented out is exactly the regression this guard exists to catch, and
     it was the one shape it could not see. CMake comments run to the end of
@@ -136,9 +136,9 @@ def unresolved(reason):
     """Every named site that does not resolve to a real registration."""
     bad = []
     for path, line in sites_of(reason):
-        f = RAYE / path
+        f = SLATE / path
         if not f.is_file():
-            bad.append("%s:%d -- no such file under %s" % (path, line, RAYE))
+            bad.append("%s:%d -- no such file under %s" % (path, line, SLATE))
             continue
         lines = f.read_text(encoding="utf-8", errors="replace").splitlines()
         if line > len(lines):
@@ -156,7 +156,7 @@ def registering_sites(reason):
     """The cited sites whose line really makes a test exist."""
     out = []
     for path, line in sites_of(reason):
-        f = RAYE / path
+        f = SLATE / path
         if not f.is_file():
             continue
         lines = f.read_text(encoding="utf-8", errors="replace").splitlines()
@@ -192,8 +192,8 @@ class NoBuildProof(unittest.TestCase):
             "registration site:",
         ] + ["    %s" % n for n in naked] + [
             "",
-            "Pass no_build() a \"<path>:<line>\" (relative to /srv/raye) of the",
-            "add_test(), ecm_add_test() or raye_add_qtest() that a package build",
+            "Pass no_build() a \"<path>:<line>\" (relative to /srv/slate) of the",
+            "add_test(), ecm_add_test() or slate_add_qtest() that a package build",
             "reaches. Prose cannot be checked; a path and a line can, and this",
             "test does check them.",
         ]))
@@ -209,7 +209,7 @@ class NoBuildProof(unittest.TestCase):
             "registers a test:",
         ] + ["    %s" % n for n in wiring_only] + [
             "",
-            "Cite the add_test()/ecm_add_test()/raye_add_qtest() itself too.",
+            "Cite the add_test()/ecm_add_test()/slate_add_qtest() itself too.",
             "Wiring says a folder is reached; only the registration says a",
             "test exists at the end of it.",
         ]))
@@ -298,9 +298,9 @@ class NoBuildProof(unittest.TestCase):
         self.assertEqual(wrong, [], "\n".join(["\n    " + w for w in wrong]))
 
     def test_the_repository_was_really_read(self):
-        """If RAYE pointed at the wrong folder every site would be "missing"."""
-        self.assertTrue((RAYE / "iso" / "tools" / "raye-tests").is_file(),
-                        "RAYE = %s does not look like /srv/raye" % RAYE)
+        """If SLATE pointed at the wrong folder every site would be "missing"."""
+        self.assertTrue((SLATE / "iso" / "tools" / "slate-tests").is_file(),
+                        "SLATE = %s does not look like /srv/slate" % SLATE)
 
 
 class TheGuardCanFail(unittest.TestCase):
@@ -344,7 +344,7 @@ class TheGuardCanFail(unittest.TestCase):
 
     def test_a_real_site_resolves(self):
         self.assertEqual(unresolved("theme/qml/CMakeLists.txt:76"), [])
-        self.assertEqual(unresolved("files/tests/raye/CMakeLists.txt:32"), [])
+        self.assertEqual(unresolved("files/tests/slate/CMakeLists.txt:32"), [])
         self.assertEqual(
             unresolved("apps/taskmanager/tests/CMakeLists.txt:12"), [])
 

@@ -1,22 +1,22 @@
-# The automated tests of /srv/raye, and the one launcher that runs them
+# The automated tests of /srv/slate, and the one launcher that runs them
 
 `docs/test-plan.md` is the list a person ticks on real hardware. This
 file is the other half: every suite a machine can run, where it lives,
 how it is started, and what it needs before its verdict means anything.
 
 ```
-tools/raye-tests                     everything runnable (check is the default)
-tools/raye-tests list                what exists, how it runs, what it needs
-tools/raye-tests --repo iso
-tools/raye-tests --suite 'iso/raye-base-*'
-tools/raye-tests --iso FILE          question that image
-tools/raye-tests --no-iso            repository-only verdicts
-tools/raye-tests --release           also the suites gated on RAYE_RELEASE
-tools/raye-tests --strict            a skipped suite fails the run too
+tools/slate-tests                     everything runnable (check is the default)
+tools/slate-tests list                what exists, how it runs, what it needs
+tools/slate-tests --repo iso
+tools/slate-tests --suite 'iso/slate-base-*'
+tools/slate-tests --iso FILE          question that image
+tools/slate-tests --no-iso            repository-only verdicts
+tools/slate-tests --release           also the suites gated on SLATE_RELEASE
+tools/slate-tests --strict            a skipped suite fails the run too
 ```
 
-The table of suites is `tools/raye_tests_suites.py`; the runner is
-`tools/raye-tests`. Every entry carries a `doc` line saying **where its
+The table of suites is `tools/slate_tests_suites.py`; the runner is
+`tools/slate-tests`. Every entry carries a `doc` line saying **where its
 command comes from** - a README line, the `add_test()` that registers
 it, or the docstring of the test itself. Nothing in it is guessed, and
 when a command stops matching its repository that is a bug in that file,
@@ -27,9 +27,9 @@ whose `doc` says what to go and read.
 Measured 2026-11-06, before any of this existed:
 
 - **nothing ran these tests.** No CI anywhere
-  (`find /srv/raye -path '*workflows*' -name '*.yml'` returns nothing),
+  (`find /srv/slate -path '*workflows*' -name '*.yml'` returns nothing),
   no script that chains the suites, and
-  `grep -rln test_apt_sources /srv/raye` finds the file only in its own
+  `grep -rln test_apt_sources /srv/slate` finds the file only in its own
   folder.
 - **two suites had never run in the mode that proves anything.**
   `tests/test_apt_template.sh` rules on an image only when it is given
@@ -44,7 +44,7 @@ been red for days without anyone being able to know.
 ## What one run looks like
 
 Measured on the build machine (28 cores, Debian 13 trixie) on 2026-11-06, against
-`/var/tmp/raye/isos/latest.iso`, `--jobs 4`, **55 seconds wall clock**:
+`/var/tmp/slate/isos/latest.iso`, `--jobs 4`, **55 seconds wall clock**:
 
 | | |
 |---|---|
@@ -70,7 +70,7 @@ each one measured here rather than imagined:
    output can be counted must count at least one test, or it fails.
    `pytest` exits 5 for the same thing, which is also a failure here.
 2. a test whose tool is missing can exit **0** after printing
-   "skipped" - `files/tests/raye/test_desktop_file.sh` without
+   "skipped" - `files/tests/slate/test_desktop_file.sh` without
    `desktop-file-validate` - or exit **1** for want of a font - 
    `theme/tests/test_fonts.sh` without Inter. One is a false green, the
    other a false red. Both suites declare their needs in the table, so a
@@ -88,7 +88,7 @@ each one measured here rather than imagined:
 
 Two more things the report always prints: the suites that ran **but not
 against the thing they are about** (`desktop/tests` without
-`RAYE_DESKTOP_SRC`, `kernel/tests` without `RAYE_KERNEL_TREE`), and the
+`SLATE_DESKTOP_SRC`, `kernel/tests` without `SLATE_KERNEL_TREE`), and the
 count of tests skipped **inside** a green suite - 141 of 2304 on this
 machine, which is how much less the green covers than it looks like.
 
@@ -138,7 +138,7 @@ Every call site now passes `-I -B`, the four repositories that did not
 ignore `__pycache__` do, and two guards hold the line - they catch
 different things, which is why both exist:
 
-- **`raye-tests --strict` now fails** on any cache left under a
+- **`slate-tests --strict` now fails** on any cache left under a
   repository. It *measures* (the tree before, the tree after), so nothing
   can hide from it. But only for a suite that **ran**: a skipped suite
   leaks nothing today and can still carry the defect.
@@ -166,8 +166,8 @@ away from an image build.
 
 A run on 2026-11-06 ended with:
 
-    raye-tests: WARNING: .../image is still mounted
-    raye-tests: WARNING: .../iso is still mounted
+    slate-tests: WARNING: .../image is still mounted
+    slate-tests: WARNING: .../iso is still mounted
 
 and the warnings were the least of it.
 
@@ -269,7 +269,7 @@ sed -i 's/^# fr_FR.UTF-8 UTF-8/fr_FR.UTF-8 UTF-8/' /etc/locale.gen && locale-gen
 
     ['Desktop', 'Documents', …] != ['Bureau', 'Documents', …]
 
-which reads like Raye's first-sign-in step forgetting to localise
+which reads like Slate's first-sign-in step forgetting to localise
 anything. It was not. The gate was `french_catalog()`, and it asked half
 the question: the `.mo` catalogue is what the package installs, but
 translating also needs the locale **compiled**, which is a separate step
@@ -284,13 +284,13 @@ when it should run - it turns a missing machine dependency into an
 accusation against the product.
 
 The last 18 of `theme/art` were not a missing package at all. They
-compare Raye's Plasma style names against **Plasma's own**, read from a
+compare Slate's Plasma style names against **Plasma's own**, read from a
 path that was hard-coded as `/usr/share/plasma/...`. Installing Debian's
 `plasma-workspace` on the build machine to satisfy them would mean **203 packages
 and system services** (`udisks2` among them) on the machine that drives
 the lab - for the *wrong* reference, since Debian ships Plasma 6.3 and
-Raye is built on Ubuntu's 6.6. The right reference was already mounted:
-the test reads `RAYE_ROOT` now, `theme/art` asks for the image, and the
+Slate is built on Ubuntu's 6.6. The right reference was already mounted:
+the test reads `SLATE_ROOT` now, `theme/art` asks for the image, and the
 18 run against the Plasma those files actually sit beside. `theme/art`
 went from 290 pass / 25 skip to **326 pass / 0 skip**.
 
@@ -327,7 +327,7 @@ the installer section below.
 `doc` in the table is the authority for each command; this is the map.
 
 ### account (no `.git` yet)
-- **cargo** - `cargo test` with `RAYE_ACCOUNT_TEST_DB` (README).
+- **cargo** - `cargo test` with `SLATE_ACCOUNT_TEST_DB` (README).
   *Skipped: cargo is not installed on the build machine, and the integration tests
   want a throw-away PostgreSQL.*
 - **qml** - `ctest` on `client/qml`. *Skipped: needs a build.*
@@ -360,16 +360,16 @@ the installer section below.
 
 ### desktop
 - **tests** - `pytest tests/`. Runs, but 30 of its 59 tests need
-  `RAYE_DESKTOP_SRC` (a Plasma source tree) and are skipped without it.
+  `SLATE_DESKTOP_SRC` (a Plasma source tree) and are skipped without it.
   The report says so every time.
 
 ### files
 - **catalog**, **udev-rules**, **shell-guards**, **wiring** - `sh
-  tests/raye/test_*.sh` with `RAYE_FILES_SOURCE_DIR`, which is what
-  `tests/raye/CMakeLists.txt` puts in the environment. Without that
-  variable the scripts stop on `${RAYE_FILES_SOURCE_DIR:?}`. The last two
+  tests/slate/test_*.sh` with `SLATE_FILES_SOURCE_DIR`, which is what
+  `tests/slate/CMakeLists.txt` puts in the environment. Without that
+  variable the scripts stop on `${SLATE_FILES_SOURCE_DIR:?}`. The last two
   are reached by that file's `file(GLOB test_*.sh)` loop, as
-  `raye_test_shell_guards` (7 checks) and `raye_test_wiring` (7).
+  `slate_test_shell_guards` (7 checks) and `slate_test_wiring` (7).
 - **desktop-file** - `desktop-file-validate`, from `desktop-file-utils`.
   Left to itself this test prints "skipped" and **exits 0** - a green
   that checked nothing. The launcher gates it on the command instead.
@@ -384,21 +384,21 @@ the installer section below.
 - **version** - `python3 -I -B tests/test_version.py`.
 
 ### installer
-- **python** - `pytest -q tests debian/test_raye_paths.py`, the exact
+- **python** - `pytest -q tests debian/test_slate_paths.py`, the exact
   `add_test(python)` command.
-- **paths-strict** - `RAYE_PATHS_STRICT=1 python3 debian/raye_paths.py
+- **paths-strict** - `SLATE_PATHS_STRICT=1 python3 debian/slate_paths.py
   check`. *Skipped unless `--release`*: `CMakeLists.txt` registers it
-  only `if(RAYE_RELEASE)`, and it fails by design on every path the list
+  only `if(SLATE_RELEASE)`, and it fails by design on every path the list
   still marks as not written yet.
 - **ui-qml** - `tests/ui/run-tests.sh`: `qmltestrunner` on
   `tst_setup.qml`. **22 tests.** This was a static skip reading
   *"qmltestrunner is not installed, and the module has to be laid out by
   the build first"*. **Half of that was never true**:
-  `tests/ui/stage-module.sh` lays `org.raye.setup` out exactly as the
+  `tests/ui/stage-module.sh` lays `org.slate.setup` out exactly as the
   package installs it, with no build at all. The other half stopped being
   true the day `qmltestrunner` was installed - and nothing re-read the
-  sentence. `org.raye.ui` comes from the installed `raye-style`, from the
-  theme repository next door, or from `RAYE_UI_QML_DIR`.
+  sentence. `org.slate.ui` comes from the installed `slate-style`, from the
+  theme repository next door, or from `SLATE_UI_QML_DIR`.
 - Note: `CMakeLists.txt` looks for `tests/test_session.sh`, which does
   not exist; the live-session check is `tests/test_session.py` and the
   **python** suite already runs it.
@@ -406,10 +406,10 @@ the installer section below.
 ### iso - 24 suites
 - **apt-sources** `--root <image>`, **apt-template** `--iso <file>`,
   **kernel-pin** `--root <image>`, **purge** `--root <image>`,
-  **boot-menu** (`$RAYE_ROOT` and `--iso <file>`), **menu-brands**
+  **boot-menu** (`$SLATE_ROOT` and `--iso <file>`), **menu-brands**
   `--root <image>`: the six that need an image.
   (The count said 22 and the list left **kernel-pin** out until
-  2026-11-06; `tools/raye-tests list | grep '^iso/' | wc -l` is the
+  2026-11-06; `tools/slate-tests list | grep '^iso/' | wc -l` is the
   figure that settles it.)
 - **boot-menu** was repository-only until 2026-11-06, and that is why it
   is listed above now. It reads the modules of the signed CD GRUB, and it
@@ -420,7 +420,7 @@ the installer section below.
   With an image the module list is a verdict; without one the suite says
   the verdict is missing rather than inventing one. It also checks the
   version in the built image (`os-release`, `lsb-release`, `issue`,
-  `issue.net`, `raye.info`) and the ISO's name and volume label.
+  `issue.net`, `slate.info`) and the ISO's name and volume label.
 - **menu-brands** reads which applications the Start menu shows under
   someone else's brand. It does **not** demand there be none: renaming
   another project's application is not a fix, and removing a feature is
@@ -432,7 +432,7 @@ the installer section below.
   them.
 - **tools** - `unittest discover -s tools/tests`. Needs `dpkg-deb`,
   `apt-ftparchive`, `apt-get`, `gpg`, `gpgv`. Four of its files are
-  **cross-repository guards**: they read all of `/srv/raye` and fail here
+  **cross-repository guards**: they read all of `/srv/slate` and fail here
   for a defect anywhere, which is why they live in the one repository that
   owns the launcher.
   - `test_ctest_no_tests_guard.py` - every `debian/rules` that runs ctest
@@ -454,8 +454,8 @@ the installer section below.
     only if the table says why.
   - `test_no_bytecode_leak.py` - no test may re-exec python with `-I` and
     without `-B`.
-- **bench** - `python3 test_raye_bench.py` in `tools/bench`.
-- **raye-base-python** (`debian/rules`' own pytest line),
+- **bench** - `python3 test_slate_bench.py` in `tools/bench`.
+- **slate-base-python** (`debian/rules`' own pytest line),
   **-tpm**, **-windows**, **-crash**, **-skel**,
   **-tuning-files**, **-laptop-wake**, **-vm-cursor**,
   **-start-if-needed**, **-update-grub**, **-fsck-message**,
@@ -466,7 +466,7 @@ the installer section below.
 - **art** - `pytest art/`. Partial without python3-pil, fonts-inter and
   `../theme`; it skips those tests itself, and the report names it.
 - **tests** - `pytest tests/`. Needs `patch`; 9 of 21 tests want
-  `RAYE_KERNEL_TREE` and are skipped without it.
+  `SLATE_KERNEL_TREE` and are skipped without it.
 
 ### settings
 - **version**, **storage-clean**, **reset-settings** - `sh
@@ -501,12 +501,12 @@ the installer section below.
 - **qml-lockscreen**, **qml-sddm**, **qml-signin**, **qml-polkit** - 
   `qmltestrunner` on the `tst_*.qml` of `lockscreen/`, `sddm/`,
   `signin/` and `session/polkit/`. **355 tests.** They take
-  `org.raye.signin` out of the repository, so they need no build.
+  `org.slate.signin` out of the repository, so they need no build.
 - **gallery-shoot** - *skipped: it is handed
-  `$<TARGET_FILE:raye-gallery>`, and wants Xvfb.*
+  `$<TARGET_FILE:slate-gallery>`, and wants Xvfb.*
 - **qtest** (the `tst_*.cpp` of `shell/`, `session/polkit/`,
   `tools/gallery/`) - *skipped: needs a build.*
-- **qml-ui** - *skipped: needs a build.* `tests/qml/tst_raye_ui.qml`
+- **qml-ui** - *skipped: needs a build.* `tests/qml/tst_slate_ui.qml`
   loads the compiled plugin from `${CMAKE_BINARY_DIR}/qml`, which is
   exactly what the other four do not do.
 
@@ -519,7 +519,7 @@ Until 2026-11-06 this table held a single entry:
 a **frozen string**. No code re-evaluated it, so installing
 qmltestrunner did not change the report by one character. And nothing
 else ran them either: `grep -rn add_test` over the theme repository
-finds `raye-ui`, `prompt`, the C++ tests and the shell scripts - and
+finds `slate-ui`, `prompt`, the C++ tests and the shell scripts - and
 **no registration at all** for `lockscreen/`, `sddm/` or `signin/`.
 Their `run-tests.sh` was referenced by nothing but its own comment.
 
@@ -530,14 +530,14 @@ defect was never in the tests.
 Two things were wrong with the old reason, and both are fixed:
 
 - **`command -v qmltestrunner` is the wrong question.** Debian puts it
-  in `/usr/lib/qt6/bin`, which is not on `PATH`; Ubuntu - the base Raye
+  in `/usr/lib/qt6/bin`, which is not on `PATH`; Ubuntu - the base Slate
   is built on - has it on `PATH`. `tests/find-qmltestrunner.sh` looks on
   `PATH`, in the Qt 6 bin directories of both, and at what `qmake6`
   reports, and exits **77** with a reason when it finds none.
 - **a skip has to be measured at every run**, not written down once.
   Each suite now decides for itself, and `--strict` fails on a skip.
 
-The resolver takes `QMLTESTRUNNER` and `RAYE_QT_BIN_DIRS` from the
+The resolver takes `QMLTESTRUNNER` and `SLATE_QT_BIN_DIRS` from the
 environment, and the second is not decoration: it is what makes the
 "found nothing" path testable. A guard that cannot be made to fire has
 never been shown to work.
@@ -574,7 +574,7 @@ tree", and three of its names were wrong by 2026-11-06:
 was an unmeasured cost argument, and it was hiding 12 real failures),
 `theme/gallery-shoot` has been `theme/gallery` for a while and runs
 behind an `ok:` gate, and `account/qml` was never a compiled-tree case.
-`tools/raye-tests list` and the report are the figures that settle it;
+`tools/slate-tests list` and the report are the figures that settle it;
 nothing here is counted by hand.
 
 **Not one of them is a missing package any more**, and that is the
@@ -596,7 +596,7 @@ that one will not change.
 
 ## Where the launcher lives, and why here
 
-`/srv/raye` is not itself a git repository, so the launcher has to live
+`/srv/slate` is not itself a git repository, so the launcher has to live
 inside one of the fourteen. `iso` is the one that assembles the
 distribution and already carries tooling that reaches across the others
 (`tools/tests/test_publish_repo.py` reads `../update/src`). The day an

@@ -1,7 +1,7 @@
 #!/bin/bash
 # Old PCs started in BIOS mode (no UEFI): the image starts in BIOS mode
 # from a DVD and from a USB stick, and the system Setup installs keeps
-# its GRUB up to date (grub-pc goes in, installer raye-bios-grub).
+# its GRUB up to date (grub-pc goes in, installer slate-bios-grub).
 #   tests/test_bios_boot.sh
 here=$(cd "$(dirname "$0")/.." && pwd)
 b=$here/build.sh
@@ -9,8 +9,8 @@ cfg=$here/boot/grub/grub.cfg
 bad=0
 fail() { echo "FAIL: $*"; bad=1; }
 
-# the GRUB files for BIOS come with raye-system
-grep -qE '^ .*grub-pc-bin,' "$here/packages/raye-base/debian/control" || fail "raye-system does not bring grub-pc-bin"
+# the GRUB files for BIOS come with slate-system
+grep -qE '^ .*grub-pc-bin,' "$here/packages/slate-base/debian/control" || fail "slate-system does not bring grub-pc-bin"
 grep -q 'die "grub-pc-bin is missing from the image: no BIOS boot"' "$b" || fail "build.sh does not refuse an image without BIOS GRUB"
 
 # El Torito image for BIOS, with what the menu needs built in

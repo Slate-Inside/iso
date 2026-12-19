@@ -1,10 +1,10 @@
 # Release names, one line per release: "<VERSION>: <Name>". VERSION (next
 # to this file) says which line is the release being built. A name is
 # letters only: no accent, space, quote or digit, and it may be left empty
-# until it is decided. os-release, lsb-release, issue, raye.info, the
-# publish title, Raye Setup and GRUB say "Raye Linux <VERSION> <Name>",
+# until it is decided. os-release, lsb-release, issue, slate.info, the
+# publish title, Slate Setup and GRUB say "SlateOS <VERSION> <Name>",
 # the name taking the place of a beta's number ("1.0 Beta 2: Sundog" is
-# "Raye Linux 1.0 Beta Sundog"); the ISO file name and its volume label
+# "SlateOS 1.0 Beta Sundog"); the ISO file name and its volume label
 # keep VERSION only.
 #
 # After changing a line, run tools/release_name.py --write and commit what

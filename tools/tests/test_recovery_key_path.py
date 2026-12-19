@@ -8,15 +8,15 @@ installer writes.
 Settings' Security page carries a card -- "Recovery key", with an "Action
 needed" badge -- whose visibility is `page.encrypted &&
 system.recoveryKeyFile`, and SystemInfo::recoveryKeyFile() tested
-`~/Raye recovery key.txt`. The installer writes
-`~/.local/share/raye/recovery-key`, and installer/tests/test_encryption.py
+`~/Slate recovery key.txt`. The installer writes
+`~/.local/share/slate/recovery-key`, and installer/tests/test_encryption.py
 ASSERTS the .txt is not created. So the predicate was always false: the
 card never appeared on any machine, the "action needed" entry never
 appeared in the list of things to do, and its own text told the reader to
 go and delete a file that does not exist.
 
 The design note said which side was wrong, in so many words: "recovery key file kept
-where the first-run app reads it (~/.local/share/raye/recovery-key, 0600)
+where the first-run app reads it (~/.local/share/slate/recovery-key, 0600)
 instead of the home folder text file. Settings ... reads the recovery key
 file: it must read this path." An earlier line of the SAME file still
 described the text file, and Settings had followed that stale half.
@@ -31,27 +31,27 @@ import re
 import unittest
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-RAYE = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
+SLATE = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
 
-ENCRYPTION = os.path.join(RAYE, "installer", "usr", "lib", "calamares",
-                          "modules", "rayeencryption", "main.py")
-SYSTEMINFO = os.path.join(RAYE, "settings", "src", "systeminfo.cpp")
-STALE = "Raye recovery key.txt"
+ENCRYPTION = os.path.join(SLATE, "installer", "usr", "lib", "calamares",
+                          "modules", "slateencryption", "main.py")
+SYSTEMINFO = os.path.join(SLATE, "settings", "src", "systeminfo.cpp")
+STALE = "Slate recovery key.txt"
 
 # Where the stale name may still legitimately appear, and why. Both are in
 # the installer tree, which is why the sweep below does not scan it:
 #   app/firstrun/main.cpp  suggestedName() -- the file name the "Save a
 #                          copy..." dialog offers, into Documents. A name
 #                          a person chooses, not a path anyone reads back.
-#   rayeencryption/main.py Name= of a .desktop entry: a display string.
+#   slateencryption/main.py Name= of a .desktop entry: a display string.
 SWEPT = ("settings", "handbook", os.path.join("iso", "docs"))
 
 
 def key_path():
-    """`.local/share/raye/recovery-key`, read from the installer."""
+    """`.local/share/slate/recovery-key`, read from the installer."""
     with open(ENCRYPTION, encoding="utf-8") as f:
         m = re.search(r"^KEY_FILE\s*=\s*\(([^)]*)\)", f.read(), re.M)
-    assert m, "rayeencryption/main.py no longer declares KEY_FILE"
+    assert m, "slateencryption/main.py no longer declares KEY_FILE"
     parts = re.findall(r'"([^"]+)"', m.group(1))
     assert parts, "KEY_FILE declares no path segments"
     return "/".join(parts)
@@ -60,7 +60,7 @@ def key_path():
 def swept_files():
     out = []
     for top in SWEPT:
-        for base, dirs, names in os.walk(os.path.join(RAYE, top)):
+        for base, dirs, names in os.walk(os.path.join(SLATE, top)):
             dirs[:] = [d for d in dirs if d not in (".git", "build", "node_modules")]
             for n in names:
                 if n.endswith((".png", ".svg", ".jpg", ".oga", ".pf2", ".deb", ".ico")):
@@ -71,7 +71,7 @@ def swept_files():
 
 class RecoveryKeyPathTests(unittest.TestCase):
     def test_the_installer_still_declares_where_it_puts_the_key(self):
-        self.assertEqual(key_path(), ".local/share/raye/recovery-key",
+        self.assertEqual(key_path(), ".local/share/slate/recovery-key",
                          "the installer moved the key file: follow it in Settings, "
                          "the handbook and iso/docs, then update this expectation")
 
@@ -104,7 +104,7 @@ class RecoveryKeyPathTests(unittest.TestCase):
                 with open(path, encoding="utf-8") as f:
                     for i, line in enumerate(f, 1):
                         if STALE in line and "until" not in line:
-                            bad.append("%s:%d" % (os.path.relpath(path, RAYE), i))
+                            bad.append("%s:%d" % (os.path.relpath(path, SLATE), i))
             except (UnicodeDecodeError, OSError):
                 continue
         self.assertFalse(bad, "these still name %r, which the installer never "

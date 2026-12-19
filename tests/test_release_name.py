@@ -23,14 +23,14 @@ _spec.loader.exec_module(rn)
 
 
 def png_release(png):
-    """The Raye-Release text chunk boot/grub/art.py stamps on release.png."""
+    """The Slate-Release text chunk boot/grub/art.py stamps on release.png."""
     data = png.read_bytes()
     pos = 8
     while pos + 8 <= len(data):
         length = int.from_bytes(data[pos:pos + 4], "big")
         kind = data[pos + 4:pos + 8]
         body = data[pos + 8:pos + 8 + length]
-        if kind == b"tEXt" and body.startswith(b"Raye-Release\x00"):
+        if kind == b"tEXt" and body.startswith(b"Slate-Release\x00"):
             return body.split(b"\x00", 1)[1].decode("latin-1")
         pos += 12 + length
     return None
@@ -40,11 +40,11 @@ def copy_tree(dest):
     """iso (the files the tool touches) and its siblings, into dest."""
     iso = dest / "iso"
     for rel in ["VERSION", "release-names", "tools/release.conf",
-                *[f"packages/raye-base/release/{f}" for f in
-                  ("os-release", "lsb-release", "issue", "issue.net", "python-apt/raye.info")]]:
+                *[f"packages/slate-base/release/{f}" for f in
+                  ("os-release", "lsb-release", "issue", "issue.net", "python-apt/slate.info")]]:
         (iso / rel).parent.mkdir(parents=True, exist_ok=True)
         shutil.copy(ISO / rel, iso / rel)
-    for repo, rels in (("installer", ["VERSION", "etc/calamares/branding/raye/branding.desc"]),
+    for repo, rels in (("installer", ["VERSION", "etc/calamares/branding/slate/branding.desc"]),
                        ("settings", ["VERSION"]), ("store", ["VERSION"]), ("handbook", ["VERSION"])):
         for rel in rels:
             src = ISO.parent / repo / rel
@@ -60,8 +60,8 @@ class TheTree(unittest.TestCase):
         drift = rn.run(ISO, stream=out)
         self.assertEqual(drift, [], out.getvalue())
 
-    def test_the_release_is_raye_linux_2_0(self):
-        """The stable release is "Raye Linux 2.0", without a name: none was
+    def test_the_release_is_slateos_2_0(self):
+        """The stable release is "SlateOS 2.0", without a name: none was
         decided, and a stable release has no beta number for a name to
         replace."""
         version, name, full = rn.release()
@@ -79,7 +79,7 @@ class TheTree(unittest.TestCase):
         fields = dict(l.split("=", 1) for l in
                       (ISO / rn.RELEASE_DIR / "os-release").read_text().splitlines() if "=" in l)
         self.assertEqual(fields["VERSION"], f'"{full}"')
-        self.assertEqual(fields["PRETTY_NAME"], f'"Raye Linux {full}"')
+        self.assertEqual(fields["PRETTY_NAME"], f'"SlateOS {full}"')
         self.assertEqual(fields["VERSION_ID"], f'"{version.split()[0]}"')
 
 
@@ -104,18 +104,18 @@ class TheTool(unittest.TestCase):
         self.assertTrue(rn.run(self.iso, stream=out))      # out of step until written
         rn.run(self.iso, write=True, stream=out)
         self.assertEqual(rn.run(self.iso, stream=out), [])
-        for rel in ("os-release", "lsb-release", "issue", "issue.net", "python-apt/raye.info"):
-            self.assertIn("Raye Linux 1.0 Beta Matterhorn", (self.iso / rn.RELEASE_DIR / rel).read_text(), rel)
+        for rel in ("os-release", "lsb-release", "issue", "issue.net", "python-apt/slate.info"):
+            self.assertIn("SlateOS 1.0 Beta Matterhorn", (self.iso / rn.RELEASE_DIR / rel).read_text(), rel)
         conf = (self.iso / "tools/release.conf").read_text()
-        self.assertIn("RELEASE_TITLE=Raye Linux 1.0 Beta Matterhorn\n", conf)
+        self.assertIn("RELEASE_TITLE=SlateOS 1.0 Beta Matterhorn\n", conf)
         self.assertIn("RELEASE=1.0-beta\n", conf)
-        branding = self.tmp / "installer/etc/calamares/branding/raye/branding.desc"
+        branding = self.tmp / "installer/etc/calamares/branding/slate/branding.desc"
         if branding.is_file():
             text = branding.read_text()
             self.assertIn("    version:             1.0 Beta Matterhorn\n", text)
-            self.assertIn("    versionedName:       Raye Linux 1.0 Beta Matterhorn\n", text)
+            self.assertIn("    versionedName:       SlateOS 1.0 Beta Matterhorn\n", text)
             self.assertIn("    shortVersion:        1.0 Beta Matterhorn\n", text)
-            self.assertIn("    shortVersionedName:  Raye 1.0 Beta Matterhorn\n", text)
+            self.assertIn("    shortVersionedName:  Slate 1.0 Beta Matterhorn\n", text)
 
     def test_a_hand_edit_is_caught(self):
         osr = self.iso / rn.RELEASE_DIR / "os-release"
@@ -158,7 +158,7 @@ class TheTool(unittest.TestCase):
 class TheBootMenu(unittest.TestCase):
     def test_grub_shows_the_release(self):
         """GRUB's line under the title is the release people read."""
-        self.assertEqual(png_release(ISO / "boot/grub/themes/raye/release.png"), rn.release()[2])
+        self.assertEqual(png_release(ISO / "boot/grub/themes/slate/release.png"), rn.release()[2])
 
 
 class TheBuild(unittest.TestCase):

@@ -1,7 +1,7 @@
 #!/usr/bin/python3
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Publishes the GitHub mirror: the apt tree on GitHub Pages
-(Raye-Linux/packages) and the ISO in the Releases of Raye-Linux/releases.
+(Slate-Inside/packages) and the ISO in the Releases of Slate-Inside/releases.
 
     publish-github --dry-run     check the way in, the login and the repos; send nothing
     publish-github               the apt tree only (the ISO stays private)
@@ -13,7 +13,7 @@ this writes a small job into $STAGE/github/ (the GitHub machine sees /srv), star
 it on the GitHub machine through the Proxmox guest agent, and follows its log.
 
 Both repos must be public (Pages and release downloads of a private repo
-are not public), and Raye-Linux/releases needs one commit (create it
+are not public), and Slate-Inside/releases needs one commit (create it
 with a README) before a release can be tagged in it.
 """
 from __future__ import annotations
@@ -28,11 +28,11 @@ import time
 
 sys.dont_write_bytecode = True  # no __pycache__ in the repo
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-import raye_publish as rp  # noqa: E402
+import slate_publish as rp  # noqa: E402
 
 GITHUB_FILE_LIMIT = 100 * 1000 * 1000      # git refuses bigger files
 RELEASE_FILE_LIMIT = 2 * 1024 ** 3          # per release asset
-AUTHOR = "techoraye <190692880+techoraye@users.noreply.github.com>"
+AUTHOR = "SlateOS Team <bonjour@slateos.invalid>"
 
 
 def check_tree(tree, conf, keyring=rp.KEYRING):
@@ -49,7 +49,7 @@ def check_tree(tree, conf, keyring=rp.KEYRING):
 def apt_job(conf, tree, stamp, r2_only=()):
     repo = f"{conf['GITHUB_ORG']}/{conf['GITHUB_PACKAGES']}"
     name, _, mail = AUTHOR.partition(" <")
-    # packages of 100 MB or more (git refuses them) and Raye WinLayer's big ones stay on R2 only
+    # packages of 100 MB or more (git refuses them) and Slate WinLayer's big ones stay on R2 only
     drop = "".join(f'rm -f "$work"/{shlex.quote(rel)}\necho "left on R2 only: {rel}"\n'
                    for rel in r2_only)
     # the copy (about twice the tree) is made by the GitHub user, who has no
@@ -58,7 +58,7 @@ def apt_job(conf, tree, stamp, r2_only=()):
     # one commit, pushed over the last one: the repo never grows with old packages
     return f"""set -eu
 : "${{HOME:=/root}}"; export HOME
-work=$(mktemp -d {shlex.quote(tmpdir)}/raye-pages.XXXXXX)
+work=$(mktemp -d {shlex.quote(tmpdir)}/slate-pages.XXXXXX)
 trap 'rm -rf "$work"' EXIT
 cp -a {shlex.quote(str(tree))}/. "$work"/
 touch "$work/.nojekyll"
@@ -76,7 +76,7 @@ cd "$work"
 git init -q -b main
 git add -A
 git -c user.name={shlex.quote(name)} -c user.email={shlex.quote(mail.rstrip('>'))} \\
-    commit -q -m {shlex.quote(f"Raye packages for {conf['RELEASE']} ({stamp})")}
+    commit -q -m {shlex.quote(f"Slate packages for {conf['RELEASE']} ({stamp})")}
 git push -q --force git@github.com:{repo}.git main
 if command -v gh >/dev/null; then
     gh api repos/{repo}/pages >/dev/null 2>&1 ||
@@ -91,7 +91,7 @@ def iso_job(conf, release, info):
     tag = f"v{info['release']}"
     files = [release / "parts" / p["name"] for p in info["parts"]]
     notes = [release / f"release-notes-{info['release']}{s}.md" for s in ("", ".fr")]
-    files += [release / n for n in ("SHA256SUMS", "SHA256SUMS.asc", "raye-archive.asc")] + notes
+    files += [release / n for n in ("SHA256SUMS", "SHA256SUMS.asc", "slate-archive.asc")] + notes
     quoted = " ".join(shlex.quote(str(f)) for f in files)
     return f"""set -eu
 : "${{HOME:=/root}}"; export HOME
@@ -122,7 +122,7 @@ def start(conf, jobdir, name, script):
         return log, status
     wrapper = (f"sh {shlex.quote(str(path))} >{shlex.quote(str(log))} 2>&1; "
                f"echo \"done $?\" >{shlex.quote(str(status))}")
-    code, out = rp.guest_exec(conf, f"systemd-run --quiet --collect --unit=raye-publish-{name} "
+    code, out = rp.guest_exec(conf, f"systemd-run --quiet --collect --unit=slate-publish-{name} "
                                     f"sh -c {shlex.quote(wrapper)}")
     if code:
         raise rp.PublishError(f"could not start the job on VM {conf['GITHUB_VM']}: {out.strip()}")

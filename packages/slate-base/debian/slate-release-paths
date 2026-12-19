@@ -1,0 +1,380 @@
+# Which binary package ships each file of release/ (and the keyring), and
+# where it goes.
+#
+#   package   source   destination   [options]
+#
+# The source is relative to the top of slate-base: a file (the destination
+# is its full path), a folder (the destination is a folder and the tree
+# under it is kept) or a glob with * or [..] (the matching files go under
+# the destination folder, with their path below the glob's fixed part).
+# "?" in front of the source: the part that brings it is not written yet,
+# so the build skips it while it is missing (SLATE_PATHS_STRICT=1 makes
+# that an error).
+#
+# Options:
+#   divert     the destination belongs to another package: it is moved
+#              aside to <path>.ubuntu while ours is installed (one file only)
+#   no-start   a system unit that is enabled but never started or
+#              restarted when the package is installed or upgraded
+#
+# The first line that covers a file ships it, so a precise line goes
+# before a glob or folder line of the same folder. Every file under
+# release/ must be shipped by a line, or the build stops; tests/ folders,
+# README* and *.md files are never shipped. debian/slate_release.py reads
+# this file.
+
+# ---------------------------------------------------------------- keyring
+slate-archive-keyring  keyring/slate-archive-keyring.gpg  usr/share/keyrings/slate-archive-keyring.gpg
+slate-archive-keyring  release/apt/slate.sources          etc/apt/sources.list.d/slate.sources
+slate-archive-keyring  release/apt/slate-mirrors.list     etc/apt/mirrors/slate.list
+
+# ---------------------------------------------------------------- release
+# os-release and friends; slate-release.links puts them in place.
+slate-release  release/os-release   usr/lib/slate/os-release
+slate-release  release/lsb-release  usr/lib/slate/lsb-release
+slate-release  release/issue        usr/lib/slate/issue
+slate-release  release/issue.net    usr/lib/slate/issue.net
+slate-release  release/dpkg/slate    etc/dpkg/origins/slate
+slate-release  release/apt/mozilla.sources              etc/apt/sources.list.d/mozilla.sources
+slate-release  release/apt/slate-pins.pref               etc/apt/preferences.d/slate-pins.pref
+slate-release  release/apt/mozilla-archive-keyring.asc  usr/share/keyrings/mozilla-archive-keyring.asc
+# What python-apt knows about this system's sources. Without it,
+# add-apt-repository, software-properties and Synaptic's repository
+# dialog stop on NoDistroTemplateException before doing anything; in a
+# package, so an upgrade of python-apt cannot take it away.
+slate-release  release/python-apt/slate.info     usr/share/python-apt/templates/slate.info
+slate-release  release/python-apt/slate.mirrors  usr/share/python-apt/templates/slate.mirrors
+# GP-43: one Slate line instead of the help lines at a terminal sign-in.
+# Each file takes the place of the base system's script of the same name:
+# slate-release.links puts it there. Shipped in /etc it was a conffile over
+# base-files' own, and dpkg asked about it at configure.
+slate-release  release/identity/motd/*  usr/lib/slate/motd
+
+# ---------------------------------------------------------------- system
+slate-system  release/netplan/01-network-manager-all.yaml  etc/netplan/01-network-manager-all.yaml
+# Ubuntu's servers, in order. slate-ubuntu-mirrors writes ubuntu-nearby.list
+# and ubuntu-security-nearby.list from them (country mirror first) and
+# points ubuntu.sources at those; these two are never written on a machine.
+slate-system  release/apt/ubuntu-mirrors.list           etc/apt/mirrors/ubuntu.list
+slate-system  release/apt/ubuntu-security-mirrors.list  etc/apt/mirrors/ubuntu-security.list
+slate-system  release/apt/slate-timeouts.conf             etc/apt/apt.conf.d/60slate-timeouts
+slate-system  release/apt/slate-ubuntu-mirrors.conf       etc/apt/apt.conf.d/59slate-ubuntu-mirrors
+slate-system  release/apt/slate-ubuntu-mirrors           usr/libexec/slate-ubuntu-mirrors
+slate-system  release/updates/52slate-unattended-upgrades   etc/apt/apt.conf.d/52slate-unattended-upgrades
+slate-system  release/updates/21slate-periodic              etc/apt/apt.conf.d/21slate-periodic
+# fwupd and Ubuntu's upgrade guard leave memory when they have nothing to do
+slate-system  release/updates/fwupd.conf  var/etc/fwupd/fwupd.conf
+slate-system  release/updates/apt-daily-upgrade.service.d/slate-shutdown-guard.conf  usr/lib/systemd/system/apt-daily-upgrade.service.d/slate-shutdown-guard.conf
+slate-system  release/updates/unattended-upgrades.service.d/slate-on-demand.conf  usr/lib/systemd/system/unattended-upgrades.service.d/slate-on-demand.conf
+slate-system  release/snapshots/slate-snapshots-setup       usr/libexec/slate-snapshots-setup
+slate-system  release/snapshots/slate-snapshots.service     usr/lib/systemd/system/slate-snapshots.service
+slate-system  release/snapshots/slate-snapshots-daily       usr/libexec/slate-snapshots-daily
+slate-system  release/snapshots/slate-snapshots-daily.service  usr/lib/systemd/system/slate-snapshots-daily.service
+slate-system  release/snapshots/slate-snapshots-daily.timer    usr/lib/systemd/system/slate-snapshots-daily.timer
+slate-system  release/drivers/slate-drivers                 usr/libexec/slate-drivers
+slate-system  release/drivers/slate-drivers.service         usr/lib/systemd/system/slate-drivers.service
+slate-system  release/drivers/slate-drivers-check.service   usr/lib/systemd/system/slate-drivers-check.service
+slate-system  release/drivers/50-slate-drivers.rules        usr/share/polkit-1/rules.d/50-slate-drivers.rules
+slate-system  release/drivers/slate-flatpak-gl              usr/libexec/slate-flatpak-gl
+slate-system  release/drivers/slate-flatpak-gl.service      usr/lib/systemd/system/slate-flatpak-gl.service
+slate-system  release/drivers/slate-gpu-driver-changed      usr/libexec/slate-gpu-driver-changed
+slate-system  release/drivers/80slate-gpu-driver            etc/apt/apt.conf.d/80slate-gpu-driver
+slate-system  release/drivers/slate-hw-drivers              usr/libexec/slate-hw-drivers
+slate-system  release/drivers/slate-hw-drivers.service      usr/lib/systemd/system/slate-hw-drivers.service  no-start
+slate-system  release/drivers/70-slate-hw-drivers.rules     usr/lib/udev/rules.d/70-slate-hw-drivers.rules
+slate-system  release/drivers/slate-modules.index           usr/share/slate/drivers/slate-modules.index
+# Chromebooks: the top row through keyd, which only starts when a config
+# exists, and the Pixelbook's Search key. Nothing happens on other machines.
+slate-system  release/chromebook/slate-chromebook               usr/libexec/slate-chromebook
+slate-system  release/chromebook/slate-chromebook-keys.service  usr/lib/systemd/system/slate-chromebook-keys.service
+slate-system  release/chromebook/keyd.service.d/slate.conf      usr/lib/systemd/system/keyd.service.d/slate-chromebook.conf
+slate-system  release/chromebook/50-slate-keyd.quirks           usr/share/libinput/50-slate-keyd.quirks
+slate-system  release/chromebook/61-slate-chromebook.hwdb       usr/lib/udev/hwdb.d/61-slate-chromebook.hwdb
+slate-system  release/dualboot/slate-boot-windows           usr/libexec/slate-boot-windows
+slate-system  release/dualboot/slate-dualboot              usr/libexec/slate-dualboot
+slate-system  release/dualboot/slate-restart-to-windows     usr/bin/slate-restart-to-windows
+slate-system  release/dualboot/slate-dualboot.service       usr/lib/systemd/system/slate-dualboot.service
+slate-system  release/dualboot/slate-restart-to-windows.desktop  usr/share/slate/dualboot/slate-restart-to-windows.desktop
+slate-system  release/dualboot/org.slate.boot-windows.policy     usr/share/polkit-1/actions/org.slate.boot-windows.policy
+
+# Tuning (KP-3).
+slate-system  release/tuning/50-slate.conf           usr/lib/systemd/zram-generator.conf.d/50-slate.conf
+slate-system  release/tuning/90-slate.conf           usr/lib/sysctl.d/90-slate.conf
+slate-system  release/tuning/slate-ntsync.conf       usr/lib/modules-load.d/slate-ntsync.conf
+slate-system  release/tuning/slate-vmwgfx.conf       usr/lib/modprobe.d/slate-vmwgfx.conf
+slate-system  release/tuning/60-slate-laptop-wake.rules  usr/lib/udev/rules.d/60-slate-laptop-wake.rules
+slate-system  release/tuning/60-slate-ntsync.rules   usr/lib/udev/rules.d/60-slate-ntsync.rules
+slate-system  release/tuning/60-slate-iosched.rules  usr/lib/udev/rules.d/60-slate-iosched.rules
+slate-system  release/tuning/60-slate-usb-writeback.rules  usr/lib/udev/rules.d/60-slate-usb-writeback.rules
+slate-system  release/tuning/70-slate-serial.rules        usr/lib/udev/rules.d/70-slate-serial.rules
+slate-system  release/tuning/60-slate-powerdevil.conf  usr/lib/environment.d/60-slate-powerdevil.conf
+slate-system  release/tuning/slate-mglru.conf        usr/lib/tmpfiles.d/slate-mglru.conf
+slate-system  release/tuning/slate-min-free          usr/libexec/slate-min-free
+slate-system  release/tuning/slate-min-free.service  usr/lib/systemd/system/slate-min-free.service
+slate-system  release/tuning/slate-bbr3.service       usr/lib/systemd/system/slate-bbr3.service
+slate-system  ?release/tuning/slate-net.conf          usr/lib/modules-load.d/slate-net.conf
+slate-system  release/tuning/journald.conf          usr/lib/systemd/journald.conf.d/50-slate.conf
+# Weekly clean-up (V1.1): package cache, unused Flatpak runtimes, old crash
+# dumps and thumbnails; /var/tmp after a week through systemd-tmpfiles.
+slate-system  release/cleanup/slate-cleanup          usr/libexec/slate-cleanup
+slate-system  release/cleanup/slate-cleanup.service  usr/lib/systemd/system/slate-cleanup.service  no-start
+slate-system  release/cleanup/slate-cleanup.timer    usr/lib/systemd/system/slate-cleanup.timer
+slate-system  release/cleanup/slate-cleanup.conf     usr/lib/tmpfiles.d/slate-cleanup.conf
+
+# Sleep that never wakes up (point 135): marked before each sleep, judged
+# at the next start, turned off after two failures or on a known model.
+slate-system  release/sleep/slate-sleep-guard          usr/libexec/slate-sleep-guard
+slate-system  release/sleep/slate-sleep-guard.hook     usr/lib/systemd/system-sleep/slate-sleep-guard
+slate-system  release/sleep/slate-sleep-guard.service  usr/lib/systemd/system/slate-sleep-guard.service
+slate-system  release/sleep/no-sleep.list             usr/share/slate/sleep-guard/no-sleep.list
+slate-system  release/sleep/org.slate.sleep-guard.policy  usr/share/polkit-1/actions/org.slate.sleep-guard.policy
+
+# Longer battery life on a laptop: devices rest on battery and wake on the
+# charger (system), and Energy saver turns itself on and off (session).
+slate-system  release/power/slate-power-tune          usr/libexec/slate-power-tune
+slate-system  release/power/slate-power-tune.service  usr/lib/systemd/system/slate-power-tune.service
+slate-system  release/power/60-slate-power-source.rules  usr/lib/udev/rules.d/60-slate-power-source.rules
+slate-desktop  release/power/slate-energy-saver          usr/libexec/slate-energy-saver
+slate-desktop  release/power/slate-energy-saver.service  usr/lib/systemd/user/slate-energy-saver.service
+
+# A network drive whose server stops answering is detached and the person
+# told, so Files and the desktop never wait on it.
+slate-system  release/netwatch/slate-netwatch          usr/libexec/slate-netwatch
+slate-system  release/netwatch/slate-netwatch.service  usr/lib/systemd/system/slate-netwatch.service
+
+# GRUB of the installed system (IN-12). The wrapper takes the place of
+# update-grub (the stock one stays as update-grub.ubuntu); once
+# 30_slate_windows ships, the stock 30_os-prober is turned off by a
+# statoverride (slate-system.postinst).
+slate-system  release/grub/50-slate.cfg            etc/default/grub.d/50-slate.cfg
+slate-system  ?release/grub/01_slate_repair        etc/grub.d/01_slate_repair
+slate-system  release/grub/05_slate_boot_picture  etc/grub.d/05_slate_boot_picture
+slate-system  release/grub/11_slate_safe_graphics etc/grub.d/11_slate_safe_graphics
+slate-system  release/grub/09_slate_graphics      etc/grub.d/09_slate_graphics
+slate-system  release/grub/slate-amdfix.cfg       etc/default/grub.d/63-slate-amdfix.cfg
+slate-system  release/grub/slate-graphics-ok      usr/libexec/slate-graphics-ok
+slate-system  release/grub/slate-graphics-retry   usr/libexec/slate-graphics-retry
+slate-system  release/grub/slate-amd-dce          usr/libexec/slate-amd-dce
+slate-system  release/grub/slate-graphics-ok.service usr/lib/systemd/system/slate-graphics-ok.service  no-start
+slate-system  release/grub/slate-graphics-trial.service usr/lib/systemd/system/slate-graphics-trial.service
+slate-system  ?release/grub/30_slate_windows       etc/grub.d/30_slate_windows
+slate-system  release/grub/31_slate_menu_wait      etc/grub.d/31_slate_menu_wait
+slate-system  release/grub/32_slate_other_systems  etc/grub.d/32_slate_other_systems
+slate-system  release/grub/slate-update-grub       usr/sbin/update-grub  divert
+slate-system  release/grub/slate-grub-titles       usr/libexec/slate-grub-titles
+slate-system  release/grub/slate-boot-ok.service   usr/lib/systemd/system/slate-boot-ok.service  no-start
+
+# "Slate (more options)" and the recovery boot (GP-1).
+slate-system  release/recovery/grub.d/*                    etc/grub.d
+slate-system  release/recovery/slate-earlier-states          usr/libexec/slate-earlier-states
+slate-system  release/recovery/slate-snapshots-sort          usr/libexec/slate-snapshots-sort
+slate-system  release/recovery/slate-go-back-at-boot         usr/libexec/slate-go-back-at-boot
+slate-system  release/recovery/50-slate                      usr/lib/snapper/plugins/50-slate
+slate-system  release/recovery/slate-snapshots-changed.service  usr/lib/systemd/system/slate-snapshots-changed.service
+slate-system  release/recovery/slate-go-back-at-boot.service    usr/lib/systemd/system/slate-go-back-at-boot.service  no-start
+slate-system  ?release/recovery/slate-recovery.target       usr/lib/systemd/system/slate-recovery.target
+slate-system  ?release/recovery/slate-recovery-boot.service usr/lib/systemd/system/slate-recovery-boot.service  no-start
+
+# "Scanning and repairing drive" (GP-3).
+slate-system  release/fsck/systemd-fsck@.service.d  usr/lib/systemd/system/systemd-fsck@.service.d
+slate-system  release/boot/casper-md5check.service.d/slate-idle.conf  usr/lib/systemd/system/casper-md5check.service.d/slate-idle.conf
+slate-system  release/fsck/slate-fsck-message        usr/libexec/slate-fsck-message
+
+# Boot trim (KP-4): presets, unit drop-ins, initramfs settings.
+slate-system  release/boot/logind-slate.conf          usr/lib/systemd/logind.conf.d/50-slate.conf
+slate-system  release/boot/slate-greeter-back         usr/libexec/slate-greeter-back
+slate-system  release/boot/slate-greeter-back@.service  usr/lib/systemd/system/slate-greeter-back@.service  no-start
+slate-system  release/boot/slate-realpath             usr/share/initramfs-tools/hooks/slate-realpath
+slate-system  release/boot/slate-slim-initramfs       usr/share/initramfs-tools/hooks/slate-slim-initramfs
+slate-system  release/boot/intel-microcode          etc/default/intel-microcode  divert
+slate-system  release/boot/slate-update-screen        usr/share/initramfs-tools/scripts/init-bottom/slate-update-screen
+slate-system  release/boot/slate-binfmt-needed        usr/libexec/slate-binfmt-needed
+slate-system  release/boot/slate-wait-gpu             usr/libexec/slate-wait-gpu
+slate-system  ?release/boot/*.preset                usr/lib/systemd/system-preset
+slate-system  ?release/boot/initramfs-tools/conf.d  usr/share/initramfs-tools/conf.d
+slate-system  release/boot/*.d/*.conf               usr/lib/systemd/system
+
+# TPM bindings that follow kernel and firmware changes (KP-7, KP-9).
+slate-system  release/tpm/slate-tpm                usr/libexec/slate-tpm
+slate-system  release/tpm/slate-tpm-watch.path     usr/lib/systemd/system/slate-tpm-watch.path
+slate-system  release/tpm/slate-tpm-watch.service  usr/lib/systemd/system/slate-tpm-watch.service  no-start
+slate-system  release/tpm/slate-tpm-check.service  usr/lib/systemd/system/slate-tpm-check.service  no-start
+# Disk encryption turned on or off from Settings, with the PC on.
+slate-system  release/encryption/slate-encryption          usr/libexec/slate-encryption
+slate-system  release/encryption/slate-encryption.service  usr/lib/systemd/system/slate-encryption.service  no-start
+slate-system  release/encryption/initramfs-hook           usr/share/initramfs-tools/hooks/slate-encryption
+slate-system  release/encryption/initramfs-local-top      usr/share/initramfs-tools/scripts/local-top/slate-encryption
+slate-system  release/encryption/org.slate.encryption.policy  usr/share/polkit-1/actions/org.slate.encryption.policy
+
+# The firewall on by default, with private and public networks; what the
+# network may ask of the kernel; a private address per Wi-Fi network.
+slate-system  release/firewall/slate-network-profile     usr/libexec/slate-network-profile
+slate-system  release/firewall/slate-firewall-setup      usr/libexec/slate-firewall-setup
+slate-system  release/firewall/before.init              usr/share/slate/firewall/before.init
+slate-system  release/firewall/50-slate-network-profile  usr/lib/NetworkManager/dispatcher.d/50-slate-network-profile
+slate-system  release/network/90-slate-network.conf       usr/lib/sysctl.d/90-slate-network.conf
+slate-system  release/network/60-slate-wifi-privacy.conf  usr/lib/NetworkManager/conf.d/60-slate-wifi-privacy.conf
+slate-system  release/network/slate-wifi-powersave.conf  etc/NetworkManager/conf.d/slate-wifi-powersave.conf
+slate-system  release/network/60-slate-wifi-powersave  usr/lib/NetworkManager/dispatcher.d/60-slate-wifi-powersave
+slate-system  release/network/slate-wifi-keep-address    usr/libexec/slate-wifi-keep-address
+# Thunderbolt and USB4: a new device works at once while the screen is
+# unlocked, and waits while it is locked.
+slate-system  release/thunderbolt/slate-thunderbolt          usr/libexec/slate-thunderbolt
+slate-system  release/thunderbolt/slate-thunderbolt@.service usr/lib/systemd/system/slate-thunderbolt@.service  no-start
+slate-system  release/thunderbolt/61-slate-thunderbolt.rules usr/lib/udev/rules.d/61-slate-thunderbolt.rules
+
+# ---------------------------------------------------------------- kernel
+slate-kernel  release/kernel/slate-kernel-setup           usr/libexec/slate-kernel-setup
+slate-kernel  release/kernel/slate-kernel-finish.service  usr/lib/systemd/system/slate-kernel-finish.service
+slate-kernel  release/kernel/slate-tpm-status.service     usr/lib/systemd/system/slate-tpm-status.service
+slate-kernel  release/kernel/org.slate.kernel.policy      usr/share/polkit-1/actions/org.slate.kernel.policy
+slate-kernel  release/kernel/slate-boot.der               usr/share/slate/kernel/slate-boot.der
+slate-kernel  release/kernel/62-slate-eac.cfg             etc/default/grub.d/62-slate-eac.cfg
+slate-kernel  release/kernel/slate-eac-status            usr/bin/slate-eac-status
+
+# ---------------------------------------------------------------- Windows programs
+slate-windows-apps  release/windows/slate-run-windows                 usr/bin/slate-run-windows
+slate-windows-apps  release/windows/slate-run-windows.desktop         usr/share/applications/slate-run-windows.desktop
+slate-windows-apps  release/windows/mimeapps.list                    etc/xdg/mimeapps.list
+slate-windows-apps  release/windows/slate-windows.xml                 usr/share/mime/packages/slate-windows.xml
+slate-windows-apps  release/windows/profiles/*.profile               usr/share/slate/windows-profiles
+slate-windows-apps  release/windows/verbs/*.verb                usr/share/slate/windows-verbs
+slate-windows-apps  release/windows/slate-windows-prepare             usr/libexec/slate-windows-prepare
+slate-windows-apps  release/windows/slate-windows-prepare.service     usr/lib/systemd/user/slate-windows-prepare.service
+slate-windows-apps  release/windows/slate-windows-prepare.timer       usr/lib/systemd/user/slate-windows-prepare.timer
+slate-windows-apps  release/windows/slate-windows-prepare.path        usr/lib/systemd/user/slate-windows-prepare.path
+# Every installed program, in a folder of the home (Windows programs).
+slate-windows-apps  release/windows/slate-windows-programs           usr/bin/slate-windows-programs
+# Double-click hub (SW-9).
+slate-windows-apps  ?release/windows/kiorc                           etc/xdg/kiorc
+slate-windows-apps  ?release/windows/icons/slate-windows-program.svg  usr/share/icons/hicolor/scalable/apps/slate-windows-program.svg
+# Ready space colours and clean-up (SW-12).
+slate-windows-apps  release/windows/slate-night.reg                  usr/share/slate/windows/slate-night.reg
+slate-windows-apps  release/windows/slate-day.reg                    usr/share/slate/windows/slate-day.reg
+slate-windows-apps  release/windows/slate-windows-cleanup            usr/libexec/slate-windows-cleanup
+# Windows command names typed in a terminal, last on the PATH; and which
+# profile each space runs with, for Settings.
+slate-windows-apps  release/windows/slate-windows-command   usr/lib/slate/windows/slate-windows-command
+slate-windows-apps  release/windows/slate-windows-commands.sh  etc/profile.d/slate-windows-commands.sh
+slate-windows-apps  release/windows/slate-windows-profile   usr/libexec/slate-windows-profile
+slate-windows-apps  release/windows/slate-windows-needs     usr/libexec/slate-windows-needs
+slate-windows-apps  release/windows/slate-windows-plugin-kind  usr/libexec/slate-windows-plugin-kind
+# KWin's work area for X11 programs on Wayland (maximize stops at the panels)
+slate-windows-apps  release/windows/workarea/slate-xwayland-workarea  usr/libexec/slate-xwayland-workarea
+slate-windows-apps  release/windows/workarea/org.slate.XWaylandWorkArea.service  usr/share/dbus-1/services/org.slate.XWaylandWorkArea.service
+slate-windows-apps  release/windows/workarea/kwin-script  usr/share/kwin/scripts/slate-xwayland-workarea
+# "Install into a Windows space…" on an .exe or .msi.
+slate-windows-apps  release/windows/slate-windows-install-into  usr/libexec/slate-windows-install-into
+slate-windows-apps  release/windows/slate-windows-install-into.desktop  usr/share/kio/servicemenus/slate-windows-install-into.desktop
+slate-windows-apps  release/windows/default.profile        usr/share/slate/windows/default.profile
+# Fonts and runtimes Windows programs expect (SW-13).
+slate-windows-apps  release/windows/slate-windows-components         usr/libexec/slate-windows-components
+slate-windows-apps  release/windows/redist-signers.txt              usr/share/slate/windows/redist-signers.txt
+slate-windows-apps  release/windows/org.slate.windows.components.policy  usr/share/polkit-1/actions/org.slate.windows.components.policy
+slate-windows-apps  release/windows/slate-windows-components.service  usr/lib/systemd/system/slate-windows-components.service  no-start
+slate-windows-apps  release/windows/slate-windows-components.timer    usr/lib/systemd/system/slate-windows-components.timer  no-start
+
+# ---------------------------------------------------------------- games
+# Game mode: scheduler while a game runs, quiet updates (KP-6).
+slate-gaming  release/gaming/gamemode.ini                        etc/gamemode.ini
+slate-gaming  release/gaming/slate-game-scheduler.service         usr/lib/systemd/system/slate-game-scheduler.service  no-start
+slate-gaming  release/gaming/slate-game-mode.service             usr/lib/systemd/user/slate-game-mode.service
+slate-gaming  release/gaming/slate-game-watch.service            usr/lib/systemd/user/slate-game-watch.service
+slate-gaming  release/gaming/slate-game-start                    usr/libexec/slate-game-start
+slate-gaming  release/gaming/slate-game-end                      usr/libexec/slate-game-end
+slate-gaming  release/gaming/slate-game-hold                     usr/libexec/slate-game-hold
+slate-gaming  release/gaming/slate-game-watch                    usr/libexec/slate-game-watch
+slate-gaming  release/gaming/game-mode.sh                       usr/lib/slate/gaming/game-mode.sh
+slate-gaming  release/gaming/50-slate-game-scheduler.rules        usr/share/polkit-1/rules.d/50-slate-game-scheduler.rules
+# Slate Proton itself is its own package (packages/slate-proton, GE-Proton
+# built by Slate), pulled in by slate-gaming; its benchmark stays here
+slate-gaming  release/proton/slate-proton-bench                  usr/bin/slate-proton-bench
+slate-gaming  release/proton/tools.tsv                          usr/share/slate/proton-bench/tools.tsv
+
+# ---------------------------------------------------------------- desktop
+# System notices in Slate words (GP-26). slate-restart-notice is the helper
+# every area calls, so it is on PATH.
+slate-desktop  release/notices/slate-restart-notice   usr/bin/slate-restart-notice
+slate-desktop  release/notices/slate-notices          usr/libexec/slate-notices
+slate-desktop  release/notices/slate-notices.service  usr/lib/systemd/user/slate-notices.service
+slate-desktop  release/notices/slate-notices.timer    usr/lib/systemd/user/slate-notices.timer
+slate-desktop  release/chromebook/slate-chromebook-sound-tip.service  usr/lib/systemd/user/slate-chromebook-sound-tip.service
+# these turn off popups of stock events system-wide
+slate-desktop  release/notices/*.notifyrc            etc/xdg
+
+# "<App> closed unexpectedly" (GP-29).
+slate-desktop  ?release/appcrash/slate-app-crash          usr/libexec/slate-app-crash
+slate-desktop  ?release/appcrash/slate-app-crash.service  usr/lib/systemd/user/slate-app-crash.service
+
+# "Slate restarted after a problem" (KP-12); its other files are data.
+slate-desktop  release/crash/slate-crash-notice          usr/libexec/slate-crash-notice
+slate-desktop  release/crash/slate-crash-notice.service  usr/lib/systemd/user/slate-crash-notice.service
+slate-desktop  release/crash                            usr/share/slate/crash
+slate-desktop  release/sleep/slate-sleep-notice.service  usr/lib/systemd/user/slate-sleep-notice.service
+
+# Your phone: ports for pairing when the firewall is on (GP-42).
+slate-desktop  ?release/phone/slate-phone  etc/ufw/applications.d/slate-phone
+# Finding PCs and NAS on the network: the replies they send back.
+slate-desktop  release/network/slate-network-discovery  etc/ufw/applications.d/slate-network-discovery
+
+# Start entries of stock apps: hidden from Start, or under a plain name.
+# The apps stay installed and run the same command.
+slate-desktop  release/identity/apps/*.desktop  usr/share/applications  divert
+
+# Account settings an older Slate wrote, moved once at sign-in.
+slate-desktop  release/kconf_update  usr/share/kconf_update
+
+# A new account's first desktop and folders (GP-45).
+slate-desktop  release/skel                    etc/skel
+slate-desktop  release/xdg/user-dirs.defaults  etc/xdg/user-dirs.defaults  divert
+# Light at idle (helpers that start only when they have something to do).
+slate-desktop  release/tuning/slate-start-if-needed  usr/libexec/slate-start-if-needed
+slate-desktop  release/tuning/slate-display-sanity  usr/libexec/slate-display-sanity
+slate-desktop  release/xdg/autostart/slate-display-sanity.desktop  etc/xdg/autostart/slate-display-sanity.desktop
+# Light mode on a PC with little memory (2 to 4 GB): effects and the file
+# index off at an account's first sign-in, and the Store and the Windows
+# space wait at start; slate-desktop.links makes it a system and a user
+# generator too. Nothing happens with 4 GB or more.
+slate-desktop  release/lightmode/slate-light-mode          usr/libexec/slate-light-mode
+slate-desktop  release/lightmode/slate-light-mode.service  usr/lib/systemd/user/slate-light-mode.service
+# A visible mouse pointer in a virtual machine: the desktop draws it
+# itself, because a virtual GPU's cursor plane is not shown in a console
+# or over SPICE. Read by the user manager, inherited by the session.
+slate-desktop  release/tuning/slate-vm-cursor  usr/lib/systemd/user-environment-generators/90-slate-vm-cursor
+# On AMD cards, until the kernel shows RGBA8888, the desktop and the
+# sign-in screen draw the pointer themselves (a black screen otherwise).
+# slate-desktop.links makes it a user-environment generator too.
+slate-system   release/tuning/slate-amd-cursor  usr/libexec/slate-amd-cursor
+slate-desktop  release/tuning/sddm-wayland-slate.conf  etc/sddm.conf.d/sddm-wayland-slate.conf
+slate-desktop  release/tuning/slate-amd-cursor-guard  usr/libexec/slate-amd-cursor-guard
+slate-desktop  release/xdg/autostart/org.kde.kdeconnect.daemon.desktop  etc/xdg/autostart/org.kde.kdeconnect.daemon.desktop  divert
+slate-desktop  release/xdg/autostart/org.kde.kclockd-autostart.desktop  etc/xdg/autostart/org.kde.kclockd-autostart.desktop  divert
+slate-desktop  release/tuning/user/speech-dispatcher.service.d/slate-idle.conf  usr/lib/systemd/user/speech-dispatcher.service.d/slate-idle.conf
+slate-desktop  release/tuning/user/plasma-gmenudbusmenuproxy.service.d/slate-idle.conf  usr/lib/systemd/user/plasma-gmenudbusmenuproxy.service.d/slate-idle.conf
+slate-desktop  release/tuning/user/plasma-xembedsniproxy.service.d/slate-idle.conf  usr/lib/systemd/user/plasma-xembedsniproxy.service.d/slate-idle.conf
+slate-desktop  release/tuning/user/plasma-kaccess.service.d/slate-idle.conf  usr/lib/systemd/user/plasma-kaccess.service.d/slate-idle.conf
+# Ctrl+Win+Enter: the screen reader, with or without the accessibility
+# service running.
+slate-desktop  release/access/slate-screen-reader  usr/libexec/slate-screen-reader
+slate-desktop  release/access/org.slate.screen-reader.desktop  usr/share/kglobalaccel/org.slate.screen-reader.desktop
+slate-desktop  release/xdg                     etc/xdg
+
+# No smartcard check on the lock screen (pam_sss is not shipped).
+slate-desktop  release/pam/kde-smartcard  etc/pam.d/kde-smartcard
+
+# Firefox as Slate's browser (GP-46). Default prefs only, no policies.json:
+# a policy makes Firefox say the browser is managed by an organization.
+# Measured: this build reads /etc/firefox/defaults/pref, not /etc/firefox/syspref.js.
+slate-desktop  release/firefox/slate-defaults.js  etc/firefox/defaults/pref/slate-defaults.js
+
+# Slate Synth: General MIDI that is always there, running only while
+# something plays (Windows programs start it when they open it).
+slate-desktop  release/midi/slate-synth          usr/libexec/slate-synth
+slate-desktop  release/midi/slate-synth.service  usr/lib/systemd/user/slate-synth.service
+
+# Print to PDF: a printer that asks where to save the PDF.
+slate-desktop  release/print/slate-pdf                    usr/lib/cups/backend/slate-pdf
+slate-desktop  release/print/slate-pdf-save               usr/libexec/slate-pdf-save
+slate-desktop  release/print/slate-print-to-pdf           usr/libexec/slate-print-to-pdf
+slate-desktop  release/print/slate-print-to-pdf.service   usr/lib/systemd/system/slate-print-to-pdf.service
+slate-desktop  release/print/print-to-pdf.ppd            usr/share/slate/print-to-pdf.ppd

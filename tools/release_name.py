@@ -12,12 +12,12 @@ The place is two files of this repository:
 Everything else that shows the release is derived from them, and this tool
 is what derives it:
 
-    os-release, lsb-release, issue, issue.net   (raye-release, what Settings >
+    os-release, lsb-release, issue, issue.net   (slate-release, what Settings >
                                                  About and every tool read)
-    python-apt's raye.info                       (the software sources dialog)
+    python-apt's slate.info                       (the software sources dialog)
     tools/release.conf RELEASE_TITLE, RELEASE    (the publish tools; RELEASE is
                                                  the series: 1.0-beta)
-    installer: branding.desc strings, VERSION    (Raye Setup's own words)
+    installer: branding.desc strings, VERSION    (Slate Setup's own words)
     settings, store, handbook: VERSION           (mirrors of iso/VERSION)
 
     tools/release_name.py              print the release ("1.0 Beta Sundog")
@@ -37,9 +37,9 @@ import re
 import sys
 
 ISO = pathlib.Path(__file__).resolve().parent.parent
-RELEASE_DIR = pathlib.Path("packages/raye-base/release")
-PRODUCT = "Raye Linux"
-SHORT_PRODUCT = "Raye"
+RELEASE_DIR = pathlib.Path("packages/slate-base/release")
+PRODUCT = "SlateOS"
+SHORT_PRODUCT = "Slate"
 # a name is letters only: no accent, space, quote or digit
 NAME_RE = re.compile(r"[A-Za-z]+")
 # "0.5 Beta", "1.0 Beta 2", "1.0", "1.1 Beta"
@@ -139,8 +139,8 @@ def derived(iso, version, full):
         ("iso", rel / "issue", lambda t: f"{pretty} \\n \\l\n\n"),
         ("iso", rel / "issue.net", lambda t: f"{pretty}\n"),
         # every paragraph of the template describes this system
-        ("iso", rel / "python-apt" / "raye.info",
-         lambda t: re.sub(r"^Description: Raye Linux.*$", lambda _m: f"Description: {pretty}", t, flags=re.M)),
+        ("iso", rel / "python-apt" / "slate.info",
+         lambda t: re.sub(r"^Description: SlateOS.*$", lambda _m: f"Description: {pretty}", t, flags=re.M)),
         ("iso", iso / "tools" / "release.conf", lambda t: _set_lines(t, [
             (r"^RELEASE=.*$", f"RELEASE={series(version)}"),
             (r"^RELEASE_TITLE=.*$", f"RELEASE_TITLE={pretty}")])),
@@ -148,7 +148,7 @@ def derived(iso, version, full):
     installer = iso.parent / "installer"
     out += [
         ("installer", installer / "VERSION", lambda t: version + "\n"),
-        ("installer", installer / "etc/calamares/branding/raye/branding.desc", lambda t: _set_lines(t, [
+        ("installer", installer / "etc/calamares/branding/slate/branding.desc", lambda t: _set_lines(t, [
             (r"^    version:( +).*$", f"    version:             {full}"),
             (r"^    shortVersion:( +).*$", f"    shortVersion:        {full}"),
             (r"^    versionedName:( +).*$", f"    versionedName:       {pretty}"),
@@ -162,8 +162,8 @@ def derived(iso, version, full):
 def run(iso=ISO, write=False, stream=sys.stdout):
     """Check (or write) every derived file. Returns the files out of step."""
     version, _name, full = release(iso)
-    if "Description: Raye Linux" not in (iso / RELEASE_DIR / "python-apt" / "raye.info").read_text():
-        raise ReleaseError("raye.info has no \"Description: Raye Linux\" line to keep in step")
+    if "Description: SlateOS" not in (iso / RELEASE_DIR / "python-apt" / "slate.info").read_text():
+        raise ReleaseError("slate.info has no \"Description: SlateOS\" line to keep in step")
     drift, missing = [], set()
     for repo, path, transform in derived(iso, version, full):
         if not (iso.parent / repo).is_dir() and repo != "iso":

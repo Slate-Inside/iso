@@ -1,6 +1,6 @@
 #!/usr/bin/python3
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Ready-made virtual machines of Raye, from a built ISO.
+"""Ready-made virtual machines of Slate, from a built ISO.
 
     vm-images [--iso FILE] [--out DIR] [--formats qcow2,virtualbox,vmware]
               [--size 64G] [--work DIR] [--keep-raw]
@@ -13,9 +13,9 @@ Writes into DIR, named after the ISO:
     <name>-vmware.ova         VMware Workstation, Fusion, ESXi
     <name>-vm.sha256          their checksums
 
-The system is laid down the way Raye Setup does it: GPT, EFI, /boot on
+The system is laid down the way Slate Setup does it: GPT, EFI, /boot on
 ext4, btrfs with @ @home @var_log @cache, the squashfs of the ISO, GRUB for
-UEFI. There is no account: at the first start Raye Setup asks the
+UEFI. There is no account: at the first start Slate Setup asks the
 questions of a new PC (language, keyboard, network, PC name, account,
 privacy), then the machine restarts to the sign-in screen.
 
@@ -37,7 +37,7 @@ import time
 sys.dont_write_bytecode = True  # no __pycache__ in the repo
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-import raye_vmimage as vm  # noqa: E402
+import slate_vmimage as vm  # noqa: E402
 
 FIRST_START = HERE / "first-start"
 CHROOT_ENV = ["/usr/bin/env", "-i", "HOME=/root", "LANG=C.UTF-8", "TERM=dumb",
@@ -226,24 +226,24 @@ def first_start(m, root):
     shutil.copyfile(FIRST_START / "settings.conf", xdg / "settings.conf")
     for conf in (FIRST_START / "modules").glob("*.conf"):
         shutil.copyfile(conf, xdg / "modules" / conf.name)
-    shutil.copytree(FIRST_START / "modules" / "rayefirststart", base / "modules" / "rayefirststart",
+    shutil.copytree(FIRST_START / "modules" / "slatefirststart", base / "modules" / "slatefirststart",
                     dirs_exist_ok=True, ignore=shutil.ignore_patterns("__pycache__"))
-    shutil.copyfile(FIRST_START / "raye-first-start", base / "raye-first-start")
-    os.chmod(base / "raye-first-start", 0o755)
+    shutil.copyfile(FIRST_START / "slate-first-start", base / "slate-first-start")
+    os.chmod(base / "slate-first-start", 0o755)
 
-    source = root / "etc/calamares/branding/raye"
-    target = xdg / "branding" / "raye-first-start"
+    source = root / "etc/calamares/branding/slate"
+    target = xdg / "branding" / "slate-first-start"
     shutil.copytree(source, target, dirs_exist_ok=True)
     strings = target / "strings.js"
     strings.write_text(vm.apply_edits(strings.read_text(), vm.BRANDING_EDITS))
     desc = target / "branding.desc"
     desc.write_text(vm.first_start_branding_desc(desc.read_text()))
 
-    shutil.copyfile(FIRST_START / "sddm.conf", root / "etc/sddm.conf.d/zz-raye-first-start.conf")
-    write(root / "etc/sudoers.d/raye-first-start", (FIRST_START / "sudoers").read_text(), 0o440)
+    shutil.copyfile(FIRST_START / "sddm.conf", root / "etc/sddm.conf.d/zz-slate-first-start.conf")
+    write(root / "etc/sudoers.d/slate-first-start", (FIRST_START / "sudoers").read_text(), 0o440)
     write(root / "usr/local/bin/calamares", (FIRST_START / "calamares").read_text(), 0o755)
-    unit = root / "etc/systemd/system/raye-first-start.service"
-    shutil.copyfile(FIRST_START / "raye-first-start.service", unit)
+    unit = root / "etc/systemd/system/slate-first-start.service"
+    shutil.copyfile(FIRST_START / "slate-first-start.service", unit)
     wants = root / "etc/systemd/system/multi-user.target.wants"
     wants.mkdir(parents=True, exist_ok=True)
     link = wants / unit.name
@@ -251,9 +251,9 @@ def first_start(m, root):
     os.symlink("/etc/systemd/system/" + unit.name, link)
 
     chroot(m, str(root), "useradd", "--system", "--create-home", "--home-dir",
-           vm.FIRST_START + "/home", "--shell", "/bin/bash", "--comment", "Raye Setup", vm.SETUP_USER)
+           vm.FIRST_START + "/home", "--shell", "/bin/bash", "--comment", "Slate Setup", vm.SETUP_USER)
     chroot(m, str(root), "passwd", "--lock", vm.SETUP_USER)
-    chroot(m, str(root), "visudo", "--check", "--quiet", "--file", "/etc/sudoers.d/raye-first-start")
+    chroot(m, str(root), "visudo", "--check", "--quiet", "--file", "/etc/sudoers.d/slate-first-start")
 
 
 def configure(m, built):
@@ -297,7 +297,7 @@ def configure(m, built):
         finally:
             if mode is not None:
                 os.chmod(prober, mode)
-        chroot(m, r, "/usr/libexec/raye-grub-titles", tolerate=True)
+        chroot(m, r, "/usr/libexec/slate-grub-titles", tolerate=True)
         if not m.dry_run:
             (root / "boot/efi/EFI/BOOT/fbx64.efi").unlink(missing_ok=True)
             for lists in (root / "var/lib/apt/lists").glob("*"):
@@ -433,16 +433,16 @@ def check(args):
 def main(argv=None):
     argv = list(sys.argv[1:] if argv is None else argv)
     p = argparse.ArgumentParser(prog="vm-images")
-    p.add_argument("--work", default="/var/tmp/raye/vm-work")
+    p.add_argument("--work", default="/var/tmp/slate/vm-work")
     p.add_argument("--dry-run", action="store_true")
     if argv[:1] == ["check"]:
         p.add_argument("image")
         args = p.parse_args(argv[1:])
         action = check
     else:
-        p.add_argument("--iso", default="/var/tmp/raye/isos/latest.iso")
-        p.add_argument("--out", default="/var/tmp/raye/vm-images")
-        p.add_argument("--name", help="file names, raye-<release>-amd64 for example")
+        p.add_argument("--iso", default="/var/tmp/slate/isos/latest.iso")
+        p.add_argument("--out", default="/var/tmp/slate/vm-images")
+        p.add_argument("--name", help="file names, slate-<release>-amd64 for example")
         p.add_argument("--formats", default=",".join(vm.FORMATS))
         p.add_argument("--size", default="64G")
         p.add_argument("--keep-raw", action="store_true")

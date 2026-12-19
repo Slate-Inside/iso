@@ -1,6 +1,6 @@
-# The servers are read from /etc/apt/mirrors (raye-system): if the first
+# The servers are read from /etc/apt/mirrors (slate-system): if the first
 # one does not answer, apt takes the file from the next. The two *-nearby
-# lists are written before each update by raye-ubuntu-mirrors: the mirror
+# lists are written before each update by slate-ubuntu-mirrors: the mirror
 # of the time zone's country first when there is one, then the servers of
 # ubuntu.list and ubuntu-security.list.
 Types: deb
@@ -17,8 +17,8 @@ Signed-By: /usr/share/keyrings/ubuntu-archive-keyring.gpg
 
 # The source packages, off until someone needs them.
 #
-# Building Raye's own packages of the desktop needs them: that build runs
-# "apt-get source" inside a Raye system, and the version its patch series
+# Building Slate's own packages of the desktop needs them: that build runs
+# "apt-get source" inside a Slate system, and the version its patch series
 # is written against lives in resolute-updates, not in resolute. Measured
 # on 2026-11-05 against the archive itself:
 #
@@ -28,7 +28,7 @@ Signed-By: /usr/share/keyrings/ubuntu-archive-keyring.gpg
 # So the suites below have to include resolute-updates, or the build
 # unpacks 6.6.4 and refuses to go on.
 #
-# They are "Enabled: no" because every Raye machine would otherwise fetch
+# They are "Enabled: no" because every Slate machine would otherwise fetch
 # them: 18 MiB of source indexes on every "apt update", 16 of them for
 # resolute/universe alone (measured). Ubuntu's own ubuntu.sources ships
 # deb-src off for the same reason. To build the desktop, turn it on in

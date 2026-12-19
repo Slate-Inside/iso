@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Slate .NET Desktop
+Comment=Build Windows WPF and WinForms programs on Slate and run them
+Exec=sh -c 'slate-dotnet help; echo; echo "Start a program: slate-dotnet new wpf MyApp"; exec "${SHELL:-bash}"'
+Icon=applications-development
+Terminal=true
+Categories=Development;

@@ -71,7 +71,7 @@ def measure(opts=None):
         if not common.have(tool):
             raise RuntimeError(f"{tool} is missing: sudo apt install {pkg}")
     out = {}
-    with tempfile.TemporaryDirectory(prefix="raye-bench-") as d:
+    with tempfile.TemporaryDirectory(prefix="slate-bench-") as d:
         for k, v in cyclictest(seconds, d).items():
             out["idle_" + k] = v
         load = common.start(["stress-ng", "--cpu", "0", "--timeout", f"{seconds + 30}s"])

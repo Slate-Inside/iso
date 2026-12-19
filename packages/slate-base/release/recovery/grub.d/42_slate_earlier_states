@@ -1,0 +1,11 @@
+#!/bin/sh
+# The "earlier states" submenu: written by slate-earlier-states, read at
+# boot so it follows the restore points without a new grub.cfg.
+if [ -x /usr/libexec/slate-earlier-states ] && [ -d /boot/grub ]; then
+    /usr/libexec/slate-earlier-states /boot/grub/slate-earlier-states.cfg >&2 || true
+fi
+cat <<'CFG'
+if [ -f "${config_directory}/slate-earlier-states.cfg" ]; then
+  source "${config_directory}/slate-earlier-states.cfg"
+fi
+CFG

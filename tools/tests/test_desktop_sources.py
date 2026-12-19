@@ -19,9 +19,9 @@ CHANGELOG = """demo (1.0-1) resolute; urgency=medium
 
  -- Someone <someone@example.org>  Mon, 02 Nov 2026 10:00:00 +0000
 """
-RAYE_ENTRY = """demo (1.0-1+raye2) resolute; urgency=medium
+SLATE_ENTRY = """demo (1.0-1+slate2) resolute; urgency=medium
 
-  * Raye series.
+  * Slate series.
 
  -- Raye Linux <bonjour@rayelinux.com>  Sun, 08 Nov 2026 10:00:00 +0000
 """
@@ -38,7 +38,7 @@ PATCH = """Add a file.
 --- /dev/null
 +++ b/added
 @@ -0,0 +1 @@
-+raye
++slate
 """
 
 
@@ -75,15 +75,15 @@ class DesktopSourcesTests(unittest.TestCase):
         debroot = t / "debroot"
         doc = debroot / "usr" / "share" / "doc" / "demo"
         doc.mkdir(parents=True)
-        (doc / "changelog.Debian.gz").write_bytes(gzip.compress(RAYE_ENTRY.encode()))
+        (doc / "changelog.Debian.gz").write_bytes(gzip.compress(SLATE_ENTRY.encode()))
         (debroot / "DEBIAN").mkdir()
         (debroot / "DEBIAN" / "control").write_text(
-            "Package: demo\nVersion: 1.0-1+raye2\nArchitecture: all\n"
+            "Package: demo\nVersion: 1.0-1+slate2\nArchitecture: all\n"
             "Maintainer: x <x@example.org>\nDescription: demo\n")
         debs = t / "debs"
         debs.mkdir()
         subprocess.run(["dpkg-deb", "--build", "--root-owner-group", str(debroot),
-                        str(debs / "demo_1.0-1+raye2_all.deb")], check=True,
+                        str(debs / "demo_1.0-1+slate2_all.deb")], check=True,
                        stdout=subprocess.DEVNULL)
 
         # the tree the binary was built from: the source with the series on
@@ -94,7 +94,7 @@ class DesktopSourcesTests(unittest.TestCase):
                         str(desktop / "patches" / "demo" / "0001-add.patch")],
                        cwd=built, check=True)
         log = built / "debian" / "changelog"
-        log.write_text(RAYE_ENTRY + "\n" + log.read_text())
+        log.write_text(SLATE_ENTRY + "\n" + log.read_text())
         return desktop, debs, built
 
     def run_tool(self, desktop, debs, built):
@@ -103,16 +103,16 @@ class DesktopSourcesTests(unittest.TestCase):
         return subprocess.run([str(TOOLS / "desktop-sources"), str(self.tmp / "out")],
                               env=env, capture_output=True, text=True)
 
-    def test_writes_the_raye_source_package(self):
+    def test_writes_the_slate_source_package(self):
         r = self.run_tool(*self.make(dangling_link=False))
         self.assertEqual(r.returncode, 0, r.stderr)
-        self.assertTrue((self.tmp / "out" / "demo_1.0-1+raye2.dsc").exists())
+        self.assertTrue((self.tmp / "out" / "demo_1.0-1+slate2.dsc").exists())
 
     def test_a_dangling_upstream_link_is_compared_as_a_link(self):
         # the link is the same on both sides; following it can only fail
         r = self.run_tool(*self.make(dangling_link=True))
         self.assertEqual(r.returncode, 0, r.stderr)
-        self.assertTrue((self.tmp / "out" / "demo_1.0-1+raye2.dsc").exists())
+        self.assertTrue((self.tmp / "out" / "demo_1.0-1+slate2.dsc").exists())
 
     def test_a_different_tree_is_still_refused(self):
         desktop, debs, built = self.make(dangling_link=True)
@@ -120,7 +120,7 @@ class DesktopSourcesTests(unittest.TestCase):
         r = self.run_tool(desktop, debs, built)
         self.assertNotEqual(r.returncode, 0)
         self.assertIn("does not unpack to the tree", r.stderr)
-        self.assertFalse((self.tmp / "out" / "demo_1.0-1+raye2.dsc").exists())
+        self.assertFalse((self.tmp / "out" / "demo_1.0-1+slate2.dsc").exists())
 
 
 if __name__ == "__main__":

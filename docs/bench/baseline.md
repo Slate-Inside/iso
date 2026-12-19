@@ -1,13 +1,13 @@
 # Baseline
 
-Where Raye stands before the final pass changes anything: the image of
+Where Slate stands before the final pass changes anything: the image of
 2026-10-30 as the installer leaves it on a disk. Every optimisation of
 the final pass (KP-3 to KP-13) is compared with these numbers.
 
 **These are virtual machine numbers.** The disk, the timer and the
 graphics are virtual and the host was shared with other work. They are
 good for one thing: seeing whether a change made the boot slower or
-faster on the same VM. They are not Raye's boot time and are never
+faster on the same VM. They are not Slate's boot time and are never
 published. The real hardware column is at the end, still empty.
 
 How the disk was built and how each boot was measured:
@@ -18,8 +18,8 @@ goes and what to cut: the rest of that file.
 
 | | |
 |---|---|
-| Image | Raye Linux 0.1 "Preview", build 20261030 (`raye-system`, `raye-desktop` 0.1~dev5) |
-| Kernel | 7.0.0-42-generic, the base's stock kernel (the Raye kernel is not in this image yet) |
+| Image | SlateOS 0.1 "Preview", build 20261030 (`slate-system`, `slate-desktop` 0.1~dev5) |
+| Kernel | 7.0.0-42-generic, the base's stock kernel (the Slate kernel is not in this image yet) |
 | Command line | `root=UUID=… ro rootflags=subvol=@ quiet splash panic=30` |
 | Software | systemd 259.9, Plasma and KWin 6.6.6, Mesa 26.0.8, SDDM 0.21 |
 | Disk | btrfs (`@`, `@home`, `@var_log`, `@cache`, zstd:1), 1 GiB EFI, no encryption |
@@ -111,13 +111,13 @@ linker cache (`ldconfig`, 5.7 s) and set up snapshots (2.0 s), and took
 
 ## Real hardware
 
-To fill when Raye runs on its own disk on the owner's PC (KP-15), with
-`raye-bench` after three cold boots and `raye-bench.ps1` on the same PC's
+To fill when Slate runs on its own disk on the owner's PC (KP-15), with
+`slate-bench` after three cold boots and `slate-bench.ps1` on the same PC's
 Windows. Targets from the spec: firmware handover to login screen under
 5 s on NVMe, kernel + initrd under 2 s, faster than the same PC's
 Windows without Fast Startup.
 
-| Measure | Raye (median, min–max) | Windows 11, Fast Startup off | Windows 11, Fast Startup on |
+| Measure | Slate (median, min–max) | Windows 11, Fast Startup off | Windows 11, Fast Startup on |
 |---|---|---|---|
 | Firmware | TODO | TODO | TODO |
 | Boot menu | TODO | TODO | TODO |
@@ -128,7 +128,7 @@ Windows without Fast Startup.
 
 ## Files
 
-- `baseline.json`: the five base boots joined by `raye-bench --merge`,
+- `baseline.json`: the five base boots joined by `slate-bench --merge`,
   in KP-1's format (format 2); `baseline-rbase.json`: the same for the
   three rbase boots.
 - `boot-analysis.json`: every run with the extra measures (login screen,

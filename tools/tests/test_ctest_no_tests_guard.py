@@ -12,9 +12,9 @@ with nothing run, and the only trace is one line in an 8 MB build log.
 
 ⚠️ And the case that will actually happen is not the empty tree: it is a
 LABEL FILTER that catches nothing. Several of these rules run
-`ctest -L raye`, so one test registered without its label is enough.
+`ctest -L slate`, so one test registered without its label is enough.
 Measured again on 2026-11-06, on a tree holding exactly one UNLABELLED
-test: `ctest -L raye` exits **0** with "No tests were found!!!", and
+test: `ctest -L slate` exits **0** with "No tests were found!!!", and
 **8** with CTEST_NO_TESTS_ACTION=error. Nobody empties a tests folder;
 people forget a label. That is the same silence, reached by the likelier
 road, and this guard covers it.
@@ -43,11 +43,11 @@ empty OR CUT SHORT", and the variable only answers the first half.
      test_test_globs_refuse_empty.py next to this file is the derived
      guard for that.
 
-Six packages of Raye run ctest through dh_auto_test, and on 2026-11-06 not
+Six packages of Slate run ctest through dh_auto_test, and on 2026-11-06 not
 one of them set that guard. This test exists so that removing it again is
 a failure instead of a silence.
 
-⚠️ It derives the list: every debian/rules under /srv/raye that mentions
+⚠️ It derives the list: every debian/rules under /srv/slate that mentions
 dh_auto_test and whose repository configures with CMake. A list written
 here would go stale the first time a repository starts or stops building
 with CMake, which is exactly the defect this file is about.
@@ -62,7 +62,7 @@ GUARD = "CTEST_NO_TESTS_ACTION"
 # ctest never sees it. "VAR = error" alone would look right and do nothing.
 EXPORTED = re.compile(r"^\s*export\s+" + GUARD + r"\s*[:?+]?=\s*error\s*$", re.M)
 
-RAYE = pathlib.Path(os.environ.get("RAYE_REPOS") or
+SLATE = pathlib.Path(os.environ.get("SLATE_REPOS") or
                     pathlib.Path(__file__).resolve().parents[3])
 
 
@@ -71,7 +71,7 @@ def rules_that_run_ctest():
     (explicitly or through the dh catch-all) and its build system is
     CMake, which is what makes `test` mean ctest."""
     found = {}
-    for rules in sorted(RAYE.glob("*/debian/rules")):
+    for rules in sorted(SLATE.glob("*/debian/rules")):
         text = rules.read_text(errors="replace")
         cmake = "buildsystem=cmake" in text or (rules.parent.parent / "CMakeLists.txt").is_file()
         if not cmake:
@@ -91,7 +91,7 @@ class CtestNoTestsGuard(unittest.TestCase):
         self.assertGreaterEqual(
             len(rules_that_run_ctest()), 6,
             "found %d debian/rules that run ctest; the scan is looking in the"
-            " wrong place (%s)" % (len(rules_that_run_ctest()), RAYE))
+            " wrong place (%s)" % (len(rules_that_run_ctest()), SLATE))
 
     def test_every_one_refuses_an_empty_ctest_run(self):
         without = sorted(name for name, text in rules_that_run_ctest().items()

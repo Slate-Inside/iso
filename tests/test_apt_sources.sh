@@ -1,10 +1,10 @@
 #!/bin/bash
 #
-# Checks config/ubuntu.sources, the apt sources every Raye machine gets:
+# Checks config/ubuntu.sources, the apt sources every Slate machine gets:
 #  - the binary groups and the source groups name the SAME suites,
 #    components and servers, so a pocket added to one cannot be forgotten
 #    in the other;
-#  - the source groups stay off, because a Raye machine would otherwise
+#  - the source groups stay off, because a Slate machine would otherwise
 #    fetch 18 MiB of source indexes it has no use for;
 #  - no binary group is ever disabled;
 #  - the suites are the ones build.sh builds from, resolute-updates
@@ -22,8 +22,8 @@
 # ---------------------------------------------------------------------
 # Measured on 2026-11-05, so nobody walks this road twice.
 #
-# WHY THE SOURCE GROUPS EXIST. Raye's own packages of the desktop are
-# built by running "apt-get source" inside a Raye system, and the version
+# WHY THE SOURCE GROUPS EXIST. Slate's own packages of the desktop are
+# built by running "apt-get source" inside a Slate system, and the version
 # the patch series is written against is not in the release pocket.
 # Against the archive itself:
 #
@@ -34,22 +34,22 @@
 #
 # WHY THEY ARE OFF. The source indexes of the four suites and four
 # components come to 18 MiB compressed, 16 of them resolute/universe
-# alone (measured with HEAD requests on archive.ubuntu.com). Every Raye
+# alone (measured with HEAD requests on archive.ubuntu.com). Every Slate
 # machine would pay that on every "apt update" for a developer's need.
 # Ubuntu's own ubuntu.sources ships deb-src off for the same reason. So
 # the groups are written out, correct and complete, and disabled; one
 # sed turns them on where a build happens.
 #
 # WHICH APT. This VM and the ISO build chroot are Debian 13 trixie with
-# apt 3.0.x; the image is ID=raye/resolute with apt 3.2.1. Whether
+# apt 3.0.x; the image is ID=slate/resolute with apt 3.2.1. Whether
 # "Enabled: no" is honoured is a property of a given apt, so the image
-# side only rules when the tree really is a Raye image, and says which
+# side only rules when the tree really is a Slate image, and says which
 # tree it found otherwise.
 #
 # MEASURED, so the python-apt test next door does not break: python-apt
 # reports an "Enabled: no" group as disabled, and
 # tests/test_apt_template.sh skips disabled entries. The deb-src groups
-# are described by Raye's own template (raye/resolute, raye/resolute-
+# are described by Slate's own template (slate/resolute, slate/resolute-
 # updates, ...), not by ubuntu.info's.
 # ---------------------------------------------------------------------
 #
@@ -76,11 +76,11 @@ TMPS=()
 cleanup() { local d; for d in "${TMPS[@]}"; do rm -rf -- "$d"; done; }
 trap cleanup EXIT
 
-# A finding that rests on an image's apt. Only Raye's own apt can say
-# what Raye's apt does.
+# A finding that rests on an image's apt. Only Slate's own apt can say
+# what Slate's apt does.
 image_err() {
     if [ "$IMAGE_AUTHORITY" = 1 ]; then err "$*"; else
-        note "not a Raye image, so not a failure: $*"
+        note "not a Slate image, so not a failure: $*"
     fi
 }
 
@@ -168,7 +168,7 @@ check_file() {
             deb-src)
                 src["$uris|$suites|$comps"]=$key
                 [ "$enabled" = no ] ||
-                    { err "the source group of $uris is Enabled: $enabled; every Raye" \
+                    { err "the source group of $uris is Enabled: $enabled; every Slate" \
                           "machine would then fetch 18 MiB of source indexes it has no" \
                           "use for"; off=0; } ;;
             *) err "a group has Types: $types; this file carries deb and deb-src only" ;;
@@ -204,7 +204,7 @@ check_file() {
         u=${k%%|*}
         case "$u" in
             mirror+file:/etc/apt/mirrors/ubuntu.list|mirror+file:/etc/apt/mirrors/ubuntu-security.list)
-                err "$u is raye-system's conffile: the country mirror is written into" \
+                err "$u is slate-system's conffile: the country mirror is written into" \
                     "the *-nearby list next to it, which is what the sources must read"
                 lists=0 ;;
             mirror+file:/etc/apt/mirrors/*.list)
@@ -218,7 +218,7 @@ check_file() {
     [ "$lists" = 1 ] && [ "${#bin[@]}" -gt 0 ] &&
         ok "every group reads its servers from a mirror list the image holds"
 
-    # the suites are the ones Raye is built from, and the pocket the
+    # the suites are the ones Slate is built from, and the pocket the
     # desktop build needs is among them
     local suite all_suites
     suite=$(target_suite)
@@ -245,19 +245,19 @@ check_image() {
     id=$(os_field "$root/etc/os-release" ID)
     code=$(os_field "$root/etc/os-release" VERSION_CODENAME)
     suite=$(target_suite)
-    if [ "$id" = raye ] && { [ -z "$suite" ] || [ "$code" = "$suite" ]; }; then
+    if [ "$id" = slate ] && { [ -z "$suite" ] || [ "$code" = "$suite" ]; }; then
         IMAGE_AUTHORITY=1
         echo "image: $root (ID=$id, $code)"
     else
         IMAGE_AUTHORITY=0; IMAGE_WEAK=1
-        note "this tree says ID=${id:-nothing}, codename=${code:-nothing}; a Raye image is" \
-             "ID=raye built from ${suite:-the suite named in build.sh}. Its apt is another" \
+        note "this tree says ID=${id:-nothing}, codename=${code:-nothing}; a Slate image is" \
+             "ID=slate built from ${suite:-the suite named in build.sh}. Its apt is another" \
              "apt, so what it reports here is a warning, never a failure."
     fi
     [ -x "$root/usr/bin/apt-get" ] || { image_err "$root has no apt-get"; return; }
     if [ "$(id -u)" != 0 ]; then
         note "not root, so the image's own apt was not asked (that needs chroot); this" \
-             "machine's apt is another version and would not be evidence about Raye."
+             "machine's apt is another version and would not be evidence about Slate."
         return
     fi
 
@@ -388,14 +388,14 @@ self_test() {
     if [ "$fail" = 0 ] && grep -q '^note:' <<< "$out_w"; then
         echo "ok   a finding from another apt is a note, not a failure"
     else
-        echo "FAIL image_err failed off a Raye image"; bad=1
+        echo "FAIL image_err failed off a Slate image"; bad=1
     fi
     IMAGE_AUTHORITY=1
     out_f=$(image_err "x"); fail=0; image_err "x" >/dev/null
     if [ "$fail" = 1 ] && grep -q '^FAIL:' <<< "$out_f"; then
-        echo "ok   the same finding on a Raye image is a failure"
+        echo "ok   the same finding on a Slate image is a failure"
     else
-        echo "FAIL image_err did not fail on a Raye image"; bad=1
+        echo "FAIL image_err did not fail on a Slate image"; bad=1
     fi
     IMAGE_AUTHORITY=$kept; fail=0
 
@@ -426,9 +426,9 @@ fi
 
 if [ "$fail" = 0 ]; then
     if [ "$IMAGE_WEAK" = 1 ]; then
-        echo "ok: the apt sources hold (the image side could not speak for Raye, see the notes)"
+        echo "ok: the apt sources hold (the image side could not speak for Slate, see the notes)"
     elif [ "$IMAGE_AUTHORITY" = 1 ]; then
-        echo "ok: a Raye machine gets its packages, and can be given its sources"
+        echo "ok: a Slate machine gets its packages, and can be given its sources"
     else
         echo "ok: config/ubuntu.sources holds (no image was questioned)"
     fi

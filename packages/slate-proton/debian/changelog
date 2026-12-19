@@ -1,0 +1,15 @@
+slate-proton (11.14+slate2) resolute; urgency=medium
+
+  * Games draw with OpenGL on graphics cards DXVK cannot use (Intel HD
+    Graphics 5500 and other older GPUs) instead of not starting: Slate
+    Proton reads the answer Slate WinLayer keeps. PROTON_USE_WINED3D=0 in a
+    game's launch options, or direct3d=vulkan in windows.conf, keeps DXVK.
+
+ -- techoraye <techoraye@users.noreply.github.com>  Thu, 11 Dec 2026 01:00:00 +0000
+
+slate-proton (11.14+slate1) resolute; urgency=medium
+
+  * Slate Proton is now built from GE-Proton11-14: games that use Steam
+    from inside the game work, and GE-Proton's game fixes come with it.
+
+ -- techoraye <190692880+techoraye@users.noreply.github.com>  Thu, 26 Nov 2026 02:30:00 +0000

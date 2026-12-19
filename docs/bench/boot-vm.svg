@@ -41,7 +41,7 @@
 
 <rect class="background" width="100%" height="100%" />
 <text x="20" y="50">Startup finished in 6.528s (kernel) + 7.823s (userspace) = 14.351s 
-graphical.target reached after 7.179s in userspace.</text><text x="20" y="30">Raye Linux 0.1 raye-pc (Linux 7.0.0-42-generic #42 SMP PREEMPT_DYNAMIC Thu Oct 15 08:06:44 UTC 2026) x86-64 kvm</text><g transform="translate(20.000,100)">
+graphical.target reached after 7.179s in userspace.</text><text x="20" y="30">SlateOS 0.1 slate-pc (Linux 7.0.0-42-generic #42 SMP PREEMPT_DYNAMIC Thu Oct 15 08:06:44 UTC 2026) x86-64 kvm</text><g transform="translate(20.000,100)">
 <rect class="box" x="0" y="0" width="1435.171" height="4240.000" />
   <line class="sec5" x1="0.000" y1="0" x2="0.000" y2="4240.000" />
   <text class="sec" x="0.000" y="-5.000" >0.0s</text>
@@ -254,7 +254,7 @@ Before:
   systemd-journald-dev-log.socket
   systemd-random-seed.service
   power-profiles-daemon.service
-  raye-update.timer
+  slate-update.timer
   systemd-mute-console.socket
   run-user-103.mount
   rescue.service
@@ -308,7 +308,7 @@ Before:
   dev-hugepages.mount
   sys-kernel-tracing.mount
   systemd-journald.service
-  raye-store-catalog.timer
+  slate-store-catalog.timer
   dbus.socket
   sys-fs-fuse-connections.mount
   var-cache.mount
@@ -347,7 +347,7 @@ After:
 Before:
   tmp.mount
   system-systemd\x2dfsck.slice
-  raye-kernel-finish.service
+  slate-kernel-finish.service
   dpkg-db-backup.service
   systemd-mute-console.socket
   initrd-parse-etc.service
@@ -420,15 +420,15 @@ Before:
   ufw.service
   systemd-hibernate-resume.service
   systemd-machine-id-commit.service
-  raye-dualboot.service
+  slate-dualboot.service
   home.mount
   apt-daily.service
   systemd-confext-initrd.service
   smartmontools.service
   plymouth-start.service
   systemd-ask-password-console.service
-  raye-store-catalog.service
-  raye-drivers.service
+  slate-store-catalog.service
+  slate-drivers.service
   systemd-resolved-varlink.socket
   systemd-soft-reboot.service
   polkit.service
@@ -458,7 +458,7 @@ Before:
   systemd-random-seed.service
   initrd-cleanup.service
   ldconfig.service
-  raye-update.service
+  slate-update.service
   systemd-ask-password-plymouth.service
   polkit-agent-helper.socket
   systemd-hibernate.service
@@ -509,7 +509,7 @@ Before:
   var-cache.mount
   console-setup.service
   netplan-ovs-cleanup.service
-  raye-snapshots.service
+  slate-snapshots.service
   systemd-pcrlock.socket
   uuidd.socket
   systemd-hibernate-clear.service
@@ -912,7 +912,7 @@ After:
   system.slice
 
 Before:
-  raye-drivers.service
+  slate-drivers.service
   systemd-soft-reboot.service
   grub2-common.service
   proc-sys-fs-binfmt_misc.mount
@@ -932,10 +932,10 @@ Before:
   systemd-fsck-root.service
   modprobe@fuse.service
   systemd-journal-catalog-update.service
-  raye-kernel-finish.service
+  slate-kernel-finish.service
   systemd-update-done.service
   systemd-pcrproduct.service
-  raye-update.service
+  slate-update.service
   systemd-tpm2-setup.service
   keyboard-setup.service
   tmp.mount
@@ -985,7 +985,7 @@ Before:
   rc-local.service
   plymouth-switch-root-initramfs.service
   systemd-sysext-initrd.service
-  raye-dualboot.service
+  slate-dualboot.service
   accounts-daemon.service
   user@103.service
   sys-kernel-tracing.mount
@@ -1003,7 +1003,7 @@ Before:
   uuidd.service
   snapper-boot.service
   e2scrub_all.service
-  raye-store-catalog.service
+  slate-store-catalog.service
   avahi-daemon.service
   ufw.service
   fwupd-refresh.service
@@ -1041,7 +1041,7 @@ Before:
   boot-efi.mount
   systemd-reboot.service
   grub-initrd-fallback.service
-  raye-snapshots.service
+  slate-snapshots.service
   systemd-modules-load.service
   snapper-cleanup.service
   finalrd.service
@@ -2128,14 +2128,14 @@ Activated: 9.795257
   <text class="right" x="974.526" y="1334.000">dev-vdb.device</text>
 </g>
 <g>
-<title>dev-disk-by\x2did-virtio\x2draye\x2dout.device:
+<title>dev-disk-by\x2did-virtio\x2dslate\x2dout.device:
 Activating: 9.795267
 Activated: 9.795267
 </title>
   <rect class="activating" x="979.527" y="1340.000" width="0.000" height="19.000" />
   <rect class="active" x="979.527" y="1340.000" width="455.644" height="19.000" />
   <rect class="deactivating" x="1435.171" y="1340.000" width="0.000" height="19.000" />
-  <text class="right" x="974.527" y="1354.000">dev-disk-by\x2did-virtio\x2draye\x2dout.device</text>
+  <text class="right" x="974.527" y="1354.000">dev-disk-by\x2did-virtio\x2dslate\x2dout.device</text>
 </g>
 <g>
 <title>sys-devices-pci0000:00-0000:00:03.0-virtio2-block-vdb.device:
@@ -2369,14 +2369,14 @@ Activated: 9.980500
   <text class="right" x="993.050" y="1694.000">dev-disk-by\x2dpath-pci\x2d0000:00:02.0.device</text>
 </g>
 <g>
-<title>dev-disk-by\x2did-virtio\x2draye\x2dsys.device:
+<title>dev-disk-by\x2did-virtio\x2dslate\x2dsys.device:
 Activating: 9.980503
 Activated: 9.980503
 </title>
   <rect class="activating" x="998.050" y="1700.000" width="0.000" height="19.000" />
   <rect class="active" x="998.050" y="1700.000" width="437.121" height="19.000" />
   <rect class="deactivating" x="1435.171" y="1700.000" width="0.000" height="19.000" />
-  <text class="right" x="993.050" y="1714.000">dev-disk-by\x2did-virtio\x2draye\x2dsys.device</text>
+  <text class="right" x="993.050" y="1714.000">dev-disk-by\x2did-virtio\x2dslate\x2dsys.device</text>
 </g>
 <g>
 <title>dev-disk-by\x2dpath-virtio\x2dpci\x2d0000:00:02.0.device:
@@ -2489,24 +2489,24 @@ Activated: 10.231645
   <text class="right" x="1018.165" y="1934.000">sys-devices-pci0000:00-0000:00:02.0-virtio1-block-vda-vda2.device</text>
 </g>
 <g>
-<title>dev-disk-by\x2dpartlabel-raye.device:
+<title>dev-disk-by\x2dpartlabel-slate.device:
 Activating: 10.231657
 Activated: 10.231657
 </title>
   <rect class="activating" x="1023.166" y="1940.000" width="0.000" height="19.000" />
   <rect class="active" x="1023.166" y="1940.000" width="412.005" height="19.000" />
   <rect class="deactivating" x="1435.171" y="1940.000" width="0.000" height="19.000" />
-  <text class="right" x="1018.166" y="1954.000">dev-disk-by\x2dpartlabel-raye.device</text>
+  <text class="right" x="1018.166" y="1954.000">dev-disk-by\x2dpartlabel-slate.device</text>
 </g>
 <g>
-<title>dev-disk-by\x2dpath-pci\x2d0000:00:02.0\x2dpart-by\x2dpartlabel-raye.device:
+<title>dev-disk-by\x2dpath-pci\x2d0000:00:02.0\x2dpart-by\x2dpartlabel-slate.device:
 Activating: 10.231660
 Activated: 10.231660
 </title>
   <rect class="activating" x="1023.166" y="1960.000" width="0.000" height="19.000" />
   <rect class="active" x="1023.166" y="1960.000" width="412.005" height="19.000" />
   <rect class="deactivating" x="1435.171" y="1960.000" width="0.000" height="19.000" />
-  <text class="right" x="1018.166" y="1974.000">dev-disk-by\x2dpath-pci\x2d0000:00:02.0\x2dpart-by\x2dpartlabel-raye.device</text>
+  <text class="right" x="1018.166" y="1974.000">dev-disk-by\x2dpath-pci\x2d0000:00:02.0\x2dpart-by\x2dpartlabel-slate.device</text>
 </g>
 <g>
 <title>dev-disk-by\x2dpartuuid-75bb3f93\x2d023c\x2d4810\x2da12e\x2dcf1daf77a21e.device:
@@ -2529,14 +2529,14 @@ Activated: 10.231667
   <text class="right" x="1018.167" y="2014.000">dev-disk-by\x2dpath-pci\x2d0000:00:02.0\x2dpart-by\x2dpartnum-2.device</text>
 </g>
 <g>
-<title>dev-disk-by\x2dlabel-raye.device:
+<title>dev-disk-by\x2dlabel-slate.device:
 Activating: 10.231671
 Activated: 10.231671
 </title>
   <rect class="activating" x="1023.167" y="2020.000" width="0.000" height="19.000" />
   <rect class="active" x="1023.167" y="2020.000" width="412.004" height="19.000" />
   <rect class="deactivating" x="1435.171" y="2020.000" width="0.000" height="19.000" />
-  <text class="right" x="1018.167" y="2034.000">dev-disk-by\x2dlabel-raye.device</text>
+  <text class="right" x="1018.167" y="2034.000">dev-disk-by\x2dlabel-slate.device</text>
 </g>
 <g>
 <title>dev-disk-by\x2dpath-pci\x2d0000:00:02.0\x2dpart-by\x2duuid-04135a53\x2d6e24\x2d4ef8\x2d9e95\x2d6d9e930f30da.device:
@@ -2549,14 +2549,14 @@ Activated: 10.231708
   <text class="right" x="1018.171" y="2054.000">dev-disk-by\x2dpath-pci\x2d0000:00:02.0\x2dpart-by\x2duuid-04135a53\x2d6e24\x2d4ef8\x2d9e95\x2d6d9e930f30da.device</text>
 </g>
 <g>
-<title>dev-disk-by\x2did-virtio\x2draye\x2dsys\x2dpart2.device:
+<title>dev-disk-by\x2did-virtio\x2dslate\x2dsys\x2dpart2.device:
 Activating: 10.231710
 Activated: 10.231710
 </title>
   <rect class="activating" x="1023.171" y="2060.000" width="0.000" height="19.000" />
   <rect class="active" x="1023.171" y="2060.000" width="412.000" height="19.000" />
   <rect class="deactivating" x="1435.171" y="2060.000" width="0.000" height="19.000" />
-  <text class="right" x="1018.171" y="2074.000">dev-disk-by\x2did-virtio\x2draye\x2dsys\x2dpart2.device</text>
+  <text class="right" x="1018.171" y="2074.000">dev-disk-by\x2did-virtio\x2dslate\x2dsys\x2dpart2.device</text>
 </g>
 <g>
 <title>dev-disk-by\x2dpath-pci\x2d0000:00:02.0\x2dpart-by\x2dpartuuid-75bb3f93\x2d023c\x2d4810\x2da12e\x2dcf1daf77a21e.device:
@@ -2609,14 +2609,14 @@ Activated: 10.231799
   <text class="right" x="1018.180" y="2174.000">dev-disk-by\x2dpath-virtio\x2dpci\x2d0000:00:02.0\x2dpart2.device</text>
 </g>
 <g>
-<title>dev-disk-by\x2dpath-pci\x2d0000:00:02.0\x2dpart-by\x2dlabel-raye.device:
+<title>dev-disk-by\x2dpath-pci\x2d0000:00:02.0\x2dpart-by\x2dlabel-slate.device:
 Activating: 10.231802
 Activated: 10.231802
 </title>
   <rect class="activating" x="1023.180" y="2180.000" width="0.000" height="19.000" />
   <rect class="active" x="1023.180" y="2180.000" width="411.991" height="19.000" />
   <rect class="deactivating" x="1435.171" y="2180.000" width="0.000" height="19.000" />
-  <text class="right" x="1018.180" y="2194.000">dev-disk-by\x2dpath-pci\x2d0000:00:02.0\x2dpart-by\x2dlabel-raye.device</text>
+  <text class="right" x="1018.180" y="2194.000">dev-disk-by\x2dpath-pci\x2d0000:00:02.0\x2dpart-by\x2dlabel-slate.device</text>
 </g>
 <g>
 <title>home.mount:
@@ -2843,14 +2843,14 @@ Activated: 10.330656
   <text class="right" x="1028.066" y="2494.000">dev-disk-by\x2dpath-pci\x2d0000:00:02.0\x2dpart-by\x2dpartuuid-fb02a79c\x2d6d99\x2d42ae\x2d9a8c\x2dbc546c3afba9.device</text>
 </g>
 <g>
-<title>dev-disk-by\x2did-virtio\x2draye\x2dsys\x2dpart1.device:
+<title>dev-disk-by\x2did-virtio\x2dslate\x2dsys\x2dpart1.device:
 Activating: 10.330659
 Activated: 10.330659
 </title>
   <rect class="activating" x="1033.066" y="2500.000" width="0.000" height="19.000" />
   <rect class="active" x="1033.066" y="2500.000" width="402.105" height="19.000" />
   <rect class="deactivating" x="1435.171" y="2500.000" width="0.000" height="19.000" />
-  <text class="right" x="1028.066" y="2514.000">dev-disk-by\x2did-virtio\x2draye\x2dsys\x2dpart1.device</text>
+  <text class="right" x="1028.066" y="2514.000">dev-disk-by\x2did-virtio\x2dslate\x2dsys\x2dpart1.device</text>
 </g>
 <g>
 <title>sys-devices-pci0000:00-0000:00:02.0-virtio1-block-vda-vda1.device:
@@ -3079,7 +3079,7 @@ Before:
   systemd-journal-catalog-update.service
   unattended-upgrades.service
   systemd-confext.service
-  raye-snapshots.service
+  slate-snapshots.service
   netplan-configure.service
   ldconfig.service
   sysinit.target
@@ -3468,7 +3468,7 @@ Before:
   systemd-hostnamed.service
   accounts-daemon.service
   motd-news.service
-  raye-snapshots.service
+  slate-snapshots.service
   upower.service
   e2scrub_reap.service
   apt-daily-upgrade.timer
@@ -3478,7 +3478,7 @@ Before:
   wpa_supplicant.service
   dbus.socket
   sddm.service
-  raye-dualboot.service
+  slate-dualboot.service
   gpu-manager.service
   grub-initrd-fallback.service
   power-profiles-daemon.service
@@ -3494,14 +3494,14 @@ Before:
   systemd-hostnamed.socket
   boot-complete.target
   systemd-logind.service
-  raye-drivers.service
+  slate-drivers.service
   dbus.service
   rescue.target
   udisks2.service
   switcheroo-control.service
   polkit.service
   systemd-localed.service
-  raye-store-catalog.timer
+  slate-store-catalog.timer
   fwupd-refresh.timer
   systemd-logind-varlink.socket
   rc-local.service
@@ -3515,14 +3515,14 @@ Before:
   fstrim.timer
   avahi-daemon.socket
   cups.path
-  raye-update.service
+  slate-update.service
   snapper-cleanup.service
-  raye-store-catalog.service
+  slate-store-catalog.service
   plymouth-quit.service
   rescue.service
   plymouth-quit-wait.service
   dpkg-db-backup.timer
-  raye-kernel-finish.service
+  slate-kernel-finish.service
   apt-daily.timer
   getty-static.service
   alsa-state.service
@@ -3533,7 +3533,7 @@ Before:
   NetworkManager.service
   fstrim.service
   alsa-restore.service
-  raye-update.timer
+  slate-update.timer
   systemd-pcrphase-sysinit.service
   e2scrub_all.service
   user-runtime-dir@103.service
@@ -3836,7 +3836,7 @@ Conflicts:
   <text class="right" x="1163.139" y="3174.000">motd-news.timer</text>
 </g>
 <g>
-<title>raye-store-catalog.timer:
+<title>slate-store-catalog.timer:
 Activating: 11.681584
 Activated: 11.681584
 
@@ -3847,7 +3847,7 @@ After:
 Before:
   timers.target
   shutdown.target
-  raye-store-catalog.service
+  slate-store-catalog.service
 
 Requires:
   sysinit.target
@@ -3859,10 +3859,10 @@ Conflicts:
   <rect class="activating" x="1168.158" y="3180.000" width="0.000" height="19.000" />
   <rect class="active" x="1168.158" y="3180.000" width="267.013" height="19.000" />
   <rect class="deactivating" x="1435.171" y="3180.000" width="0.000" height="19.000" />
-  <text class="right" x="1163.158" y="3194.000">raye-store-catalog.timer</text>
+  <text class="right" x="1163.158" y="3194.000">slate-store-catalog.timer</text>
 </g>
 <g>
-<title>raye-update.timer:
+<title>slate-update.timer:
 Activating: 11.684086
 Activated: 11.684086
 
@@ -3872,7 +3872,7 @@ After:
 
 Before:
   shutdown.target
-  raye-update.service
+  slate-update.service
   timers.target
 
 Requires:
@@ -3885,7 +3885,7 @@ Conflicts:
   <rect class="activating" x="1168.409" y="3200.000" width="0.000" height="19.000" />
   <rect class="active" x="1168.409" y="3200.000" width="266.762" height="19.000" />
   <rect class="deactivating" x="1435.171" y="3200.000" width="0.000" height="19.000" />
-  <text class="right" x="1163.409" y="3214.000">raye-update.timer</text>
+  <text class="right" x="1163.409" y="3214.000">slate-update.timer</text>
 </g>
 <g>
 <title>snapper-boot.timer:
@@ -4019,9 +4019,9 @@ After:
   motd-news.timer
   systemd-tmpfiles-clean.timer
   fstrim.timer
-  raye-store-catalog.timer
+  slate-store-catalog.timer
   snapper-boot.timer
-  raye-update.timer
+  slate-update.timer
   snapper-cleanup.timer
   apt-daily.timer
   apt-daily-upgrade.timer
@@ -4032,14 +4032,14 @@ Wants:
   apt-daily-upgrade.timer
   motd-news.timer
   snapper-boot.timer
-  raye-store-catalog.timer
+  slate-store-catalog.timer
   apt-daily.timer
   snapper-cleanup.timer
   e2scrub_all.timer
   fwupd-refresh.timer
   fstrim.timer
   systemd-tmpfiles-clean.timer
-  raye-update.timer
+  slate-update.timer
 
 Conflicts:
   shutdown.target
@@ -4349,28 +4349,28 @@ Before:
   rc-local.service
   alsa-state.service
   grub2-common.service
-  raye-dualboot.service
+  slate-dualboot.service
   wpa_supplicant.service
   NetworkManager.service
   avahi-daemon.service
   multi-user.target
   NetworkManager-wait-online.service
-  raye-snapshots.service
+  slate-snapshots.service
   apt-daily-upgrade.service
   snapper-cleanup.service
   motd-news.service
   getty@tty1.service
   fstrim.service
-  raye-update.service
+  slate-update.service
   systemd-user-sessions.service
   fwupd-refresh.service
-  raye-drivers.service
-  raye-store-catalog.service
+  slate-drivers.service
+  slate-store-catalog.service
   power-profiles-daemon.service
   cups.service
   uuidd.service
   sddm.service
-  raye-kernel-finish.service
+  slate-kernel-finish.service
   smartmontools.service
   alsa-restore.service
   accounts-daemon.service
@@ -4595,7 +4595,7 @@ Conflicts:
   <text class="right" x="1172.625" y="3634.000">gpu-manager.service (831ms)</text>
 </g>
 <g>
-<title>raye-dualboot.service:
+<title>slate-dualboot.service:
 Activating: 11.793834
 Activated: 12.164248
 
@@ -4619,7 +4619,7 @@ Conflicts:
   <rect class="activating" x="1179.383" y="3640.000" width="37.041" height="19.000" />
   <rect class="active" x="1216.425" y="3640.000" width="0.000" height="19.000" />
   <rect class="deactivating" x="1216.425" y="3640.000" width="0.000" height="19.000" />
-  <text class="right" x="1174.383" y="3654.000">raye-dualboot.service (370ms)</text>
+  <text class="right" x="1174.383" y="3654.000">slate-dualboot.service (370ms)</text>
 </g>
 <g>
 <title>snapperd.service:
@@ -5260,15 +5260,15 @@ After:
   network.target
 
 Before:
-  raye-store-catalog.service
+  slate-store-catalog.service
   motd-news.service
   apt-daily-upgrade.service
   shutdown.target
   fwupd-refresh.service
-  raye-kernel-finish.service
-  raye-drivers.service
+  slate-kernel-finish.service
+  slate-drivers.service
   apt-daily.service
-  raye-update.service
+  slate-update.service
   rc-local.service
 
 Wants:
@@ -5288,23 +5288,23 @@ Activating: 13.327879
 Activated: 13.327879
 
 After:
-  raye-dualboot.service
+  slate-dualboot.service
   cups.path
   plymouth-quit.service
-  raye-drivers.service
+  slate-drivers.service
   unattended-upgrades.service
   getty.target
   avahi-daemon.service
   e2scrub_reap.service
   systemd-user-sessions.service
-  raye-snapshots.service
+  slate-snapshots.service
   ssl-cert.service
   grub2-common.service
   rescue.target
   cups.service
   smartmontools.service
   wpa_supplicant.service
-  raye-kernel-finish.service
+  slate-kernel-finish.service
   basic.target
   grub-initrd-fallback.service
   systemd-networkd.service
@@ -5336,19 +5336,19 @@ Wants:
   systemd-ask-password-wall.path
   systemd-user-sessions.service
   plymouth-quit-wait.service
-  raye-kernel-finish.service
+  slate-kernel-finish.service
   cups.service
   unattended-upgrades.service
   NetworkManager.service
   smartmontools.service
   casper-md5check.service
   wpa_supplicant.service
-  raye-dualboot.service
+  slate-dualboot.service
   dbus.service
   remote-fs.target
   grub2-common.service
-  raye-drivers.service
-  raye-snapshots.service
+  slate-drivers.service
+  slate-snapshots.service
 
 Conflicts:
   rescue.service

@@ -1,0 +1,3 @@
+// Slate: after each dpkg run, a changed graphics driver resets the graphics
+// ladder (/usr/libexec/slate-gpu-driver-changed). Never stops apt.
+DPkg::Post-Invoke { "if [ -x /usr/libexec/slate-gpu-driver-changed ]; then /usr/libexec/slate-gpu-driver-changed || true; fi"; };

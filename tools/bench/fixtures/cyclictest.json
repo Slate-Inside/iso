@@ -7,8 +7,8 @@
   "return_code": 0,
   "sysinfo": {
     "sysname": "Linux",
-    "nodename": "raye",
-    "release": "7.0.0-42-raye",
+    "nodename": "slate",
+    "release": "7.0.0-42-slate",
     "version": "#1 SMP PREEMPT_DYNAMIC",
     "machine": "x86_64",
     "realtime": 0

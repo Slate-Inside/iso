@@ -1,6 +1,6 @@
 #!/bin/bash
 #
-# Checks that a Raye machine can still add a software source. python-apt
+# Checks that a Slate machine can still add a software source. python-apt
 # describes a system from a template named after the ID of os-release;
 # without it add-apt-repository, software-properties and Synaptic's
 # repository dialog all stop on NoDistroTemplateException.
@@ -16,12 +16,12 @@
 # 1 otherwise.
 #
 # Which image is questioned is said, never guessed: --iso, --root or
-# $RAYE_ROOT. With none of them the test rules on the repo alone and
+# $SLATE_ROOT. With none of them the test rules on the repo alone and
 # prints the command to get an image verdict, with the ISO that the ISO=
 # line of tools/release.conf names -- the file that already says where
 # the publish tools look (a symlink to the newest build on the build machine). No
 # path is written in this test: the outer build chroot belongs to the
-# launcher outside this repo (/var/tmp/raye/iso-build-start.sh) and a
+# launcher outside this repo (/var/tmp/slate/iso-build-start.sh) and a
 # path baked in here would be wrong on every other machine. An image
 # found by guessing is an image whose age nobody knows, and a stale one
 # would fail this test for a repo that is already right.
@@ -30,13 +30,13 @@
 # Measured on 2026-11-05, so nobody walks this road twice.
 #
 # WHICH ARCHIVE. This VM and the ISO build chroot are Debian 13 trixie
-# with python3-apt 3.0.0; the image is ID=raye, VERSION_CODENAME=resolute
+# with python3-apt 3.0.0; the image is ID=slate, VERSION_CODENAME=resolute
 # with python3-apt 3.1.0ubuntu1.1. The rule for the template's name is
 # therefore read from the IMAGE's own python-apt, and every verdict about
-# it is drawn inside the image. Run against a tree that is not Raye's,
+# it is drawn inside the image. Run against a tree that is not Slate's,
 # this test says which tree it found and turns its findings into notes:
 # another distribution's python-apt has its own rule, and a verdict drawn
-# from it would be a guess. Pointing --root at /var/tmp/raye/iso-build
+# from it would be a guess. Pointing --root at /var/tmp/slate/iso-build
 # (the Debian build chroot, which looks plausible and sits one directory
 # above the image) is exactly the mistake this guard catches.
 #
@@ -45,16 +45,16 @@
 # SourceEntryMatcher globs *.info and takes each base name as that
 # template's distribution; get_sources then keeps the template whose
 # distribution equals Distribution.id, which get_distro() builds from the
-# same ID. Measured in the image: raye.info resolves, while a capitalised
-# Raye.info reproduces the owner's error word for word --
-# "could not find a distribution template for raye/resolute" -- because
-# the matcher registers it under 'Raye'. Capitalised names (Ubuntu.info)
+# same ID. Measured in the image: slate.info resolves, while a capitalised
+# Slate.info reproduces the owner's error word for word --
+# "could not find a distribution template for slate/resolute" -- because
+# the matcher registers it under 'Slate'. Capitalised names (Ubuntu.info)
 # were the rule of the old python-apt; resolute ships ubuntu.info,
 # debian.info and kali.info, all lower case.
 #
 # WHAT THE PACKAGE BUILD ALREADY COVERS. The content of the template --
 # tag-file parsing, braced suites, MatchURI, the comment trap -- is
-# checked by packages/raye-base/release/apt/tests, which debian/rules
+# checked by packages/slate-base/release/apt/tests, which debian/rules
 # runs on every image build (build.sh calls dpkg-buildpackage without
 # nocheck). That suite needs pytest, which this VM does not have, so it
 # never runs in the barrier. This test does not repeat it: it checks that
@@ -73,8 +73,8 @@
 set -uo pipefail
 
 here=$(cd "$(dirname "$0")/.." && pwd)
-PKG=$here/packages/raye-base
-PATHS=$PKG/debian/raye-release-paths
+PKG=$here/packages/slate-base
+PATHS=$PKG/debian/slate-release-paths
 RULES=$PKG/debian/rules
 BUILD=$here/build.sh
 OSRELEASE=$PKG/release/os-release
@@ -82,7 +82,7 @@ TEMPLATES=$PKG/release/python-apt
 VERSIONFILE=$here/VERSION
 CONF=$here/tools/release.conf
 
-ROOT=${RAYE_ROOT:-}
+ROOT=${SLATE_ROOT:-}
 ISO=
 MODE=check
 IMAGE=1
@@ -92,7 +92,7 @@ err() { echo "FAIL: $*"; fail=1; }
 ok() { echo "ok: $*"; }
 note() { echo "note: $*"; }
 
-# 1 when the tree we questioned really is a Raye image (set in check_image).
+# 1 when the tree we questioned really is a Slate image (set in check_image).
 IMAGE_AUTHORITY=0
 IMAGE_WEAK=0
 MOUNTS=()
@@ -106,13 +106,13 @@ cleanup() {
 trap cleanup EXIT
 
 # A finding that rests on an image tree. It is only a failure when that
-# tree is Raye's; from anything else it is a note, because another
+# tree is Slate's; from anything else it is a note, because another
 # distribution's python-apt has its own template rule.
 image_err() {
     if [ "$IMAGE_AUTHORITY" = 1 ]; then
         err "$*"
     else
-        note "not a Raye image, so not a failure: $*"
+        note "not a Slate image, so not a failure: $*"
     fi
 }
 
@@ -152,7 +152,7 @@ target_suite() {
         head -n1
 }
 
-# "<package> <source> <destination>" of raye-release-paths, with comments
+# "<package> <source> <destination>" of slate-release-paths, with comments
 # stripped and the leading "?" of a staged line removed.
 paths_lines() {
     sed 's/#.*//' "$1" | awk 'NF >= 3 { sub(/^\?/, "", $2); print $1, $2, $3 }'
@@ -180,7 +180,7 @@ check_repo() {
     if [ -f "$info" ]; then
         ok "$id.info is there, named after ID=$id of os-release"
     else
-        err "$id.info is missing from $TEMPLATES: a Raye machine would answer" \
+        err "$id.info is missing from $TEMPLATES: a Slate machine would answer" \
             "NoDistroTemplateException for $id/$code"
     fi
     [ -f "$mirrors" ] ||
@@ -211,7 +211,7 @@ check_repo() {
 
     # What the repository dialog calls this system. It is the sixth place
     # the version shows, and on 2026-11-05 it was the only one of the six
-    # that was wrong -- "Raye Linux 0.1", without the word the other five
+    # that was wrong -- "SlateOS 0.1", without the word the other five
     # carry. VERSION is the single source (build.sh:33 already reads it);
     # the word never belongs in VERSION_ID, which dpkg and apt compare
     # and which cannot hold a space.
@@ -225,11 +225,11 @@ check_repo() {
         name=$(awk -F: -v v="$release" '!/^#/ { k = $1; sub(/[ \t]+$/, "", k); if (k == v) { n = $2; sub(/#.*/, "", n); gsub(/[ \t]/, "", n); print n; exit } }' "$names" 2>/dev/null)
         release="$release${name:+ $name}"
         shown=$(awk '/^Suite:/ { n++ } n == 1 && /^Description:/ { sub(/^Description:[[:space:]]*/, ""); print; exit }' "$info")
-        if [ "$shown" = "Raye Linux $release" ]; then
-            ok "the repository dialog calls this system \"Raye Linux $release\", as VERSION says"
+        if [ "$shown" = "SlateOS $release" ]; then
+            ok "the repository dialog calls this system \"SlateOS $release\", as VERSION says"
         else
             err "the template's first Description is \"$shown\"; VERSION says the system is" \
-                "\"Raye Linux $release\", and the other files that show the version say so too"
+                "\"SlateOS $release\", and the other files that show the version say so too"
         fi
     fi
 
@@ -240,16 +240,16 @@ check_repo() {
         line=$(paths_lines "$PATHS" 2>/dev/null |
                awk -v s="release/python-apt/$f" '$2 == s { print; exit }')
         if [ -z "$line" ]; then
-            err "release/python-apt/$f is not in raye-release-paths: it would not be packaged"
+            err "release/python-apt/$f is not in slate-release-paths: it would not be packaged"
             shipped_ok=0
             continue
         fi
-        if [ "$line" != "raye-release release/python-apt/$f $want/$f" ]; then
-            err "$f is shipped as [$line]; expected package raye-release to $want/$f"
+        if [ "$line" != "slate-release release/python-apt/$f $want/$f" ]; then
+            err "$f is shipped as [$line]; expected package slate-release to $want/$f"
             shipped_ok=0
         fi
     done
-    [ "$shipped_ok" = 1 ] && ok "both files are shipped by raye-release to /$want"
+    [ "$shipped_ok" = 1 ] && ok "both files are shipped by slate-release to /$want"
 
     # the build script must not write the template behind the package's back
     if [ -f "$BUILD" ] && sed 's/#.*//' "$BUILD" | grep -q 'python-apt'; then
@@ -296,14 +296,14 @@ mount_iso() {
     MOUNTED_TREE=$m2
 }
 
-# Is this tree a Raye image? Its ID says so, and its codename is the
+# Is this tree a Slate image? Its ID says so, and its codename is the
 # suite build.sh builds from.
 tree_is_image() {
     local root=$1 id code suite
     id=$(os_field "$root/etc/os-release" ID)
     code=$(os_field "$root/etc/os-release" VERSION_CODENAME)
     suite=$(target_suite)
-    [ "$id" = raye ] || return 1
+    [ "$id" = slate ] || return 1
     [ -z "$suite" ] || [ "$code" = "$suite" ]
 }
 
@@ -413,11 +413,11 @@ check_image() {
         IMAGE_WEAK=1
         local suite
         suite=$(target_suite)
-        note "this tree says ID=${id:-nothing}, codename=${code:-nothing}; a Raye image is" \
-             "ID=raye built from ${suite:-the suite named in build.sh}."
+        note "this tree says ID=${id:-nothing}, codename=${code:-nothing}; a Slate image is" \
+             "ID=slate built from ${suite:-the suite named in build.sh}."
         note "  Its python-apt has its own template rule, so what it reports here is a"
         note "  warning, never a failure. For a verdict, give --iso a built ISO or --root"
-        note "  a tree whose os-release says ID=raye."
+        note "  a tree whose os-release says ID=slate."
     fi
 
     if [ ! -x "$root/usr/bin/python3" ]; then
@@ -427,7 +427,7 @@ check_image() {
     if [ "$(id -u)" != 0 ]; then
         note "not root, so the image's own python-apt was not asked (that needs chroot);" \
              "this machine's python-apt is another version of another distribution and" \
-             "would not be evidence about Raye."
+             "would not be evidence about Slate."
         return
     fi
 
@@ -513,7 +513,7 @@ check_image() {
         fi
     fi
 
-    # the series a PPA resolves to: no archive publishes a 'raye' series
+    # the series a PPA resolves to: no archive publishes a 'slate' series
     local ubu
     ubu=$(os_field "$root/etc/os-release" UBUNTU_CODENAME)
     if [ -z "${got[ppa_series]-}" ]; then
@@ -554,18 +554,18 @@ check_image() {
 
     # Open, and not this test's subject: add-apt-repository writes
     # components and pockets into <ID>.sources, and that name is taken by
-    # Raye's own archive. Reported rather than hidden; failing on it
+    # Slate's own archive. Reported rather than hidden; failing on it
     # would turn the barrier red for a packaging decision that is not
     # ours to take.
     local aar=${got[aar_sourceslist]-}
     if [ -n "$aar" ] && [ -f "$root$aar" ] &&
-       grep -qi 'raye' "$root$aar" 2>/dev/null &&
+       grep -qi 'slate' "$root$aar" 2>/dev/null &&
        ! grep -q 'archive\.ubuntu\.com' "$root$aar" 2>/dev/null; then
         note "open, and not this test's subject: add-apt-repository edits $aar, which"
-        note "  holds Raye's own archive and not the base one, so 'add-apt-repository -c"
-        note "  <component>' and '-p <pocket>' land on the Raye archive (measured"
+        note "  holds Slate's own archive and not the base one, so 'add-apt-repository -c"
+        note "  <component>' and '-p <pocket>' land on the Slate archive (measured"
         note "  2026-11-05). Adding a PPA is unaffected. The remedy is a packaging"
-        note "  decision: ship the Raye archive under another name, or the base archive"
+        note "  decision: ship the Slate archive under another name, or the base archive"
         note "  under this one."
     fi
 }
@@ -575,30 +575,30 @@ check_image() {
 # A repo side that holds, to measure each break against.
 good_repo() {
     local d=$1
-    mkdir -p "$d/packages/raye-base/debian" "$d/packages/raye-base/release/python-apt"
-    printf 'ID=raye\nVERSION_CODENAME=resolute\nUBUNTU_CODENAME=resolute\n' \
-        > "$d/packages/raye-base/release/os-release"
-    printf 'Suite: resolute\nRepositoryType: deb\nDescription: Raye Linux 0.1 Beta\n' \
-        > "$d/packages/raye-base/release/python-apt/raye.info"
+    mkdir -p "$d/packages/slate-base/debian" "$d/packages/slate-base/release/python-apt"
+    printf 'ID=slate\nVERSION_CODENAME=resolute\nUBUNTU_CODENAME=resolute\n' \
+        > "$d/packages/slate-base/release/os-release"
+    printf 'Suite: resolute\nRepositoryType: deb\nDescription: SlateOS 0.1 Beta\n' \
+        > "$d/packages/slate-base/release/python-apt/slate.info"
     printf '0.1 Beta\n' > "$d/VERSION"
     mkdir -p "$d/tools"
-    printf 'RELEASE_TITLE=Raye Linux 0.1 Beta\n' > "$d/tools/release.conf"
-    : > "$d/packages/raye-base/release/python-apt/raye.mirrors"
+    printf 'RELEASE_TITLE=SlateOS 0.1 Beta\n' > "$d/tools/release.conf"
+    : > "$d/packages/slate-base/release/python-apt/slate.mirrors"
     printf '%s\n' \
-        'raye-release  release/python-apt/raye.info     usr/share/python-apt/templates/raye.info' \
-        'raye-release  release/python-apt/raye.mirrors  usr/share/python-apt/templates/raye.mirrors' \
-        > "$d/packages/raye-base/debian/raye-release-paths"
+        'slate-release  release/python-apt/slate.info     usr/share/python-apt/templates/slate.info' \
+        'slate-release  release/python-apt/slate.mirrors  usr/share/python-apt/templates/slate.mirrors' \
+        > "$d/packages/slate-base/debian/slate-release-paths"
     printf 'override_dh_auto_test:\n\tpython3 -m pytest -q release/apt/tests release/grub/tests\n' \
-        > "$d/packages/raye-base/debian/rules"
+        > "$d/packages/slate-base/debian/rules"
     printf 'SUITE=resolute\n' > "$d/build.sh"
 }
 
 run_repo() {
     "$0" --no-image \
-        --osrelease "$1/packages/raye-base/release/os-release" \
-        --templates "$1/packages/raye-base/release/python-apt" \
-        --paths "$1/packages/raye-base/debian/raye-release-paths" \
-        --rules "$1/packages/raye-base/debian/rules" \
+        --osrelease "$1/packages/slate-base/release/os-release" \
+        --templates "$1/packages/slate-base/release/python-apt" \
+        --paths "$1/packages/slate-base/debian/slate-release-paths" \
+        --rules "$1/packages/slate-base/debian/rules" \
         --version-file "$1/VERSION" \
         --conf "$1/tools/release.conf" \
         --build "$1/build.sh" 2>&1
@@ -641,46 +641,46 @@ self_test() {
     }
 
     case_breaks "a missing template is caught" "NoDistroTemplateException" \
-        bash -c 'rm -f "$1/packages/raye-base/release/python-apt/raye.info"' --
-    case_breaks "a capitalised Raye.info is caught" "would register that one under" \
-        bash -c 'mv "$1/packages/raye-base/release/python-apt/raye.info" \
-                    "$1/packages/raye-base/release/python-apt/Raye.info"' --
-    case_breaks "a missing mirror list is caught" "raye.mirrors is missing" \
-        bash -c 'rm -f "$1/packages/raye-base/release/python-apt/raye.mirrors"' --
-    case_breaks "a template that is not packaged is caught" "is not in raye-release-paths" \
-        bash -c 'grep -v "python-apt/raye.info" \
-                   "$1/packages/raye-base/debian/raye-release-paths" > "$1/x" &&
-                 mv "$1/x" "$1/packages/raye-base/debian/raye-release-paths"' --
-    case_breaks "the wrong install folder is caught" "expected package raye-release" \
-        bash -c 'sed -i "s|usr/share/python-apt/templates/raye.info|etc/raye/raye.info|" \
-                   "$1/packages/raye-base/debian/raye-release-paths"' --
-    case_breaks "the wrong package is caught" "expected package raye-release" \
-        bash -c 'sed -i "s|^raye-release  release/python-apt/raye.info|raye-system  release/python-apt/raye.info|" \
-                   "$1/packages/raye-base/debian/raye-release-paths"' --
+        bash -c 'rm -f "$1/packages/slate-base/release/python-apt/slate.info"' --
+    case_breaks "a capitalised Slate.info is caught" "would register that one under" \
+        bash -c 'mv "$1/packages/slate-base/release/python-apt/slate.info" \
+                    "$1/packages/slate-base/release/python-apt/Slate.info"' --
+    case_breaks "a missing mirror list is caught" "slate.mirrors is missing" \
+        bash -c 'rm -f "$1/packages/slate-base/release/python-apt/slate.mirrors"' --
+    case_breaks "a template that is not packaged is caught" "is not in slate-release-paths" \
+        bash -c 'grep -v "python-apt/slate.info" \
+                   "$1/packages/slate-base/debian/slate-release-paths" > "$1/x" &&
+                 mv "$1/x" "$1/packages/slate-base/debian/slate-release-paths"' --
+    case_breaks "the wrong install folder is caught" "expected package slate-release" \
+        bash -c 'sed -i "s|usr/share/python-apt/templates/slate.info|etc/slate/slate.info|" \
+                   "$1/packages/slate-base/debian/slate-release-paths"' --
+    case_breaks "the wrong package is caught" "expected package slate-release" \
+        bash -c 'sed -i "s|^slate-release  release/python-apt/slate.info|slate-system  release/python-apt/slate.info|" \
+                   "$1/packages/slate-base/debian/slate-release-paths"' --
     case_breaks "a first suite that is not the codename is caught" "keeps the first match" \
         bash -c 'printf "Suite: other\nRepositoryType: deb\n\nSuite: resolute\n" \
-                   > "$1/packages/raye-base/release/python-apt/raye.info"' --
-    # the defect of 2026-11-05: the dialog said "Raye Linux 0.1"
+                   > "$1/packages/slate-base/release/python-apt/slate.info"' --
+    # the defect of 2026-11-05: the dialog said "SlateOS 0.1"
     case_breaks "a Description that drops the word of VERSION is caught" \
         'VERSION says the system is' \
-        bash -c 'printf "Suite: resolute\nRepositoryType: deb\nDescription: Raye Linux 0.1\n" \
-                   > "$1/packages/raye-base/release/python-apt/raye.info"' --
+        bash -c 'printf "Suite: resolute\nRepositoryType: deb\nDescription: SlateOS 0.1\n" \
+                   > "$1/packages/slate-base/release/python-apt/slate.info"' --
     case_breaks "a Description naming another version is caught" \
         'VERSION says the system is' \
         bash -c 'printf "0.2\n" > "$1/VERSION"' --
-    # the Description of the Raye archive suite is its own, not the system's
+    # the Description of the Slate archive suite is its own, not the system's
     case_breaks "the Description of the FIRST suite is the one read" \
         'VERSION says the system is' \
         bash -c 'printf "%s\n" "Suite: resolute" "RepositoryType: deb" \
                    "Description: wrong" "" "Suite: resolute" "RepositoryType: deb" \
-                   "Description: Raye Linux 0.1 Beta" \
-                   > "$1/packages/raye-base/release/python-apt/raye.info"' --
+                   "Description: SlateOS 0.1 Beta" \
+                   > "$1/packages/slate-base/release/python-apt/slate.info"' --
     case_breaks "a template dropped by the build script is caught" "touches python-apt" \
-        bash -c 'printf "SUITE=resolute\ncp t /usr/share/python-apt/templates/raye.info\n" \
+        bash -c 'printf "SUITE=resolute\ncp t /usr/share/python-apt/templates/slate.info\n" \
                    > "$1/build.sh"' --
     case_breaks "release/apt/tests dropped from debian/rules is caught" "no longer runs" \
         bash -c 'printf "override_dh_auto_test:\n\tpython3 -m pytest -q release/grub/tests\n" \
-                   > "$1/packages/raye-base/debian/rules"' --
+                   > "$1/packages/slate-base/debian/rules"' --
     # a commented-out python-apt line in build.sh is prose, not a drop
     local proseboxed=$t/prose
     mkdir -p "$proseboxed"; good_repo "$proseboxed"
@@ -694,7 +694,7 @@ self_test() {
         echo "ok   a commented python-apt line in build.sh is prose, not a drop"
     fi
 
-    # the archive rule: the same finding is a note elsewhere, a failure on Raye
+    # the archive rule: the same finding is a note elsewhere, a failure on Slate
     local kept=$IMAGE_AUTHORITY out_w out_f
     IMAGE_AUTHORITY=0
     out_w=$(image_err "the template is missing")
@@ -702,31 +702,31 @@ self_test() {
     if [ "$fail" = 0 ] && grep -q '^note:' <<< "$out_w"; then
         echo "ok   a finding from another distribution is a note, not a failure"
     else
-        echo "FAIL image_err failed off a Raye image: [$out_w] fail=$fail"; bad=1
+        echo "FAIL image_err failed off a Slate image: [$out_w] fail=$fail"; bad=1
     fi
     IMAGE_AUTHORITY=1
     out_f=$(image_err "the template is missing")
     fail=0; image_err "the template is missing" >/dev/null
     if [ "$fail" = 1 ] && grep -q '^FAIL:' <<< "$out_f"; then
-        echo "ok   the same finding on a Raye image is a failure"
+        echo "ok   the same finding on a Slate image is a failure"
     else
-        echo "FAIL image_err did not fail on a Raye image: [$out_f] fail=$fail"; bad=1
+        echo "FAIL image_err did not fail on a Slate image: [$out_f] fail=$fail"; bad=1
     fi
     IMAGE_AUTHORITY=$kept; fail=0
 
     # tree_is_image tells the image from the Debian build chroot it sits in
     mkdir -p "$t/img/etc" "$t/dbg/etc"
-    printf 'ID=raye\nVERSION_CODENAME=resolute\n' > "$t/img/etc/os-release"
+    printf 'ID=slate\nVERSION_CODENAME=resolute\n' > "$t/img/etc/os-release"
     printf 'ID=debian\nVERSION_CODENAME=trixie\n' > "$t/dbg/etc/os-release"
     local kept_build=$BUILD
     printf 'SUITE=resolute\n' > "$t/bsh"
     BUILD=$t/bsh
     if tree_is_image "$t/img" && ! tree_is_image "$t/dbg"; then
-        echo "ok   a Raye image is told from the Debian build chroot around it"
+        echo "ok   a Slate image is told from the Debian build chroot around it"
     else
         echo "FAIL tree_is_image confuses the image with its build chroot"; bad=1
     fi
-    printf 'ID=raye\nVERSION_CODENAME=noble\n' > "$t/img/etc/os-release"
+    printf 'ID=slate\nVERSION_CODENAME=noble\n' > "$t/img/etc/os-release"
     if ! tree_is_image "$t/img"; then
         echo "ok   an image of a codename build.sh does not build is not trusted"
     else
@@ -744,19 +744,19 @@ self_test() {
     fi
 
     # paths_lines strips comments and the "?" of a staged line
-    printf '%s\n' '# a comment line' 'raye-release  ?release/x  usr/share/x' > "$t/paths"
+    printf '%s\n' '# a comment line' 'slate-release  ?release/x  usr/share/x' > "$t/paths"
     out=$(paths_lines "$t/paths")
-    if [ "$out" = "raye-release release/x usr/share/x" ]; then
+    if [ "$out" = "slate-release release/x usr/share/x" ]; then
         echo "ok   paths_lines drops comments and the staged '?'"
     else
         echo "FAIL paths_lines gave [$out]"; bad=1
     fi
 
     # conf_field reads release.conf and never a commented line
-    printf '%s\n' '# ISO=/commented/out.iso' 'ISO=/var/tmp/raye/isos/latest.iso' \
-        'RELEASE_TITLE=Raye Linux 0.1 Beta' > "$t/conf"
-    if [ "$(conf_field "$t/conf" ISO)" = /var/tmp/raye/isos/latest.iso ] &&
-       [ "$(conf_field "$t/conf" RELEASE_TITLE)" = "Raye Linux 0.1 Beta" ] &&
+    printf '%s\n' '# ISO=/commented/out.iso' 'ISO=/var/tmp/slate/isos/latest.iso' \
+        'RELEASE_TITLE=SlateOS 0.1 Beta' > "$t/conf"
+    if [ "$(conf_field "$t/conf" ISO)" = /var/tmp/slate/isos/latest.iso ] &&
+       [ "$(conf_field "$t/conf" RELEASE_TITLE)" = "SlateOS 0.1 Beta" ] &&
        [ -z "$(conf_field "$t/conf" NOSUCHKEY)" ]; then
         echo "ok   conf_field reads release.conf, never a commented line"
     else
@@ -815,7 +815,7 @@ if [ "$IMAGE" = 1 ]; then
         # tools/release.conf -- the file that already names where the
         # publish tools look.
         conf_iso=$(conf_field "$CONF" ISO)
-        default=${WORK:-/var/tmp/raye-build}/chroot
+        default=${WORK:-/var/tmp/slate-build}/chroot
         note "no image was questioned, only the repo. For a verdict on an image:"
         if [ -n "$conf_iso" ] && [ -f "$conf_iso" ]; then
             note "    tests/test_apt_template.sh --iso $conf_iso"
@@ -833,9 +833,9 @@ fi
 
 if [ "$fail" = 0 ]; then
     if [ "$IMAGE_WEAK" = 1 ]; then
-        echo "ok: the template holds (the image side could not speak for Raye, see the notes)"
+        echo "ok: the template holds (the image side could not speak for Slate, see the notes)"
     elif [ "$IMAGE_AUTHORITY" = 1 ]; then
-        echo "ok: a Raye machine can add a software source"
+        echo "ok: a Slate machine can add a software source"
     else
         echo "ok: the repo side holds (no image was questioned)"
     fi

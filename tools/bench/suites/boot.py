@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Boot: how long this boot took, from systemd's own numbers.
 
-One value per boot: run raye-bench after each of three cold boots and
+One value per boot: run slate-bench after each of three cold boots and
 join the files with --merge.
 """
 

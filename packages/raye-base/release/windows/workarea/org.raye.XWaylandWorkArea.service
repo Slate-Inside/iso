@@ -1,3 +1,0 @@
-[D-BUS Service]
-Name=org.raye.XWaylandWorkArea
-Exec=/usr/libexec/raye-xwayland-workarea

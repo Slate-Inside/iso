@@ -1,0 +1,8 @@
+[Unit]
+Description=Look for low disk, battery and network every minute
+Documentation=https://github.com/Slate-Inside/handbook
+PartOf=graphical-session.target
+
+[Timer]
+OnUnitActiveSec=60
+AccuracySec=5s

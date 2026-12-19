@@ -8,16 +8,16 @@
 # Exit 0 when everything holds, 1 otherwise.
 #
 # Why this exists. build.sh carried `export GNUPGHOME=${GNUPGHOME:-/root/
-# raye-keys/gnupg}` at the top, for one step: signing the ISO's .sha256. The
+# slate-keys/gnupg}` at the top, for one step: signing the ISO's .sha256. The
 # default names the OWNER's key home, which does not exist on a build machine
 # -- and gpg does not merely ignore a GNUPGHOME that is not there, it refuses
 # to start:
 #
-#     gpg: Fatal: /var/lib/raye-release/gnupg: directory does not exist!    rc=2
+#     gpg: Fatal: /var/lib/slate-release/gnupg: directory does not exist!    rc=2
 #
 # even for `--show-keys`, which reads nothing but the file it is handed.
 # Exported, that reached every subprocess of the build. Measured 2026-11-07:
-# the image could not be built at all, and what failed was raye-update's own
+# the image could not be built at all, and what failed was slate-update's own
 # keyring tests -- a package with nothing to do with signing. The build was
 # right to stop; nothing pointed at the cause.
 #

@@ -4,13 +4,13 @@
 #  - grub.cfg loads only modules built into the signed CD GRUB (anything
 #    else is refused when Secure Boot is on), parses, and carries the
 #    entries under names that are ours and not GNU GRUB's; the two "Try"
-#    entries start the desktop (raye.try) and keep nothing (nopersistent);
+#    entries start the desktop (slate.try) and keep nothing (nopersistent);
 #  - the menu stays PLAIN TEXT: it must NOT set a GRUB theme. The graphical
 #    one restarted a Dell Latitude 5420 before the menu even showed, booted
 #    from a USB optical drive emulator (iso b691d51, 2026-11-02). Turning it
 #    back on is a decision to take on real hardware -- never something a
 #    test demands;
-#  - the theme left dormant in boot/grub/themes/raye stays usable, so that
+#  - the theme left dormant in boot/grub/themes/slate stays usable, so that
 #    turning it back on is one line: no font Secure Boot refuses, every
 #    picture it names provided, GRUB's own text invisible, an icon for each
 #    of the four entries, release.png stamped with the shown release;
@@ -20,7 +20,7 @@
 #
 #   tests/test_boot_menu.sh               everything the repository can answer
 #   tests/test_boot_menu.sh --root DIR    also question the image tree DIR
-#                                         ($RAYE_ROOT is read the same way)
+#                                         ($SLATE_ROOT is read the same way)
 #   tests/test_boot_menu.sh --iso FILE    also the ISO's name and volume label
 #   tests/test_boot_menu.sh --efi FILE    signed CD GRUB to read the modules
 #                                         from (default: the image's, else
@@ -77,22 +77,22 @@ set -uo pipefail
 
 here=$(cd "$(dirname "$0")/.." && pwd)
 CFG=$here/boot/grub/grub.cfg
-THEME=$here/boot/grub/themes/raye/theme.txt
+THEME=$here/boot/grub/themes/slate/theme.txt
 BUILD=$here/build.sh
-REL=$here/packages/raye-base/release
+REL=$here/packages/slate-base/release
 
 # where the signed CD GRUB is taken from, and who is allowed to fail on it
 EFI=
 EFI_FROM=
 EFI_AUTHORITY=0
 MACHINE_EFI=/usr/lib/grub/x86_64-efi-signed/gcdx64.efi.signed
-ROOT=${RAYE_ROOT:-}
+ROOT=${SLATE_ROOT:-}
 ISO=
 
 # the entries of the live menu, and the icon each one would need the day
 # the theme is turned back on (the two "Try" entries have none drawn yet)
-ENTRIES=$'This USB stick was not written correctly\nTry Raye Linux without installing\nInstall Raye Linux\nSafe graphics\nCompatibility mode (Mac and older PCs)\nCheck the USB stick for errors\nUEFI firmware settings'
-ICONS="raye-install raye-safe raye-firmware"
+ENTRIES=$'This USB stick was not written correctly\nTry SlateOS without installing\nInstall SlateOS\nSafe graphics\nCompatibility mode (Mac and older PCs)\nCheck the USB stick for errors\nUEFI firmware settings'
+ICONS="slate-install slate-safe slate-firmware"
 
 fail=0
 err() { echo "FAIL: $*"; fail=1; }
@@ -179,7 +179,7 @@ check_modules() {
             err "grub.cfg loads $m, not built into the signed GRUB the ISO boots"
         else
             note "grub.cfg loads $m, which is not in this machine's signed GRUB." \
-                 "Only the image can say: give --root or \$RAYE_ROOT"
+                 "Only the image can say: give --root or \$SLATE_ROOT"
             miss=1
         fi
     done
@@ -210,7 +210,7 @@ check_menu() {
     check_try_entries "$cfg"
     # the stick opens on the Try desktop: entry 0 of the working menu
     grep -q '^set default=0$' "$cfg" || err "grub.cfg: default is not entry 0"
-    awk '/^[[:space:]]*menuentry[[:space:]]+"/ {n++; if (n==2 && index($0,"Try Raye Linux")==0) bad=1} END {exit bad}' "$cfg" ||
+    awk '/^[[:space:]]*menuentry[[:space:]]+"/ {n++; if (n==2 && index($0,"Try SlateOS")==0) bad=1} END {exit bad}' "$cfg" ||
         err "the second entry (first of the working menu) is not Try: the stick must open on the desktop to try"
     # the menu stays plain text: the graphical theme restarted a Dell
     # Latitude 5420 before the menu showed. If this fires, someone turned the
@@ -227,9 +227,9 @@ entry_lines() {
          /^[[:space:]]*linux[[:space:]]/ && title != "" { sub(/^[[:space:]]+/, ""); print title "|" $0; title = "" }' "$1"
 }
 
-# "Try" starts the desktop (raye.try, read by casper-bottom/16raye_setup in
+# "Try" starts the desktop (slate.try, read by casper-bottom/16slate_setup in
 # the installer) and keeps nothing (nopersistent: casper makes no writable
-# partition on the stick). The install entries must not carry raye.try, or
+# partition on the stick). The install entries must not carry slate.try, or
 # the stick would stop opening Setup.
 check_try_entries() {
     local cfg=$1 title line tries=0
@@ -237,12 +237,12 @@ check_try_entries() {
         case $title in
             Try*)
                 tries=$((tries + 1))
-                [[ " $line " == *" raye.try "* ]] || err "\"$title\" does not pass raye.try"
+                [[ " $line " == *" slate.try "* ]] || err "\"$title\" does not pass slate.try"
                 [[ " $line " == *" nopersistent "* ]] || err "\"$title\" does not pass nopersistent"
                 [[ " $line " == *" boot=casper "* ]] || err "\"$title\" does not boot casper"
                 ;;
             *)
-                [[ " $line " == *" raye.try "* ]] && err "\"$title\" passes raye.try: it would not open Setup"
+                [[ " $line " == *" slate.try "* ]] && err "\"$title\" passes slate.try: it would not open Setup"
                 ;;
         esac
         [[ " $line " == *" locale=fr_CA"* ]] && err "\"$title\" forces French: the menu is English only"
@@ -266,9 +266,9 @@ check_theme_dormant() {
     for icon in $ICONS; do
         [ -f "$dir/icons/$icon.png" ] || err "the dormant theme has lost icons/$icon.png"
     done
-    # every picture is in the theme folder or copied by build.sh from grub-theme-raye
-    from_image=$(sed -n '/boot\/grub\/themes\/raye" "\$iso/,/done/p' "$BUILD")
-    grep -q 'cp -r "$here/boot/grub/themes/raye"' "$BUILD" || err "build.sh does not copy the theme folder"
+    # every picture is in the theme folder or copied by build.sh from grub-theme-slate
+    from_image=$(sed -n '/boot\/grub\/themes\/slate" "\$iso/,/done/p' "$BUILD")
+    grep -q 'cp -r "$here/boot/grub/themes/slate"' "$BUILD" || err "build.sh does not copy the theme folder"
     for file in $(grep -o '"[^"]*\.png"' "$theme" | tr -d '"'); do
         case $file in
             *\*.png) [ -n "$(find "$dir" -maxdepth 1 -name "${file/\*/c}")" ] ||
@@ -276,8 +276,8 @@ check_theme_dormant() {
             *) [ -f "$dir/$file" ] || grep -q "$file" <<<"$from_image" || err "nothing provides $file" ;;
         esac
     done
-    [ "$(png_text "$dir/release.png" Raye-Release)" = "$(python3 -B "$here/tools/release_name.py")" ] ||
-        err "release.png says \"$(png_text "$dir/release.png" Raye-Release)\": run boot/grub/art.py"
+    [ "$(png_text "$dir/release.png" Slate-Release)" = "$(python3 -B "$here/tools/release_name.py")" ] ||
+        err "release.png says \"$(png_text "$dir/release.png" Slate-Release)\": run boot/grub/art.py"
 }
 
 # a tEXt entry of a PNG, which art.py stamps release.png with
@@ -301,8 +301,8 @@ field() { sed -n "s/^$1=\"\{0,1\}\([^\"]*\)\"\{0,1\}$/\1/p" "$2"; }
 
 # A file of the image, following an absolute symlink INSIDE the image.
 # Without this, reading the image is a trap that reports the wrong
-# thing: /etc/issue, /etc/issue.net and /etc/lsb-release of a Raye image
-# are symlinks to /usr/lib/raye/..., and an absolute target resolves
+# thing: /etc/issue, /etc/issue.net and /etc/lsb-release of a Slate image
+# are symlinks to /usr/lib/slate/..., and an absolute target resolves
 # against the TEST MACHINE's root, where that file does not exist. `cat`
 # then says "No such file", and a check looking for the version would
 # call a perfectly good image a wrong version. Measured 2026-11-06.
@@ -322,8 +322,8 @@ image_file() {
 # The version in the IMAGE, not in the files the repository would package.
 # check_release proves the sources are right; this proves the build picked
 # them up. The two are not the same question: on 2026-11-05 the repository
-# said "0.1 Beta" everywhere and the image's raye.info still said
-# "Raye Linux 0.1", because the template was not rebuilt.
+# said "0.1 Beta" everywhere and the image's slate.info still said
+# "SlateOS 0.1", because the template was not rebuilt.
 check_image_release() {
     local release root=$2 number f shown
     release=$(full_release "$1")
@@ -338,14 +338,14 @@ check_image_release() {
         err "the image's os-release VERSION_ID is \"$(field VERSION_ID "$f")\", not $number"
     [ "$(field VERSION "$f")" = "$release" ] ||
         err "the image's os-release VERSION is \"$(field VERSION "$f")\", not \"$release\""
-    [ "$(field PRETTY_NAME "$f")" = "Raye Linux $release" ] ||
+    [ "$(field PRETTY_NAME "$f")" = "SlateOS $release" ] ||
         err "the image's os-release PRETTY_NAME is \"$(field PRETTY_NAME "$f")\""
 
     f=$(image_file "$root" etc/lsb-release)
     if [ -f "$f" ]; then
         [ "$(field DISTRIB_RELEASE "$f")" = "$number" ] ||
             err "the image's lsb-release DISTRIB_RELEASE is not $number"
-        [ "$(field DISTRIB_DESCRIPTION "$f")" = "Raye Linux $release" ] ||
+        [ "$(field DISTRIB_DESCRIPTION "$f")" = "SlateOS $release" ] ||
             err "the image's lsb-release DISTRIB_DESCRIPTION is" \
                 "\"$(field DISTRIB_DESCRIPTION "$f")\""
     else
@@ -354,14 +354,14 @@ check_image_release() {
 
     f=$(image_file "$root" etc/issue)
     if [ -f "$f" ]; then
-        head -1 "$f" | grep -q "^Raye Linux $release \\\\n \\\\l$" ||
+        head -1 "$f" | grep -q "^SlateOS $release \\\\n \\\\l$" ||
             err "the image's issue says \"$(head -1 "$f")\""
     else
         err "the image has no etc/issue"
     fi
     f=$(image_file "$root" etc/issue.net)
     if [ -f "$f" ]; then
-        head -1 "$f" | grep -qx "Raye Linux $release" ||
+        head -1 "$f" | grep -qx "SlateOS $release" ||
             err "the image's issue.net says \"$(head -1 "$f")\""
     else
         err "the image has no etc/issue.net"
@@ -372,15 +372,15 @@ check_image_release() {
     # test_apt_template.sh checks it against the image's own PRETTY_NAME
     # (self-consistency); here it is checked against VERSION, so that the
     # word cannot be lost from BOTH files at once and still pass.
-    f=$(image_file "$root" usr/share/python-apt/templates/raye.info)
+    f=$(image_file "$root" usr/share/python-apt/templates/slate.info)
     if [ -f "$f" ]; then
         shown=$(awk '/^Suite:/ { n++ } n == 1 && /^Description:/ {
                      sub(/^Description:[[:space:]]*/, ""); print; exit }' "$f")
-        [ "$shown" = "Raye Linux $release" ] ||
-            err "the image's raye.info calls this system \"$shown\": the software" \
-                "sources dialog would say that, and VERSION says \"Raye Linux $release\""
+        [ "$shown" = "SlateOS $release" ] ||
+            err "the image's slate.info calls this system \"$shown\": the software" \
+                "sources dialog would say that, and VERSION says \"SlateOS $release\""
     else
-        err "the image has no usr/share/python-apt/templates/raye.info"
+        err "the image has no usr/share/python-apt/templates/slate.info"
     fi
 }
 
@@ -390,7 +390,7 @@ check_image_release() {
 check_iso_name() {
     local release=$1 iso=$2 base label want_name want_volume stamp real
     # Resolve the path first. tools/release.conf names
-    # /var/tmp/raye/isos/latest.iso, a SYMLINK to the newest build, and the
+    # /var/tmp/slate/isos/latest.iso, a SYMLINK to the newest build, and the
     # launcher passes exactly that: basename on the link gives "latest" and
     # the check failed on a perfectly well-named image. The name to judge is
     # the one the file really has. Measured 2026-11-06.
@@ -399,9 +399,9 @@ check_iso_name() {
     [ "$real" = "$iso" ] || note "$iso points at $(basename "$real")"
     iso=$real
     base=$(basename "$iso"); base=${base%.iso}
-    stamp=$(sed -n 's/^raye-.*-\([0-9]\{8\}[a-z]*\)-amd64$/\1/p' <<<"$base")
+    stamp=$(sed -n 's/^slate-.*-\([0-9]\{8\}[a-z]*\)-amd64$/\1/p' <<<"$base")
     if [ -z "$stamp" ]; then
-        err "the ISO is named \"$base\", which is not raye-<version>-<date>-amd64"
+        err "the ISO is named \"$base\", which is not slate-<version>-<date>-amd64"
         return
     fi
     eval "$(grep -E '^(name|volume)=' "$BUILD" |
@@ -436,17 +436,17 @@ check_release() {
         err "the release of $number is not \"<number> [Beta] <number or name>\": \"$release\""
     [ "$(field VERSION_ID "$rel/os-release")" = "$number" ] || err "os-release VERSION_ID is not $number"
     [ "$(field VERSION "$rel/os-release")" = "$release" ] || err "os-release VERSION is not \"$release\""
-    [ "$(field PRETTY_NAME "$rel/os-release")" = "Raye Linux $release" ] ||
-        err "os-release PRETTY_NAME is not \"Raye Linux $release\""
+    [ "$(field PRETTY_NAME "$rel/os-release")" = "SlateOS $release" ] ||
+        err "os-release PRETTY_NAME is not \"SlateOS $release\""
     [ "$(field DISTRIB_RELEASE "$rel/lsb-release")" = "$number" ] || err "lsb-release DISTRIB_RELEASE is not $number"
-    [ "$(field DISTRIB_DESCRIPTION "$rel/lsb-release")" = "Raye Linux $release" ] ||
-        err "lsb-release DISTRIB_DESCRIPTION is not \"Raye Linux $release\""
-    head -1 "$rel/issue" | grep -q "^Raye Linux $release \\\\n \\\\l$" || err "issue does not say Raye Linux $release"
-    head -1 "$rel/issue.net" | grep -qx "Raye Linux $release" || err "issue.net does not say Raye Linux $release"
+    [ "$(field DISTRIB_DESCRIPTION "$rel/lsb-release")" = "SlateOS $release" ] ||
+        err "lsb-release DISTRIB_DESCRIPTION is not \"SlateOS $release\""
+    head -1 "$rel/issue" | grep -q "^SlateOS $release \\\\n \\\\l$" || err "issue does not say SlateOS $release"
+    head -1 "$rel/issue.net" | grep -qx "SlateOS $release" || err "issue.net does not say SlateOS $release"
 
     # the two lines of build.sh that turn VERSION into a file name and a label
     eval "$(grep -E '^(name|volume)=' "$BUILD" | sed 's/\$stamp/20261101/; s/\$version/$version/g')"
-    [ "$name" = "raye-$(tr 'A-Z ' 'a-z-' <<<"$version")-20261101-amd64" ] || err "ISO name is $name"
+    [ "$name" = "slate-$(tr 'A-Z ' 'a-z-' <<<"$version")-20261101-amd64" ] || err "ISO name is $name"
     [[ $name =~ ^[a-z0-9.-]+$ ]] || err "ISO name $name has odd characters"
     [[ $volume =~ ^[A-Z0-9_]{1,32}$ ]] || err "volume label $volume is not a valid ISO 9660 label"
     grep -q 'Preview' "$BUILD" && err "build.sh still says Preview"
@@ -461,14 +461,14 @@ self_test() {
     # neither: the sed was a no-op, so the case could not go red. Measured
     # 2026-11-05 -- it printed "all_video not caught" against a correct
     # script. A name that cannot exist is the only stable injection.
-    sed 's/^[[:space:]]*insmod efi_gop/    insmod raye_pas_un_module/' "$CFG" > "$t/cfg"
+    sed 's/^[[:space:]]*insmod efi_gop/    insmod slate_pas_un_module/' "$CFG" > "$t/cfg"
     if [ -f "$EFI" ]; then
         # the case asserts a FAILURE, so it needs the copy to carry a verdict:
         # with EFI_AUTHORITY=0 check_modules only takes notes and the case
         # could never go red (and would say the check is broken when it is not)
         local saved_authority=$EFI_AUTHORITY
         EFI_AUTHORITY=1
-        grep -q raye_pas_un_module "$t/cfg" ||
+        grep -q slate_pas_un_module "$t/cfg" ||
             { echo "self-test: injection ratee, aucun insmod efi_gop dans $CFG"; ok=0; }
         (fail=0; check_modules "$t/cfg"; exit $fail) >/dev/null &&
             { echo "self-test: module absent du GRUB signe non attrape"; ok=0; }
@@ -477,7 +477,7 @@ self_test() {
         echo "self-test: pas de GRUB CD signe ici, le cas des modules n a pas tourne"
     fi
     # the graphical theme turned back on without a hardware test
-    sed 's|^set timeout=5|set theme=/boot/grub/themes/raye/theme.txt\nset timeout=5|' "$CFG" > "$t/cfg-theme"
+    sed 's|^set timeout=5|set theme=/boot/grub/themes/slate/theme.txt\nset timeout=5|' "$CFG" > "$t/cfg-theme"
     grep -q '^set theme=' "$t/cfg-theme" || { echo "self-test: injection du theme ratee"; ok=0; }
     (fail=0; check_menu "$t/cfg-theme"; exit $fail) >/dev/null &&
         { echo "self-test: retour du theme graphique non attrape"; ok=0; }
@@ -488,49 +488,49 @@ self_test() {
         { echo "self-test: refused font not caught"; ok=0; }
     # an entry without its picture
     cp "$THEME" "$t/theme/theme.txt"
-    rm "$t/theme/icons/raye-safe.png"
+    rm "$t/theme/icons/slate-safe.png"
     (fail=0; check_theme_dormant "$t/theme/theme.txt"; exit $fail) >/dev/null &&
         { echo "self-test: missing picture not caught"; ok=0; }
     # an entry renamed
     sed 's/Safe graphics/safe graphics/' "$CFG" > "$t/cfg2"
     (fail=0; check_menu "$t/cfg2"; exit $fail) >/dev/null && { echo "self-test: wrong entry not caught"; ok=0; }
     # a Try entry that would keep the setup session, or keep changes
-    sed '/Try Raye Linux without installing/,/initrd/ s/ raye\.try//' "$CFG" > "$t/cfg-try"
+    sed '/Try SlateOS without installing/,/initrd/ s/ slate\.try//' "$CFG" > "$t/cfg-try"
     (fail=0; check_menu "$t/cfg-try"; exit $fail) >/dev/null &&
-        { echo "self-test: Try entry without raye.try not caught"; ok=0; }
-    sed '/Try Raye Linux without installing/,/initrd/ s/ nopersistent//' "$CFG" > "$t/cfg-try2"
+        { echo "self-test: Try entry without slate.try not caught"; ok=0; }
+    sed '/Try SlateOS without installing/,/initrd/ s/ nopersistent//' "$CFG" > "$t/cfg-try2"
     (fail=0; check_menu "$t/cfg-try2"; exit $fail) >/dev/null &&
         { echo "self-test: Try entry without nopersistent not caught"; ok=0; }
-    sed '0,/noprompt quiet splash/ s/noprompt quiet splash/noprompt raye.try quiet splash/' "$CFG" > "$t/cfg-try3"
+    sed '0,/noprompt quiet splash/ s/noprompt quiet splash/noprompt slate.try quiet splash/' "$CFG" > "$t/cfg-try3"
     (fail=0; check_menu "$t/cfg-try3"; exit $fail) >/dev/null &&
-        { echo "self-test: Install entry with raye.try not caught"; ok=0; }
+        { echo "self-test: Install entry with slate.try not caught"; ok=0; }
     # os-release left behind
     cp -r "$REL" "$t/rel"
-    sed -i 's/^PRETTY_NAME=.*/PRETTY_NAME="Raye Linux 0.1"/' "$t/rel/os-release"
+    sed -i 's/^PRETTY_NAME=.*/PRETTY_NAME="SlateOS 0.1"/' "$t/rel/os-release"
     (fail=0; check_release "$(cat "$here/VERSION")" "$t/rel"; exit $fail) >/dev/null &&
         { echo "self-test: old PRETTY_NAME not caught"; ok=0; }
 
     # ---------------------------------------------------- the image side
     # A fake image, laid out like a real one: /etc/lsb-release, /etc/issue
-    # and /etc/issue.net are ABSOLUTE symlinks into /usr/lib/raye, exactly
-    # as raye-release ships them. That is what makes these cases worth
+    # and /etc/issue.net are ABSOLUTE symlinks into /usr/lib/slate, exactly
+    # as slate-release ships them. That is what makes these cases worth
     # having: read from outside the tree, an absolute target resolves
     # against the TEST MACHINE's root and the file reads as missing.
     fake_image() {
         local d=$1 release=$2
-        mkdir -p "$d/etc" "$d/usr/lib/raye" "$d/usr/share/python-apt/templates"
+        mkdir -p "$d/etc" "$d/usr/lib/slate" "$d/usr/share/python-apt/templates"
         local number=${release%% *}
-        printf 'PRETTY_NAME="Raye Linux %s"\nVERSION_ID="%s"\nVERSION="%s"\nID=raye\n' \
+        printf 'PRETTY_NAME="SlateOS %s"\nVERSION_ID="%s"\nVERSION="%s"\nID=slate\n' \
             "$release" "$number" "$release" > "$d/etc/os-release"
-        printf 'DISTRIB_ID=Raye\nDISTRIB_RELEASE=%s\nDISTRIB_DESCRIPTION="Raye Linux %s"\n' \
-            "$number" "$release" > "$d/usr/lib/raye/lsb-release"
-        printf 'Raye Linux %s \\n \\l\n' "$release" > "$d/usr/lib/raye/issue"
-        printf 'Raye Linux %s\n' "$release" > "$d/usr/lib/raye/issue.net"
-        ln -sf /usr/lib/raye/lsb-release "$d/etc/lsb-release"
-        ln -sf /usr/lib/raye/issue "$d/etc/issue"
-        ln -sf /usr/lib/raye/issue.net "$d/etc/issue.net"
-        printf 'Suite: resolute\nRepositoryType: deb\nDescription: Raye Linux %s\n' \
-            "$release" > "$d/usr/share/python-apt/templates/raye.info"
+        printf 'DISTRIB_ID=Slate\nDISTRIB_RELEASE=%s\nDISTRIB_DESCRIPTION="SlateOS %s"\n' \
+            "$number" "$release" > "$d/usr/lib/slate/lsb-release"
+        printf 'SlateOS %s \\n \\l\n' "$release" > "$d/usr/lib/slate/issue"
+        printf 'SlateOS %s\n' "$release" > "$d/usr/lib/slate/issue.net"
+        ln -sf /usr/lib/slate/lsb-release "$d/etc/lsb-release"
+        ln -sf /usr/lib/slate/issue "$d/etc/issue"
+        ln -sf /usr/lib/slate/issue.net "$d/etc/issue.net"
+        printf 'Suite: resolute\nRepositoryType: deb\nDescription: SlateOS %s\n' \
+            "$release" > "$d/usr/share/python-apt/templates/slate.info"
     }
     local rel
     rel=$(full_release "$VERSION_STR")
@@ -542,11 +542,11 @@ self_test() {
         { echo "self-test: une image correcte est refusee (image_file ne suit pas les liens ?)"; ok=0; }
     # every place the version shows, one at a time
     local f
-    for f in etc/os-release usr/lib/raye/lsb-release usr/lib/raye/issue \
-             usr/lib/raye/issue.net usr/share/python-apt/templates/raye.info; do
+    for f in etc/os-release usr/lib/slate/lsb-release usr/lib/slate/issue \
+             usr/lib/slate/issue.net usr/share/python-apt/templates/slate.info; do
         rm -rf "$t/bad"; fake_image "$t/bad" "$rel"
         # drop the word the other five carry -- the defect of 2026-11-05
-        sed -i "s/Raye Linux $rel/Raye Linux ${rel%% *}/" "$t/bad/$f"
+        sed -i "s/SlateOS $rel/SlateOS ${rel%% *}/" "$t/bad/$f"
         (fail=0; check_image_release "$VERSION_STR" "$t/bad"; exit $fail) >/dev/null &&
             { echo "self-test: \"$f\" sans le mot de VERSION non attrape"; ok=0; }
     done
@@ -561,27 +561,27 @@ self_test() {
     (fail=0; check_image_release "$VERSION_STR" "$t/bad"; exit $fail) >/dev/null &&
         { echo "self-test: une image sans le nom de la version non attrapee"; ok=0; }
     # a file gone from the image, not merely wrong
-    rm -rf "$t/bad"; fake_image "$t/bad" "$rel"; rm "$t/bad/usr/lib/raye/issue.net"
+    rm -rf "$t/bad"; fake_image "$t/bad" "$rel"; rm "$t/bad/usr/lib/slate/issue.net"
     (fail=0; check_image_release "$VERSION_STR" "$t/bad"; exit $fail) >/dev/null &&
         { echo "self-test: issue.net absente de l image non attrapee"; ok=0; }
     # an image that is not one at all
     (fail=0; check_image_release "$VERSION_STR" "$t/vide"; exit $fail) >/dev/null &&
         { echo "self-test: un arbre sans os-release non attrape"; ok=0; }
     # the ISO's own name, which build.sh derives from VERSION
-    : > "$t/raye-0.2-beta-20261106-amd64.iso"
-    (fail=0; check_iso_name "$VERSION_STR" "$t/raye-0.2-beta-20261106-amd64.iso"; exit $fail) >/dev/null &&
+    : > "$t/slate-0.2-beta-20261106-amd64.iso"
+    (fail=0; check_iso_name "$VERSION_STR" "$t/slate-0.2-beta-20261106-amd64.iso"; exit $fail) >/dev/null &&
         { echo "self-test: un ISO nomme pour une autre version non attrape"; ok=0; }
-    : > "$t/raye-sans-date-amd64.iso"
-    (fail=0; check_iso_name "$VERSION_STR" "$t/raye-sans-date-amd64.iso"; exit $fail) >/dev/null &&
+    : > "$t/slate-sans-date-amd64.iso"
+    (fail=0; check_iso_name "$VERSION_STR" "$t/slate-sans-date-amd64.iso"; exit $fail) >/dev/null &&
         { echo "self-test: un ISO sans date dans son nom non attrape"; ok=0; }
     # a well-named ISO reached through latest.iso, which is how the launcher
     # passes it: judging the link's own name failed on a correct image
-    : > "$t/raye-$(tr 'A-Z ' 'a-z-' <<<"$VERSION_STR")-20261106-amd64.iso"
-    ln -sf "$t/raye-$(tr 'A-Z ' 'a-z-' <<<"$VERSION_STR")-20261106-amd64.iso" "$t/latest.iso"
+    : > "$t/slate-$(tr 'A-Z ' 'a-z-' <<<"$VERSION_STR")-20261106-amd64.iso"
+    ln -sf "$t/slate-$(tr 'A-Z ' 'a-z-' <<<"$VERSION_STR")-20261106-amd64.iso" "$t/latest.iso"
     (fail=0; check_iso_name "$VERSION_STR" "$t/latest.iso"; exit $fail) >/dev/null ||
         { echo "self-test: un ISO correct atteint par latest.iso est refuse"; ok=0; }
     # and the link must not become a way to smuggle a wrong name past it
-    ln -sf "$t/raye-0.2-beta-20261106-amd64.iso" "$t/latest.iso"
+    ln -sf "$t/slate-0.2-beta-20261106-amd64.iso" "$t/latest.iso"
     (fail=0; check_iso_name "$VERSION_STR" "$t/latest.iso"; exit $fail) >/dev/null &&
         { echo "self-test: une mauvaise version derriere latest.iso non attrapee"; ok=0; }
 
@@ -626,7 +626,7 @@ if [ -n "$ROOT" ]; then
     check_image_release "$VERSION_STR" "$ROOT"
 else
     note "no image questioned: the version was checked in the files the repository" \
-         "packages, not in a built one. Give --root <tree> or \$RAYE_ROOT"
+         "packages, not in a built one. Give --root <tree> or \$SLATE_ROOT"
 fi
 if [ -n "$ISO" ]; then
     if [ -f "$ISO" ]; then

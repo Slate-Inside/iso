@@ -20,7 +20,7 @@ TOOLS = pathlib.Path(__file__).resolve().parents[1]
 sys.dont_write_bytecode = True  # no __pycache__ in the repo
 sys.path.insert(0, str(TOOLS))
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-import raye_publish as rp  # noqa: E402
+import slate_publish as rp  # noqa: E402
 from testkey import make_test_key  # noqa: E402
 
 
@@ -40,11 +40,11 @@ class SettingsTests(unittest.TestCase):
         conf = rp.settings(env={"RELEASE": "9.9"})
         self.assertEqual(conf["RELEASE"], "9.9")
         self.assertTrue(conf["STAGE"].startswith("/srv/"))
-        self.assertNotIn(conf["STAGE"].rstrip("/") + "/", "/srv/raye/")
+        self.assertNotIn(conf["STAGE"].rstrip("/") + "/", "/srv/slate/")
 
     def test_mirror_addresses_match_the_shipped_mirror_list(self):
         conf = rp.settings(env={})
-        mirrors = (TOOLS.parent / "packages/raye-base/release/apt/raye-mirrors.list").read_text()
+        mirrors = (TOOLS.parent / "packages/slate-base/release/apt/slate-mirrors.list").read_text()
         self.assertIn(conf["R2_PUBLIC"] + "/apt/\t", mirrors)
         self.assertIn(conf["GITHUB_PAGES"] + "/\t", mirrors)
 
@@ -54,13 +54,13 @@ class SettingsTests(unittest.TestCase):
         release.conf carries it a second time, as the title of the
         release and as the slug of its tag, and nothing tied the two
         together: on 2026-11-05 one of the six places the version shows
-        had drifted (the python-apt template said "Raye Linux 0.1"), so
+        had drifted (the python-apt template said "SlateOS 0.1"), so
         the copies that are not checked are the ones that drift. The
         number alone goes in RELEASE, because a tag and a file name take
         no space; the word stays in the title.
         """
         version = (TOOLS.parent / "VERSION").read_text().strip()
-        # and the release name, from release-names ("Raye Linux 0.5 Beta
+        # and the release name, from release-names ("SlateOS 0.5 Beta
         # Alpenglow"), read by the one parser of that file
         import importlib.util
         spec = importlib.util.spec_from_file_location("release_name", TOOLS / "release_name.py")
@@ -68,7 +68,7 @@ class SettingsTests(unittest.TestCase):
         spec.loader.exec_module(rn)
         _v, _name, full = rn.release(TOOLS.parent)
         conf = rp.settings(env={})
-        self.assertEqual(conf["RELEASE_TITLE"], f"Raye Linux {full}")
+        self.assertEqual(conf["RELEASE_TITLE"], f"SlateOS {full}")
         # the series: every beta of 1.0 is published as 1.0-beta, so the
         # links people were given keep working (release_name.series)
         self.assertEqual(conf["RELEASE"], rn.series(version))
@@ -108,12 +108,12 @@ class ReleaseFilesTests(unittest.TestCase):
             tmp = pathlib.Path(tmp)
             home, keyring, sub = make_test_key(tmp)
             conf = dict(rp.settings(), GNUPGHOME=str(home), SIGNING_KEY=sub)
-            iso = tmp / "raye-0.1-20990101-amd64.iso"
+            iso = tmp / "slate-0.1-20990101-amd64.iso"
             iso.write_bytes(os.urandom(3000))
             with mock.patch.object(rf, "PART_SIZE", 1024):
                 info = rf.write(conf, iso, tmp / "out", keyring=keyring)
             out = tmp / "out"
-            self.assertEqual(info["iso"], f"raye-{conf['RELEASE']}-amd64.iso")
+            self.assertEqual(info["iso"], f"slate-{conf['RELEASE']}-amd64.iso")
             self.assertEqual(len(info["parts"]), 3)
             self.assertTrue(rp.verify(keyring, out / "SHA256SUMS.asc", out / "SHA256SUMS"))
             sums = (out / "SHA256SUMS").read_text().splitlines()
@@ -131,7 +131,7 @@ class ReleaseFilesTests(unittest.TestCase):
             tmp = pathlib.Path(tmp)
             home, keyring, sub = make_test_key(tmp)
             conf = dict(rp.settings(), GNUPGHOME=str(home), SIGNING_KEY=sub)
-            iso = tmp / "raye-test.iso"
+            iso = tmp / "slate-test.iso"
             data = os.urandom(3000)
             iso.write_bytes(data)
             with mock.patch.object(rf, "PART_SIZE", 1024):
@@ -155,11 +155,11 @@ class R2Tests(unittest.TestCase):
         return path
 
     GOOD = ("R2_ACCOUNT_ID=acct\nR2_ACCESS_KEY_ID=key\n"
-            "R2_SECRET_ACCESS_KEY=s3cr3t-value\nR2_BUCKET=raye\n")
+            "R2_SECRET_ACCESS_KEY=s3cr3t-value\nR2_BUCKET=slate\n")
 
     def test_reads_the_four_settings(self):
         values = r2.read_env(self.env_file(self.GOOD))
-        self.assertEqual(values["R2_BUCKET"], "raye")
+        self.assertEqual(values["R2_BUCKET"], "slate")
         env = r2.rclone_env(values, "/dev/null")
         self.assertEqual(env["RCLONE_CONFIG_R2_ENDPOINT"], "https://acct.r2.cloudflarestorage.com")
 
@@ -216,26 +216,26 @@ class GitHubTests(unittest.TestCase):
     def test_pages_job_pushes_one_commit_and_turns_pages_on(self):
         job = gh.apt_job(self.conf(), pathlib.Path("/srv/publish/apt"), "2026-11-02")
         self.assertIn("touch \"$work/.nojekyll\"", job)
-        self.assertIn("git push -q --force git@github.com:Raye-Linux/packages.git main", job)
-        self.assertIn("repos/Raye-Linux/packages/pages", job)
-        self.assertIn("190692880+techoraye@users.noreply.github.com", job)
+        self.assertIn("git push -q --force git@github.com:Slate-Inside/packages.git main", job)
+        self.assertIn("repos/Slate-Inside/packages/pages", job)
+        self.assertIn("bonjour@slateos.invalid", job)
 
     def test_pages_copy_is_made_where_the_machine_says(self):
         # the copy is ~2x the tree, made by the GitHub user (no root reserve):
         # a machine whose /var/tmp is small points it at a larger disk
         default = gh.apt_job(self.conf(), pathlib.Path("/srv/publish/apt"), "2026-11-02")
-        self.assertIn("mktemp -d /var/tmp/raye-pages.XXXXXX", default)
-        conf = dict(self.conf(), PAGES_TMPDIR="/var/tmp/raye/big disk")
+        self.assertIn("mktemp -d /var/tmp/slate-pages.XXXXXX", default)
+        conf = dict(self.conf(), PAGES_TMPDIR="/var/tmp/slate/big disk")
         job = gh.apt_job(conf, pathlib.Path("/srv/publish/apt"), "2026-11-02")
-        self.assertIn("mktemp -d '/var/tmp/raye/big disk'/raye-pages.XXXXXX", job)
+        self.assertIn("mktemp -d '/var/tmp/slate/big disk'/slate-pages.XXXXXX", job)
 
     def test_release_job_uploads_parts_checksums_key_and_notes(self):
-        info = {"release": "0.1-beta", "title": "Raye Linux 0.1 Beta",
+        info = {"release": "0.1-beta", "title": "SlateOS 0.1 Beta",
                 "parts": [{"name": "r.iso.part1"}, {"name": "r.iso.part2"}],
-                "urls": {"github": "https://github.com/Raye-Linux/releases/releases/tag/v0.1-beta"}}
+                "urls": {"github": "https://github.com/Slate-Inside/releases/releases/tag/v0.1-beta"}}
         job = gh.iso_job(self.conf(), pathlib.Path("/srv/publish/release/0.1-beta"), info)
         for name in ("parts/r.iso.part1", "parts/r.iso.part2", "SHA256SUMS.asc",
-                     "raye-archive.asc", "release-notes-0.1-beta.fr.md"):
+                     "slate-archive.asc", "release-notes-0.1-beta.fr.md"):
             self.assertIn(name, job)
         self.assertIn("--prerelease", job)
         self.assertIn("--notes-file /srv/publish/release/0.1-beta/release-notes-0.1-beta.md", job)
@@ -245,14 +245,14 @@ class GitHubTests(unittest.TestCase):
               "repo releases=PUBLIC empty=true\n"
         with mock.patch.object(rp, "guest_exec", return_value=(0, out)):
             facts, problems = gh.check(self.conf(), "all")
-        self.assertIn("create the public repo Raye-Linux/packages", problems)
+        self.assertIn("create the public repo Slate-Inside/packages", problems)
         self.assertTrue(any("is empty" in p for p in problems))
 
     def test_private_repo_is_refused(self):
         out = "login=ok\nrepo packages=PRIVATE empty=false\n"
         with mock.patch.object(rp, "guest_exec", return_value=(0, out)):
             _, problems = gh.check(self.conf(), "apt")
-        self.assertEqual(problems, ["Raye-Linux/packages must be public (private now)"])
+        self.assertEqual(problems, ["Slate-Inside/packages must be public (private now)"])
 
 
 if __name__ == "__main__":

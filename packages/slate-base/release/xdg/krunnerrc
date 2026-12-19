@@ -1,0 +1,5 @@
+# Start menu search defaults. Apps to get come from Slate Store, under its
+# own "Slate Store" entry; settings come from Slate Settings' own entry.
+[Plugins]
+krunner_appstreamEnabled=false
+krunner_systemsettingsEnabled=false

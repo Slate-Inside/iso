@@ -1,6 +1,6 @@
 {
  "format": 1,
- "image": "raye-0.1-20261030-amd64.iso",
+ "image": "slate-0.1-20261030-amd64.iso",
  "note": "Virtual machine (QEMU/KVM, 4 vCPU, 4 GiB, virtio, cache=none), image 20261030, started by UEFI straight into the kernel. For comparing two images on the same VM only; never publish. See baseline.md.",
  "time_base": "times are seconds since the kernel started; *_s fields of a duration (blame, nm_wait_online_s) are durations",
  "scenarios": {
@@ -108,7 +108,7 @@
       ],
       [
        0.322,
-       "raye-dualboot.service"
+       "slate-dualboot.service"
       ],
       [
        0.309,
@@ -224,7 +224,7 @@
       ],
       [
        0.37,
-       "raye-dualboot.service"
+       "slate-dualboot.service"
       ],
       [
        0.366,
@@ -612,7 +612,7 @@
       ],
       [
        0.307,
-       "raye-dualboot.service"
+       "slate-dualboot.service"
       ],
       [
        0.275,
@@ -983,7 +983,7 @@
       ],
       [
        0.31,
-       "raye-dualboot.service"
+       "slate-dualboot.service"
       ]
      ],
      "host_load": 64.89,
@@ -1400,7 +1400,7 @@
       ]
      ],
      "host_load": 63.51,
-     "cmdline_extra": "systemd.mask=raye-kernel-finish.service systemd.mask=raye-drivers.service"
+     "cmdline_extra": "systemd.mask=slate-kernel-finish.service systemd.mask=slate-drivers.service"
     },
     {
      "name": "wnet-2",
@@ -1519,11 +1519,11 @@
       ],
       [
        0.229,
-       "raye-dualboot.service"
+       "slate-dualboot.service"
       ]
      ],
      "host_load": 55.24,
-     "cmdline_extra": "systemd.mask=raye-kernel-finish.service systemd.mask=raye-drivers.service"
+     "cmdline_extra": "systemd.mask=slate-kernel-finish.service systemd.mask=slate-drivers.service"
     },
     {
      "name": "wnet-3",
@@ -1646,7 +1646,7 @@
       ]
      ],
      "host_load": 57.62,
-     "cmdline_extra": "systemd.mask=raye-kernel-finish.service systemd.mask=raye-drivers.service"
+     "cmdline_extra": "systemd.mask=slate-kernel-finish.service systemd.mask=slate-drivers.service"
     }
    ],
    "summary": {
@@ -1912,7 +1912,7 @@
       ]
      ],
      "host_load": 57.08,
-     "cmdline_extra": "systemd.mask=raye-kernel-finish.service systemd.mask=raye-drivers.service"
+     "cmdline_extra": "systemd.mask=slate-kernel-finish.service systemd.mask=slate-drivers.service"
     },
     {
      "name": "wnodhcp-2",
@@ -2031,11 +2031,11 @@
       ],
       [
        0.275,
-       "raye-dualboot.service"
+       "slate-dualboot.service"
       ]
      ],
      "host_load": 47.86,
-     "cmdline_extra": "systemd.mask=raye-kernel-finish.service systemd.mask=raye-drivers.service"
+     "cmdline_extra": "systemd.mask=slate-kernel-finish.service systemd.mask=slate-drivers.service"
     }
    ],
    "summary": {
@@ -2221,7 +2221,7 @@
       ],
       [
        0.302,
-       "raye-dualboot.service"
+       "slate-dualboot.service"
       ],
       [
        0.301,
@@ -2289,7 +2289,7 @@
       ]
      ],
      "host_load": 42.24,
-     "cmdline_extra": "systemd.mask=raye-kernel-finish.service systemd.mask=raye-drivers.service systemd.mask=systemd-binfmt.service systemd.mask=proc-sys-fs-binfmt_misc.automount systemd.mask=gpu-manager.service systemd.mask=snapperd.service systemd.mask=snapper-boot.timer systemd.mask=e2scrub_reap.service systemd.mask=cups.service"
+     "cmdline_extra": "systemd.mask=slate-kernel-finish.service systemd.mask=slate-drivers.service systemd.mask=systemd-binfmt.service systemd.mask=proc-sys-fs-binfmt_misc.automount systemd.mask=gpu-manager.service systemd.mask=snapperd.service systemd.mask=snapper-boot.timer systemd.mask=e2scrub_reap.service systemd.mask=cups.service"
     },
     {
      "name": "wtrim-2",
@@ -2396,7 +2396,7 @@
       ],
       [
        0.189,
-       "raye-dualboot.service"
+       "slate-dualboot.service"
       ],
       [
        0.185,
@@ -2412,7 +2412,7 @@
       ]
      ],
      "host_load": 41.07,
-     "cmdline_extra": "systemd.mask=raye-kernel-finish.service systemd.mask=raye-drivers.service systemd.mask=systemd-binfmt.service systemd.mask=proc-sys-fs-binfmt_misc.automount systemd.mask=gpu-manager.service systemd.mask=snapperd.service systemd.mask=snapper-boot.timer systemd.mask=e2scrub_reap.service systemd.mask=cups.service"
+     "cmdline_extra": "systemd.mask=slate-kernel-finish.service systemd.mask=slate-drivers.service systemd.mask=systemd-binfmt.service systemd.mask=proc-sys-fs-binfmt_misc.automount systemd.mask=gpu-manager.service systemd.mask=snapperd.service systemd.mask=snapper-boot.timer systemd.mask=e2scrub_reap.service systemd.mask=cups.service"
     },
     {
      "name": "wtrim-3",
@@ -2535,7 +2535,7 @@
       ]
      ],
      "host_load": 38.17,
-     "cmdline_extra": "systemd.mask=raye-kernel-finish.service systemd.mask=raye-drivers.service systemd.mask=systemd-binfmt.service systemd.mask=proc-sys-fs-binfmt_misc.automount systemd.mask=gpu-manager.service systemd.mask=snapperd.service systemd.mask=snapper-boot.timer systemd.mask=e2scrub_reap.service systemd.mask=cups.service"
+     "cmdline_extra": "systemd.mask=slate-kernel-finish.service systemd.mask=slate-drivers.service systemd.mask=systemd-binfmt.service systemd.mask=proc-sys-fs-binfmt_misc.automount systemd.mask=gpu-manager.service systemd.mask=snapperd.service systemd.mask=snapper-boot.timer systemd.mask=e2scrub_reap.service systemd.mask=cups.service"
     }
    ],
    "summary": {
@@ -3578,7 +3578,7 @@
       ],
       [
        1.997,
-       "raye-snapshots.service"
+       "slate-snapshots.service"
       ],
       [
        1.978,
@@ -3666,7 +3666,7 @@
       ],
       [
        0.256,
-       "raye-dualboot.service"
+       "slate-dualboot.service"
       ]
      ],
      "host_load": null,
@@ -4029,42 +4029,42 @@
    "runs": 5
   },
   {
-   "unit": "raye-drivers.service",
+   "unit": "slate-drivers.service",
    "blame_median_s": null,
    "starts_before_login_screen": 0,
    "skipped": true,
    "runs": 5
   },
   {
-   "unit": "raye-dualboot.service",
+   "unit": "slate-dualboot.service",
    "blame_median_s": 0.307,
    "starts_before_login_screen": 5,
    "skipped": false,
    "runs": 5
   },
   {
-   "unit": "raye-kernel-finish.service",
+   "unit": "slate-kernel-finish.service",
    "blame_median_s": null,
    "starts_before_login_screen": 0,
    "skipped": true,
    "runs": 5
   },
   {
-   "unit": "raye-snapshots.service",
+   "unit": "slate-snapshots.service",
    "blame_median_s": null,
    "starts_before_login_screen": 0,
    "skipped": true,
    "runs": 5
   },
   {
-   "unit": "raye-store-catalog.timer",
+   "unit": "slate-store-catalog.timer",
    "blame_median_s": null,
    "starts_before_login_screen": 0,
    "skipped": false,
    "runs": 5
   },
   {
-   "unit": "raye-update.timer",
+   "unit": "slate-update.timer",
    "blame_median_s": null,
    "starts_before_login_screen": 0,
    "skipped": false,

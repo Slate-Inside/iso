@@ -5,19 +5,19 @@ Everything runs on the build machine as root. Settings are in `release.conf`
 
 | Where | What |
 |---|---|
-| `https://dl.rayelinux.com/apt/` | apt tree on Cloudflare R2, first mirror |
-| `https://dl.rayelinux.com/iso/<release>/` | ISO, SHA256SUMS(.asc), key, release notes |
-| `https://raye-linux.github.io/packages/` | the same apt tree on GitHub Pages (Raye-Linux/packages) |
-| `github.com/Raye-Linux/releases` | the ISO in two parts, in a release tagged `v<release>` |
+| `https://dl.slateos.invalid/apt/` | apt tree on Cloudflare R2, first mirror |
+| `https://dl.slateos.invalid/iso/<release>/` | ISO, SHA256SUMS(.asc), key, release notes |
+| `https://slate-inside.github.io/packages/` | the same apt tree on GitHub Pages (Slate-Inside/packages) |
+| `github.com/Slate-Inside/releases` | the ISO in two parts, in a release tagged `v<release>` |
 
-Installed systems read `/etc/apt/mirrors/raye.list` (from raye-archive-keyring):
+Installed systems read `/etc/apt/mirrors/slate.list` (from slate-archive-keyring):
 R2 first, GitHub second; apt switches by itself when one does not answer.
 
 ## Once
 
-1. Cloudflare: an R2 bucket, its custom domain `dl.rayelinux.com`, and an
+1. Cloudflare: an R2 bucket, its custom domain `dl.slateos.invalid`, and an
    API token with Object Read & Write on that bucket. Write
-   `/var/lib/raye-release/r2.env` (root, 0600):
+   `/var/lib/slate-release/r2.env` (root, 0600):
 
        R2_ACCOUNT_ID=...
        R2_ACCESS_KEY_ID=...
@@ -25,8 +25,8 @@ R2 first, GitHub second; apt switches by itself when one does not answer.
        R2_BUCKET=...
 
 2. `apt install rclone` on the build machine.
-3. GitHub: public repos `Raye-Linux/packages` (empty is fine) and
-   `Raye-Linux/releases` (with a README, a release needs one commit).
+3. GitHub: public repos `Slate-Inside/packages` (empty is fine) and
+   `Slate-Inside/releases` (with a README, a release needs one commit).
 
 ## Each release
 
@@ -39,14 +39,14 @@ both even if one fails, and then fails loudly naming the mirror that did
 not take the tree. The master copy is `/srv/publish/apt`, on the
 host's SSD: R2 and GitHub are copies, a change made on them by hand is
 overwritten. On the build machine the units in `tools/systemd/` run it by
-themselves: `raye-publish-mirrors.path` when InRelease is signed again,
-`raye-publish-mirrors.timer` every 30 min to catch up (a failed sync, or
+themselves: `slate-publish-mirrors.path` when InRelease is signed again,
+`slate-publish-mirrors.timer` every 30 min to catch up (a failed sync, or
 a change made on the host, which virtiofs does not report here). The
 last sync is in `/srv/publish/mirrors.state`.
 
-    install -m 644 tools/systemd/raye-publish-mirrors.* /etc/systemd/system/
+    install -m 644 tools/systemd/slate-publish-mirrors.* /etc/systemd/system/
     systemctl daemon-reload
-    systemctl enable --now raye-publish-mirrors.path raye-publish-mirrors.timer
+    systemctl enable --now slate-publish-mirrors.path slate-publish-mirrors.timer
 
 The tools one by one, for the ISO once it may be public:
 
@@ -55,7 +55,7 @@ The tools one by one, for the ISO once it may be public:
 
 Every one of them takes `--dry-run`. Then the download page:
 
-    cd /srv/raye/website
+    cd /srv/slate/website
     python3 tools/build_pages.py --release /srv/publish/release/<release>/release.json
 
 `/srv/publish/apt` is the published state: keep it. A package whose
@@ -65,12 +65,12 @@ deleted once publish-github is done.
 
 ## Folder pages
 
-Every folder of the tree gets an `index.html` (`raye_pages.py`), written
+Every folder of the tree gets an `index.html` (`slate_pages.py`), written
 after Release is signed: apt never reads them, a visitor browses the
 tree. publish-r2 also puts a page at the top of the bucket
 (`$STAGE/www/index.html`, outside `apt/`). R2 does not serve
-`index.html` by itself; two Cloudflare rules on the zone rayelinux.com,
-for the host dl.rayelinux.com only, do:
+`index.html` by itself; two Cloudflare rules on the zone slateos.invalid,
+for the host dl.slateos.invalid only, do:
 
 - URL rewrite (phase `http_request_transform`): a path ending in `/`
   is fetched as that path + `index.html`;
@@ -90,7 +90,7 @@ GitHub Pages does both by itself.
 
 A version that leaves the index keeps its `.deb` in the pool for
 `GRACE_HOURS` (72), out of every index: a PC that read the lists just
-before a publish still finishes its download, then Raye Update reads the
+before a publish still finishes its download, then Slate Update reads the
 lists again and takes the newest (it never installs a version its lists no
 longer name). Both mirrors copy the tree as it is, so they keep these files
 too, and drop them at the first publish after the 72 hours. A kept file's
@@ -102,7 +102,7 @@ A kept version cannot come back with other contents: raise its version.
 
 The apt tree is public; the ISO is not, and never goes in it. Before a
 new tree replaces the old one, publish-repo audits it
-(`raye_publish.audit_tree`), and publish-github audits it again right
+(`slate_publish.audit_tree`), and publish-github audits it again right
 before the push, then the job looks once more on the GitHub machine after its copy.
 Refused: an image under any name (`.iso`, `.iso.*`, or ISO 9660 content
 under another name), secret key material (armored or binary OpenPGP
@@ -122,12 +122,12 @@ indexed in `dists/resolute/main/source/Sources`.
 
 ## Packages of 100 MB or more stay on R2
 
-GitHub refuses a file of 100 MB or more, so the Raye kernel image and Raye Proton cannot go
+GitHub refuses a file of 100 MB or more, so the Slate kernel image and Slate Proton cannot go
 in the GitHub Pages copy. Such a package goes in the tree and on R2 as usual; publish-github
-lists them (`raye_publish.r2_only`), removes them from its copy before the push, and checks
+lists them (`slate_publish.r2_only`), removes them from its copy before the push, and checks
 that nothing of 100 MB or more is left. The 1 GB limit, and the 72-hour budget, count the
 GitHub copy only. The x86-64-v3 kernel (`linux-image-`, `linux-headers-` and
-`linux-modules-` packages whose name carries `v3-raye_`) of 10 MB or more stays on R2 too, so the 1 GB
+`linux-modules-` packages whose name carries `v3-slate_`) of 10 MB or more stays on R2 too, so the 1 GB
 GitHub limit is not hit. A PC reads R2 first: while R2 is down, the other packages still come from
 GitHub and only these few fail to download until R2 answers again.
 
@@ -137,18 +137,18 @@ GitHub and only these few fail to download until R2 answers again.
 
 ## Sources of the patched desktop
 
-    UBUNTU_SRC="<folders with Ubuntu's .dsc>" tools/desktop-sources /var/tmp/raye/desktop-srcpkgs
-    tools/publish-repo --sources /var/tmp/raye/desktop-srcpkgs
+    UBUNTU_SRC="<folders with Ubuntu's .dsc>" tools/desktop-sources /var/tmp/slate/desktop-srcpkgs
+    tools/publish-repo --sources /var/tmp/slate/desktop-srcpkgs
 
 `desktop-sources` makes the source packages of plasma-workspace and
-plasma-desktop as Raye ships them: Ubuntu's source, the Raye series as
-quilt patches `debian/patches/raye-*`, and the Raye changelog entry of
+plasma-desktop as Slate ships them: Ubuntu's source, the Slate series as
+quilt patches `debian/patches/slate-*`, and the Slate changelog entry of
 the shipped binary. `COMPARE=source=<build tree>` refuses to write one
 that does not unpack to the tree its binaries were built from.
 
-## Raye Insider channels and the release flow
+## Slate Insider channels and the release flow
 
-One tree, one suite per update channel. Raye Update's `raye-insider.sources` names them;
+One tree, one suite per update channel. Slate Update's `slate-insider.sources` names them;
 a PC reads Stable plus the suite of its channel.
 
 | Channel | Suite | What goes there |
@@ -178,20 +178,20 @@ to Dev first, then up again.
 Which version goes where (debian/changelog): `X.Y~devN` builds go to Dev only;
 `X.Y~betaN` and `X.Y~rcN` are promoted to Beta and Public Beta; `X.Y` (no `~`) is the only
 pattern promoted to Stable. `~` sorts before the release, so a PC on a channel always moves
-forward to the final version, and leaving a channel never downgrades (Raye Update keeps the
+forward to the final version, and leaving a channel never downgrades (Slate Update keeps the
 newer versions until Stable catches up).
 
 A channel suite that has never been published makes `apt update` fail on the PCs that chose
 it: publish-r2 and publish-github refuse a tree where one of the four suites is missing or
-not signed (`raye_publish.audit_channels`), and publish-r2 reads the InRelease of all four on
-dl.rayelinux.com after the upload.
+not signed (`slate_publish.audit_channels`), and publish-r2 reads the InRelease of all four on
+dl.slateos.invalid after the upload.
 
-## First publication of Raye Linux 1.0 (prepared, not run)
+## First publication of SlateOS 1.0 (prepared, not run)
 
-The rc3 set (`/var/tmp/raye/v1/debs-1.0-rc3`, then the 1.0 set built from it) goes to all
+The rc3 set (`/var/tmp/slate/v1/debs-1.0-rc3`, then the 1.0 set built from it) goes to all
 four suites the first time, so no channel points to a missing suite:
 
-    D=/var/tmp/raye/v1/debs-1.0-rc3          # or the final 1.0 set
+    D=/var/tmp/slate/v1/debs-1.0-rc3          # or the final 1.0 set
     tools/publish-repo --dry-run --debs $D                                   # read the list
     tools/publish-repo --suite resolute-dev --debs $D
     tools/publish-repo --suite resolute-beta --from-suite resolute-dev
@@ -201,9 +201,9 @@ four suites the first time, so no channel points to a missing suite:
     tools/publish-r2 apt --dry-run && tools/publish-github apt --dry-run
     tools/publish-mirrors                                                    # R2, then GitHub Pages
     for s in resolute resolute-public-beta resolute-beta resolute-dev; do
-        curl -fsS -o /dev/null -w "%{http_code} $s\n" https://dl.rayelinux.com/apt/dists/$s/InRelease
-        curl -fsS -o /dev/null -w "%{http_code} $s\n" https://raye-linux.github.io/packages/dists/$s/InRelease
+        curl -fsS -o /dev/null -w "%{http_code} $s\n" https://dl.slateos.invalid/apt/dists/$s/InRelease
+        curl -fsS -o /dev/null -w "%{http_code} $s\n" https://slate-inside.github.io/packages/dists/$s/InRelease
     done
-    /root/raye-final/tools/push-mirrors.py && /root/raye-final/tools/publish-git-mirror.py   # code mirrors
+    /root/slate-final/tools/push-mirrors.py && /root/slate-final/tools/publish-git-mirror.py   # code mirrors
 
-Only then does the website's Raye Insider page go out.
+Only then does the website's Slate Insider page go out.

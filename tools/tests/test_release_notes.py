@@ -5,7 +5,7 @@
 
 🚨 Why this file exists, measured on 2026-11-06.
 
-Both notes said "Raye uses about 1.3 GB of memory at idle once you have
+Both notes said "Slate uses about 1.3 GB of memory at idle once you have
 signed in". `docs/bench/baseline.md` says, in its own words, that the
 measurement after logging in "were not taken here; they go in with the
 first real hardware run", and its table row reads `Memory after login |
@@ -29,7 +29,7 @@ What this file holds the notes to:
     every URL and every command in one appears in the other. A fact in
     one language and not the other is a defect whichever side is right;
   * the archive key fingerprint a reader is told to expect is the one the
-    image's keyring really has (only with an image: $RAYE_ROOT).
+    image's keyring really has (only with an image: $SLATE_ROOT).
 
 ⚠️ What it does NOT do. It does not check prose, promises about features,
 or the figures under "Before you start" (4 GB, 32 GB): those are
@@ -153,7 +153,7 @@ class MemoryFiguresAreMeasured(unittest.TestCase):
 
 class WordsTheReaderMustNotSee(unittest.TestCase):
     def test_no_wine(self):
-        # the layer that runs Windows programs is Raye's to the reader
+        # the layer that runs Windows programs is Slate's to the reader
         for p in (EN, FR):
             self.assertNotRegex(read(p), r"(?<![-\w])[Ww]ine\b", p.name)
 
@@ -230,10 +230,10 @@ class OneAddressForBUGS(unittest.TestCase):
     """🚨 Where a bug report goes must be ONE address.
 
     Measured 2026-11-06: the image said
-    BUG_REPORT_URL="https://github.com/Raye-Linux/iso/issues" and
-    /etc/dpkg/origins/raye said the same, while the release notes in both
+    BUG_REPORT_URL="https://github.com/Slate-Inside/iso/issues" and
+    /etc/dpkg/origins/slate said the same, while the release notes in both
     languages, both download pages and tools/release.json said
-    .../Raye-Linux/releases/issues. Two visible uses against five. A
+    .../Slate-Inside/releases/issues. Two visible uses against five. A
     report that goes to a repository nobody watches is a bug that never
     gets fixed, so the two were moved onto the five.
 
@@ -243,8 +243,8 @@ class OneAddressForBUGS(unittest.TestCase):
     fifth place to remember.
 
     ⚠️ And neither repository exists. Measured the same day: the
-    organisation github.com/Raye-Linux answers 200, and Raye-Linux/iso,
-    Raye-Linux/releases and Raye-Linux/handbook all answer **404**. So
+    organisation github.com/Slate-Inside answers 200, and Slate-Inside/iso,
+    Slate-Inside/releases and Slate-Inside/handbook all answer **404**. So
     which address is right is not a measurable question -- it is the
     owner's, and it is settled by creating the repository. What IS
     measurable, and is a defect either way, is the two of them disagreeing.
@@ -252,10 +252,10 @@ class OneAddressForBUGS(unittest.TestCase):
 
     SOURCES = {
         "release/os-release": (
-            "packages/raye-base/release/os-release",
+            "packages/slate-base/release/os-release",
             r'^BUG_REPORT_URL="?([^"\n]+)"?$'),
-        "release/dpkg/raye": (
-            "packages/raye-base/release/dpkg/raye",
+        "release/dpkg/slate": (
+            "packages/slate-base/release/dpkg/slate",
             r"^Bugs:\s*(\S+)$"),
     }
 
@@ -286,13 +286,13 @@ class OneAddressForBUGS(unittest.TestCase):
             "the reader looked:\n" +
             "\n".join("    %-28s %s" % (k, v) for k, v in sorted(found.items())))
 
-    def test_it_is_under_the_raye_organisation(self):
+    def test_it_is_under_the_slate_organisation(self):
         """The one thing that can be checked without choosing a repository:
         an address outside the organisation is wrong whoever picked it."""
         for where, url in sorted(self.found().items()):
-            self.assertRegex(url, r"^https://github\.com/Raye-Linux/[^/]+/issues$",
+            self.assertRegex(url, r"^https://github\.com/Slate-Inside/[^/]+/issues$",
                              "%s points at %s, which is not an issues page of "
-                             "the Raye-Linux organisation" % (where, url))
+                             "the Slate-Inside organisation" % (where, url))
 
 
 class TheFingerprintIsTheKeysOwn(unittest.TestCase):
@@ -300,12 +300,12 @@ class TheFingerprintIsTheKeysOwn(unittest.TestCase):
     keyring's real fingerprint and not a copied-over one."""
 
     def setUp(self):
-        self.root = os.environ.get("RAYE_ROOT")
+        self.root = os.environ.get("SLATE_ROOT")
         if not self.root:
-            self.skipTest("no $RAYE_ROOT: the image's keyring is the only "
+            self.skipTest("no $SLATE_ROOT: the image's keyring is the only "
                           "thing that can answer, and nothing is guessed")
         self.keyring = pathlib.Path(self.root) / \
-            "usr/share/keyrings/raye-archive-keyring.gpg"
+            "usr/share/keyrings/slate-archive-keyring.gpg"
         if not self.keyring.is_file():
             self.skipTest("%s is not in the image" % self.keyring)
 

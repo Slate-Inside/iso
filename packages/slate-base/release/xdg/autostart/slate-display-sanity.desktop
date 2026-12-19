@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=Slate Display Sanity
+Exec=/usr/libexec/slate-display-sanity
+OnlyShowIn=KDE;
+NoDisplay=true

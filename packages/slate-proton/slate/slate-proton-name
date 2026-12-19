@@ -1,0 +1,12 @@
+#!/bin/sh
+# Gives the GE-Proton build the name Steam shows: "Slate Proton". The
+# build already calls itself slate-proton inside (configure.sh
+# --build-name=slate-proton), the name Steam keeps in its settings, the
+# same as the first Slate Proton's: games set to it stay set to it.
+# Only the display_name line changes.
+set -eu
+vdf=$1/compatibilitytool.vdf
+grep -q '^ *"slate-proton" ' "$vdf" || { echo "slate-proton-name: $vdf is not slate-proton's" >&2; exit 1; }
+sed -i 's|^\( *"display_name" *\)"slate-proton"$|\1"Slate Proton"|' "$vdf"
+[ "$(grep -c '"display_name" "Slate Proton"$' "$vdf")" -eq 1 ] || {
+    echo "slate-proton-name: display_name not set in $vdf" >&2; exit 1; }

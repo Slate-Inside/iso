@@ -1,0 +1,5 @@
+usr/lib/slate/os-release usr/lib/os-release
+usr/lib/slate/lsb-release etc/lsb-release
+usr/lib/slate/issue etc/issue
+usr/lib/slate/issue.net etc/issue.net
+usr/lib/slate/motd/10-help-text etc/update-motd.d/10-help-text

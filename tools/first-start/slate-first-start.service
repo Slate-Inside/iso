@@ -1,0 +1,13 @@
+[Unit]
+Description=Finish the first start of Slate
+ConditionPathExists=/var/lib/slate-first-start/done
+After=local-fs.target
+Before=display-manager.service
+
+[Service]
+Type=oneshot
+ExecStart=/var/lib/slate-first-start/slate-first-start cleanup
+TimeoutStartSec=5min
+
+[Install]
+WantedBy=multi-user.target

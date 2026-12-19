@@ -1,0 +1,10 @@
+[Unit]
+Description=Prepare the Windows space again when new runtimes arrive
+
+[Path]
+# slate-windows-components only rewrites this file when something changed
+PathChanged=/var/lib/slate/windows/redist/components.json
+Unit=slate-windows-prepare.service
+
+[Install]
+WantedBy=paths.target

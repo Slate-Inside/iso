@@ -1,14 +1,14 @@
 #!/bin/bash
 #
-# Checks config/purge.list, the packages the Raye image never ships:
+# Checks config/purge.list, the packages the Slate image never ships:
 #  - every line is "<package> <id> <reason>" (or a "#staged" line);
-#  - no raye-base package depends on, or recommends, what it removes;
-#  - apt can install Raye with all of them held out, with and without
+#  - no slate-base package depends on, or recommends, what it removes;
+#  - apt can install Slate with all of them held out, with and without
 #    Recommends, so purging them never takes anything else along.
 #
-#   tests/test_purge.sh              the list, raye-base, then apt here
+#   tests/test_purge.sh              the list, slate-base, then apt here
 #   tests/test_purge.sh --root DIR   apt inside the image tree DIR, which
-#                                    must have raye-desktop available;
+#                                    must have slate-desktop available;
 #                                    also simulates purging what is installed
 #   tests/test_purge.sh --names      print the packages that count, one per line
 #   tests/test_purge.sh --no-apt     skip the apt part
@@ -19,10 +19,10 @@
 
 # Measured on 2026-11-05, so nobody walks this road twice.
 #
-# This test used to fail with "Raye needs drkonqi". It was reading the
+# This test used to fail with "Slate needs drkonqi". It was reading the
 # wrong distribution. The numbers:
 #
-#  - Raye is built from Ubuntu SUITE=resolute (build.sh). The build machine, where
+#  - Slate is built from Ubuntu SUITE=resolute (build.sh). The build machine, where
 #    the test is usually run, is Debian 13 trixie, and so is the ISO
 #    build chroot: apt-cache policy there shows o=Debian n=trixie and
 #    not one Ubuntu source.
@@ -31,31 +31,31 @@
 #    cannot work *in trixie*, and apt said so:
 #      plasma-workspace : Depends: drkonqi (>= 6.2.90~) but it is not
 #      going to be installed
-#    The blame was right about trixie and says nothing about Raye.
+#    The blame was right about trixie and says nothing about Slate.
 #  - resolute's plasma-workspace 4:6.6.6-0ubuntu0.1 does NOT require
 #    drkonqi. In the built image
-#    (/var/tmp/raye-build/chroot, ID=raye, VERSION_CODENAME=resolute):
-#    plasma-desktop, plasma-workspace and raye-desktop are installed,
+#    (/var/tmp/slate-build/chroot, ID=slate, VERSION_CODENAME=resolute):
+#    plasma-desktop, plasma-workspace and slate-desktop are installed,
 #    drkonqi is absent, and of the 1652 installed packages not one
 #    names drkonqi in Depends, Pre-Depends, Recommends or Suggests.
 #    All 27 names of purge.list are absent. The purge holds.
 #
 # So drkonqi stays on purge.list, and the apt part of this test now only
-# fails when the apt it questioned is Raye's own archive. Elsewhere its
+# fails when the apt it questioned is Slate's own archive. Elsewhere its
 # findings are notes: another distribution's plasma stack has other
 # dependencies, and a verdict drawn from it would be a guess.
 #
 # Two further traps, both fixed here:
 #  - the finished image has its apt lists cleaned, so "apt-get -s
 #    install" cannot run under --root and answers "E: Unable to locate
-#    package raye-desktop". That is a tree with no archive, not a broken
+#    package slate-desktop". That is a tree with no archive, not a broken
 #    purge list; it is told apart and the dpkg checks still run.
 #  - the old blame was a grep for "(Depends:? |^ +)<name>" over apt's
 #    whole output. On this failure it was right -- it matched the real
 #    "Depends: drkonqi" line -- but the "^ +<name>" half also matches
 #    the indented package lists apt prints ("The following additional
 #    packages will be installed:"), so a purged package that apt merely
-#    listed would have been reported as one Raye needs. Only real
+#    listed would have been reported as one Slate needs. Only real
 #    unmet-dependency lines count now, and the asker is named, which is
 #    the one piece of information that was missing.
 #
@@ -66,16 +66,16 @@ set -uo pipefail
 
 here=$(cd "$(dirname "$0")/.." && pwd)
 LIST=$here/config/purge.list
-CONTROL=$here/packages/raye-base/debian/control
+CONTROL=$here/packages/slate-base/debian/control
 LIVE=$here/config/live.list
-PINS=$here/packages/raye-base/release/apt/raye-pins.pref
+PINS=$here/packages/slate-base/release/apt/slate-pins.pref
 ROOT=
 MODE=check
 APT=1
 
 fail=0
 err() { echo "FAIL: $*"; fail=1; }
-# 1 when the apt we questioned is Raye's own archive (set in check_apt).
+# 1 when the apt we questioned is Slate's own archive (set in check_apt).
 APT_AUTHORITY=0
 APT_WEAK=0
 TMPS=()
@@ -85,13 +85,13 @@ trap cleanup EXIT
 note() { echo "note: $*"; }
 
 # A finding that rests on apt's dependency graph. It is only a failure
-# when that graph is Raye's; from any other archive it is a warning,
+# when that graph is Slate's; from any other archive it is a warning,
 # because another distribution's packages have other dependencies.
 apt_err() {
     if [ "$APT_AUTHORITY" = 1 ]; then
         err "$*"
     else
-        note "not Raye's archive, so not a failure: $*"
+        note "not Slate's archive, so not a failure: $*"
     fi
 }
 
@@ -125,7 +125,7 @@ lint_list() {
         function bad(msg) { printf "FAIL: %s:%d: %s\n", file, NR, msg; status = 1 }
         function entry(name, id, nf) {
             if (name !~ /^[a-z0-9][a-z0-9+.-]+$/) bad("\"" name "\" is not a package name")
-            else if (name ~ /^raye-/) bad(name " is a Raye package")
+            else if (name ~ /^slate-/) bad(name " is a Slate package")
             if (nf < 2 || id !~ /^([A-Z][A-Z]-[0-9]+|base)$/)
                 bad(name ": the second field must be the id of the decision (XX-0 or base)")
             else if (nf < 3) bad(name ": give the reason after the id")
@@ -141,7 +141,7 @@ lint_list() {
     ' "$1"
 }
 
-# --------------------------------------------------------- raye-base
+# --------------------------------------------------------- slate-base
 
 # "binary<TAB>field<TAB>alt1|alt2" for every Depends, Pre-Depends and
 # Recommends group of a debian/control. Commented lines (the staged
@@ -199,7 +199,7 @@ check_control() {
         if [ -n "${used_staged[$n]:-}" ]; then
             note "staged: $n is still in ${used_staged[$n]}'s fields, it waits"
         else
-            note "staged: $n has left raye-base's fields, its line can count now"
+            note "staged: $n has left slate-base's fields, its line can count now"
         fi
     done
 }
@@ -222,14 +222,14 @@ aptq() {
 #
 # APT_BASE is not optional, and leaving it out cost this test its whole
 # install simulation. Measured 2026-11-06 on the beta image: this function
-# read the IMAGE's populated dpkg status, where raye-desktop is installed
-# and therefore has a candidate -- so the test picked raye-desktop as the
+# read the IMAGE's populated dpkg status, where slate-desktop is installed
+# and therefore has a candidate -- so the test picked slate-desktop as the
 # thing to install. The simulation at the bottom of check_apt installs onto
 # an EMPTY status (that is the point: a fresh system), and on an empty base
-# raye-desktop has no candidate at all, because the Raye archive is not
-# published yet: dl.rayelinux.com does not resolve and
-# raye-linux.github.io/packages answers 404. apt said "E: Unable to locate
-# package raye-desktop", no_archive() read that as "this tree has no
+# slate-desktop has no candidate at all, because the Slate archive is not
+# published yet: dl.slateos.invalid does not resolve and
+# slate-inside.github.io/packages answers 404. apt said "E: Unable to locate
+# package slate-desktop", no_archive() read that as "this tree has no
 # archive", and the test reported for days that the image carries no
 # archive -- a true-sounding sentence about the wrong thing.
 #
@@ -290,7 +290,7 @@ os_field() {
 # Two limits, said rather than hidden:
 #  - if build.sh ever computes SUITE instead of assigning it a literal,
 #    this finds nothing. That lands on the safe side: the apt check then
-#    declares it cannot speak for Raye.
+#    declares it cannot speak for Slate.
 #  - a commented assignment is kept out twice over, by the comment strip
 #    and by the ^ anchor. The self-test case below therefore only goes
 #    red when both are gone (measured): either one alone still holds.
@@ -316,26 +316,26 @@ apt_archive_id() {
             END { print "" }'
 }
 
-# Does apt's package data describe the suite Raye is built from?
-apt_speaks_for_raye() {
+# Does apt's package data describe the suite Slate is built from?
+apt_speaks_for_slate() {
     local suite=$1
     [ -n "$suite" ] || return 1
     aptq apt-cache "${aptopt[@]}" policy 2>/dev/null | tr ',' '\n' |
         grep -qE "^[[:space:]]*n=$suite[[:space:]]*\$"
 }
 
-# Is --root the Raye image itself? Then its package graph IS Raye's.
+# Is --root the Slate image itself? Then its package graph IS Slate's.
 root_is_image() {
     [ -n "$ROOT" ] || return 1
     local id code suite
     id=$(os_field "$ROOT/etc/os-release" ID)
     code=$(os_field "$ROOT/etc/os-release" VERSION_CODENAME)
     suite=$(target_suite)
-    [ "$id" = raye ] && return 0
+    [ "$id" = slate ] && return 0
     [ -n "$code" ] && [ -n "$suite" ] && [ "$code" = "$suite" ]
 }
 
-# "Unable to locate package" for something Raye installs means the tree
+# "Unable to locate package" for something Slate installs means the tree
 # has no archive to install from -- the finished image has its apt lists
 # cleaned. Nothing to do with the purge list.
 no_archive() { grep -q 'E: Unable to locate package' <<< "$1"; }
@@ -390,76 +390,76 @@ check_apt() {
         return
     fi
 
-    # Whose dependency graph are we about to question? Only Raye's own
-    # can say what Raye needs; see the measurements at the top of this
+    # Whose dependency graph are we about to question? Only Slate's own
+    # can say what Slate needs; see the measurements at the top of this
     # file. Everything else is reported, nothing else is failed.
     local suite served
     suite=$(target_suite)
     served=$(apt_archive_id)
-    if root_is_image || { [ -z "$ROOT" ] && apt_speaks_for_raye "$suite"; }; then
+    if root_is_image || { [ -z "$ROOT" ] && apt_speaks_for_slate "$suite"; }; then
         APT_AUTHORITY=1
     else
         APT_AUTHORITY=0
         APT_WEAK=1
-        note "this apt serves ${served:-an archive it does not name}, not ${suite:-the suite Raye is built from}."
+        note "this apt serves ${served:-an archive it does not name}, not ${suite:-the suite Slate is built from}."
         note "  Its plasma stack has its own dependencies, so what it calls"
         note "  missing is a warning here, never a failure. For a verdict,"
-        note "  run with --root on a tree whose os-release says ID=raye."
+        note "  run with --root on a tree whose os-release says ID=slate."
     fi
 
-    # what Raye installs: raye-desktop and the live list when apt can get
-    # them, else the archive part of raye-base's Depends
+    # what Slate installs: slate-desktop and the live list when apt can get
+    # them, else the archive part of slate-base's Depends
     local -a live=() targets=() purged=() known=() unchecked=() from_other=()
     local n line bin field group alt
     mapfile -t live < <(sed 's/#.*//' "$LIVE" | awk 'NF { print $1 }')
     mapfile -t purged < <(active_names "$LIST")
 
     local -A have=()
-    if apt_known raye-desktop | sed '0,/^!$/d' | grep -x raye-desktop >/dev/null; then
-        targets=(raye-desktop "${live[@]}")
-        echo "apt: checking raye-desktop and the live list"
+    if apt_known slate-desktop | sed '0,/^!$/d' | grep -x slate-desktop >/dev/null; then
+        targets=(slate-desktop "${live[@]}")
+        echo "apt: checking slate-desktop and the live list"
     else
-        # Not a failure when Raye's own archive simply is not published.
-        # Measured 2026-11-06: dl.rayelinux.com does not resolve and
-        # raye-linux.github.io/packages answers 404, so not one raye-*
+        # Not a failure when Slate's own archive simply is not published.
+        # Measured 2026-11-06: dl.slateos.invalid does not resolve and
+        # slate-inside.github.io/packages answers 404, so not one slate-*
         # package has a candidate on a fresh base -- including the thirteen
-        # raye-desktop depends on. The purge list is still answerable: hold
+        # slate-desktop depends on. The purge list is still answerable: hold
         # the purged packages out while installing the ARCHIVE part of what
-        # Raye needs, which is what the branch below does and what "purging
+        # Slate needs, which is what the branch below does and what "purging
         # never takes anything else along" actually means.
         #
-        # An unavailable raye-desktop for ANY OTHER reason stays a failure:
+        # An unavailable slate-desktop for ANY OTHER reason stays a failure:
         # that would be an image whose own packages apt cannot see.
         if [ -n "$ROOT" ]; then
-            local -a raye_own=()
+            local -a slate_own=()
             while IFS= read -r n; do
-                case "$n" in raye-*|sddm-theme-raye|plymouth-theme-raye) raye_own+=("$n") ;; esac
-            done < <(aptq dpkg-query -f '${Package}\n' -W 'raye-*' 2>/dev/null)
-            if [ ${#raye_own[@]} -eq 0 ]; then
-                err "apt in $ROOT cannot install raye-desktop, and the tree has" \
-                    "no raye-* package installed either: this is not a Raye image"
+                case "$n" in slate-*|sddm-theme-slate|plymouth-theme-slate) slate_own+=("$n") ;; esac
+            done < <(aptq dpkg-query -f '${Package}\n' -W 'slate-*' 2>/dev/null)
+            if [ ${#slate_own[@]} -eq 0 ]; then
+                err "apt in $ROOT cannot install slate-desktop, and the tree has" \
+                    "no slate-* package installed either: this is not a Slate image"
                 return
             fi
             local published=0 n
             while read -r n; do
                 [ "$n" = "!" ] && continue
                 published=1
-            done < <(apt_known "${raye_own[@]}" | sed '0,/^!$/d')
+            done < <(apt_known "${slate_own[@]}" | sed '0,/^!$/d')
             if [ "$published" = 1 ]; then
-                err "apt in $ROOT cannot install raye-desktop, although other" \
-                    "raye-* packages do have a candidate: something is wrong" \
-                    "with raye-desktop itself, not with the archive"
+                err "apt in $ROOT cannot install slate-desktop, although other" \
+                    "slate-* packages do have a candidate: something is wrong" \
+                    "with slate-desktop itself, not with the archive"
                 return
             fi
-            note "Raye's own archive is not published yet, so none of the" \
-                 "${#raye_own[@]} raye-* packages has a candidate on a fresh base." \
+            note "Slate's own archive is not published yet, so none of the" \
+                 "${#slate_own[@]} slate-* packages has a candidate on a fresh base." \
                  "The purged packages are held out of the ARCHIVE part of what"
-            note "  Raye needs instead -- which is the part that can take"
+            note "  Slate needs instead -- which is the part that can take"
             note "  something else along."
         fi
         local -a groups=() names=()
         while IFS=$'\t' read -r bin field group; do
-            case "$bin" in raye-system|raye-desktop|raye-gaming) ;; *) continue ;; esac
+            case "$bin" in slate-system|slate-desktop|slate-gaming) ;; *) continue ;; esac
             [ "$field" = Recommends ] && continue
             groups+=("$group")
         done < <(control_groups "$CONTROL")
@@ -484,7 +484,7 @@ check_apt() {
         for n in "${live[@]}"; do
             if [ -n "${have[$n]:-}" ]; then targets+=("$n"); else unchecked+=("$n"); fi
         done
-        echo "apt: no raye-desktop here, checking the archive part of raye-base's Depends (${#targets[@]} packages)"
+        echo "apt: no slate-desktop here, checking the archive part of slate-base's Depends (${#targets[@]} packages)"
         [ ${#from_other[@]} -gt 0 ] && note "taken from another repo in the image, not checked: ${from_other[*]}"
         # Shortened on purpose. When apt has no index at all, EVERY name
         # is unavailable and this line was 205 packages long -- a true
@@ -509,7 +509,7 @@ check_apt() {
     # build.sh:465 empties /var/lib/apt/lists in the finished image, so
     # inside the image nothing has a candidate, targets came out EMPTY, and
     # `apt-get -s install` with no arguments succeeded -- the test printed
-    # "ok: Raye installs without them (Recommends false, 0 packages)" twice
+    # "ok: Slate installs without them (Recommends false, 0 packages)" twice
     # and went green having proved nothing. That is worse than the note it
     # replaced, which at least said the simulation had not run.
     #
@@ -541,17 +541,17 @@ check_apt() {
                 continue
             fi
             # Each purged package apt names in a real unmet-dependency
-            # line is one Raye would need, and we name who asks for it.
+            # line is one Slate would need, and we name who asks for it.
             local culprit='' asker need
             while IFS=$'\t' read -r asker need; do
                 for n in "${known[@]}"; do
                     [ "$need" = "$n" ] || continue
-                    apt_err "Raye needs $n ($asker requires it), purge.list must not remove it (Recommends $rec)"
+                    apt_err "Slate needs $n ($asker requires it), purge.list must not remove it (Recommends $rec)"
                     culprit=1
                 done
             done < <(unmet_deps "$out")
             if [ -z "$culprit" ]; then
-                apt_err "apt cannot install Raye without the purged packages together (Recommends $rec):"
+                apt_err "apt cannot install Slate without the purged packages together (Recommends $rec):"
                 printf '%s\n' "$out" | grep -E '^(E:| +[a-z0-9])' | head -n 30 | sed 's/^/    /'
             fi
             continue
@@ -561,7 +561,7 @@ check_apt() {
                 apt_err "apt still installs $n (Recommends $rec)"
             fi
         done
-        echo "ok: Raye installs without them (Recommends $rec, $(printf '%s\n' "$out" | grep -c '^Inst') packages)"
+        echo "ok: Slate installs without them (Recommends $rec, $(printf '%s\n' "$out" | grep -c '^Inst') packages)"
 
         # for the record: which of them would have come in
         out=$(aptq apt-get -s -q "${aptopt[@]}" -o "Dir::State::status=$status_in" \
@@ -605,7 +605,7 @@ check_apt() {
             done
             [ "$ok" = 1 ] || open="$open $n"
         done
-        [ -n "$open" ] && note "not pinned out in raye-pins.pref yet:$open"
+        [ -n "$open" ] && note "not pinned out in slate-pins.pref yet:$open"
     fi
     return 0
 }
@@ -618,9 +618,9 @@ self_test() {
     TMPS+=("$t")
 
     cat > "$t/control" <<'EOF'
-Source: raye-base
+Source: slate-base
 
-Package: raye-desktop
+Package: slate-desktop
 Depends: plasma-desktop, polkitd | old-agent,
          kcalc (>= 4),
 # staged: comes later
@@ -628,7 +628,7 @@ Depends: plasma-desktop, polkitd | old-agent,
          ${misc:Depends}
 Recommends: spice-vdagent
 
-Package: raye-system
+Package: slate-system
 Pre-Depends: base-files
 Depends: sudo
 EOF
@@ -654,12 +654,12 @@ EOF
 drkonqi base again"
     expect 1 "a staged line repeats an active one"  "kcalc GP-44 x
 #staged kcalc AP-19 y"
-    expect 1 "a Raye package"                      "raye-store GP-44 no"
+    expect 1 "a Slate package"                      "slate-store GP-44 no"
     expect 1 "a mistyped waiting line"             "# staged kcalc AP-19 replaced"
-    expect 1 "raye-base depends on it"             "plasma-desktop GP-44 no"
-    expect 1 "raye-base depends on it with a version" "kcalc GP-44 no"
-    expect 1 "raye-base recommends it"             "spice-vdagent GP-44 no"
-    expect 1 "raye-base pre-depends on it"         "base-files GP-44 no"
+    expect 1 "slate-base depends on it"             "plasma-desktop GP-44 no"
+    expect 1 "slate-base depends on it with a version" "kcalc GP-44 no"
+    expect 1 "slate-base recommends it"             "spice-vdagent GP-44 no"
+    expect 1 "slate-base pre-depends on it"         "base-files GP-44 no"
     expect 1 "every alternative is purged"         "polkitd GP-44 no
 old-agent base no"
 
@@ -701,7 +701,7 @@ E: The following information from --solver 3.0 may provide additional context:
     fi
 
     # a tree with no archive must not look like a broken purge list
-    if no_archive 'E: Unable to locate package raye-desktop' &&
+    if no_archive 'E: Unable to locate package slate-desktop' &&
        ! no_archive "$sample"; then
         echo "ok   no archive is told apart from an unmet dependency"
     else
@@ -721,7 +721,7 @@ E: The following information from --solver 3.0 may provide additional context:
         echo "FAIL target_suite gave [$got]"; bad=1
     fi
 
-    # An archive that is not Raye's must only warn. The wording is read
+    # An archive that is not Slate's must only warn. The wording is read
     # from a subshell; the effect on $fail has to be read in this shell,
     # because an assignment inside $( ) never comes back out.
     local kept=$APT_AUTHORITY out_w out_f
@@ -731,15 +731,15 @@ E: The following information from --solver 3.0 may provide additional context:
     if [ "$fail" = 0 ] && grep -q '^note:' <<< "$out_w"; then
         echo "ok   a finding from another archive is a note, not a failure"
     else
-        echo "FAIL apt_err failed on a non-Raye archive: [$out_w] fail=$fail"; bad=1
+        echo "FAIL apt_err failed on a non-Slate archive: [$out_w] fail=$fail"; bad=1
     fi
     APT_AUTHORITY=1
     out_f=$(apt_err "needs something")
     fail=0; apt_err "needs something" >/dev/null
     if [ "$fail" = 1 ] && grep -q '^FAIL:' <<< "$out_f"; then
-        echo "ok   the same finding from Raye's own archive is a failure"
+        echo "ok   the same finding from Slate's own archive is a failure"
     else
-        echo "FAIL apt_err did not fail on Raye's archive: [$out_f] fail=$fail"; bad=1
+        echo "FAIL apt_err did not fail on Slate's archive: [$out_f] fail=$fail"; bad=1
     fi
     APT_AUTHORITY=$kept; fail=0
 
@@ -747,7 +747,7 @@ E: The following information from --solver 3.0 may provide additional context:
     # apt_known decides WHAT CAN BE INSTALLED; the simulation decides what
     # it is installed ONTO. Measured 2026-11-06: with apt_known reading the
     # image's populated dpkg status and the simulation reading an empty
-    # one, raye-desktop looked installable and then could not be located,
+    # one, slate-desktop looked installable and then could not be located,
     # apt said "Unable to locate package", no_archive() called that "no
     # archive" and the simulation never ran -- on four builds. A source
     # check, because the two questions agreeing is a property of the code,
@@ -759,12 +759,12 @@ E: The following information from --solver 3.0 may provide additional context:
         echo "     what it is installed onto are two different bases again, and"
         echo "     the install simulation goes quiet instead of red"; bad=1
     fi
-    if grep -q "Raye's own archive is not published yet" "$0"; then
-        echo "ok   an unpublished Raye archive is a note, not a failure"
+    if grep -q "Slate's own archive is not published yet" "$0"; then
+        echo "ok   an unpublished Slate archive is a note, not a failure"
     else
         echo "FAIL the unpublished-archive path is gone: --root on a real image"
-        echo "     fails on 'cannot install raye-desktop' instead of checking the"
-        echo "     archive part of what Raye needs"; bad=1
+        echo "     fails on 'cannot install slate-desktop' instead of checking the"
+        echo "     archive part of what Slate needs"; bad=1
     fi
 
     if grep -q 'if \[ ${#targets\[@\]} -eq 0 \]; then' "$0" &&
@@ -826,7 +826,7 @@ if [ "$APT" = 1 ] && [ "$fail" = 0 ]; then
 fi
 if [ "$fail" = 0 ]; then
     if [ "$APT_WEAK" = 1 ]; then
-        echo "ok: purge.list holds (the apt part could not speak for Raye here, see the notes)"
+        echo "ok: purge.list holds (the apt part could not speak for Slate here, see the notes)"
     else
         echo "ok: purge.list holds"
     fi

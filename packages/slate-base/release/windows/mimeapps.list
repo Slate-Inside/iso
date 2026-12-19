@@ -1,0 +1,11 @@
+[Default Applications]
+application/x-ms-dos-executable=slate-run-windows.desktop
+application/x-msdownload=slate-run-windows.desktop
+application/vnd.microsoft.portable-executable=slate-run-windows.desktop
+application/x-msi=slate-run-windows.desktop
+application/x-slate-vst3=slate-run-windows.desktop
+application/x-slate-clap=slate-run-windows.desktop
+application/msix=org.slate.windows.package.desktop
+application/appx=org.slate.windows.package.desktop
+application/msixbundle=org.slate.windows.package.desktop
+application/appxbundle=org.slate.windows.package.desktop

@@ -1,0 +1,47 @@
+#!/bin/sh
+# The first start of a ready-made Slate virtual machine.
+#
+# The image has no account at all. Until Slate Setup made one, SDDM signs in
+# slate-setup, a system account without a password, into the setup session
+# (slate-setup-session, the same as on the USB stick), and Setup asks the
+# questions of a new PC.
+#
+#   slate-first-start done      Setup's last job: the account exists
+#   slate-first-start cleanup   next start, before the sign-in screen: take
+#                              the setup account and Setup itself away
+#
+# SLATE_FIRST_START_ROOT stands for / in the tests.
+set -u
+
+root=${SLATE_FIRST_START_ROOT:-}
+dir=$root/var/lib/slate-first-start
+autologin=$root/etc/sddm.conf.d/zz-slate-first-start.conf
+sudoers=$root/etc/sudoers.d/slate-first-start
+wrapper=$root/usr/local/bin/calamares
+unit=$root/etc/systemd/system/slate-first-start.service
+packages="calamares-settings-slate calamares calamares-data libcalamares3.3 libcalamaresui3.3"
+
+case ${1:-} in
+done)
+    touch "$dir/done"
+    # signing in again as slate-setup has no point now, even if the
+    # cleanup never runs
+    rm -f "$autologin"
+    ;;
+cleanup)
+    [ -e "$dir/done" ] || exit 0
+    rm -f "$autologin" "$sudoers" "$wrapper"
+    if [ -z "$root" ]; then
+        userdel --force --remove slate-setup 2>/dev/null || true
+        DEBIAN_FRONTEND=noninteractive apt-get -y -q purge $packages ||
+            echo "slate-first-start: could not remove Setup, it stays installed" >&2
+        systemctl disable slate-first-start.service 2>/dev/null || true
+    fi
+    rm -f "$unit"
+    rm -rf "$dir"
+    ;;
+*)
+    echo "usage: slate-first-start done|cleanup" >&2
+    exit 2
+    ;;
+esac
