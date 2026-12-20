@@ -32,10 +32,10 @@ OUT = os.path.join(HERE, "themes", "slate")
 RELEASE_TOOL = os.path.join(HERE, "..", "..", "tools", "release_name.py")
 INTER = "/usr/share/fonts/opentype/inter"
 
-TEXT = (243, 234, 255)
-SECONDARY = (185, 168, 214)
-QUIET = (141, 126, 176)
-ACCENT = (123, 60, 255)
+TEXT = (237, 238, 239)
+SECONDARY = (174, 176, 181)
+QUIET = (132, 134, 139)
+ACCENT = (102, 107, 119)
 
 # must match icon_width and item_height in theme.txt; the height is also
 # that of the select_*.png highlight, which GRUB stretches badly. GRUB

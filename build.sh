@@ -69,7 +69,9 @@ GPG_KEY=${GPG_KEY:-AA3688B2A835B51C0F7AD805A24EB2629C501567}  # signing subkey o
 # with signing. The image could not be built at all.
 #
 # It is therefore NOT exported: the two steps that sign set it per command.
-GPG_HOME=${GNUPGHOME:-$(sed -n 's/^GNUPGHOME=//p' "$here/tools/release.local.conf" "$here/tools/release.conf" 2>/dev/null | head -n 1)}
+# release.local.conf exists only on the build machine that signs releases;
+# sed exits 2 when it is absent, which pipefail turned into a silent exit
+GPG_HOME=${GNUPGHOME:-$(sed -n 's/^GNUPGHOME=//p' "$here/tools/release.local.conf" "$here/tools/release.conf" 2>/dev/null | head -n 1 || true)}
 unset GNUPGHOME
 
 root=$WORK/chroot
@@ -84,6 +86,7 @@ python3 -B "$here/tools/release_name.py" --check ||
 # squeezed: slate-0.5-beta-<date>-amd64.iso, volume SLATE_0_5_BETA.
 # The release name (release-names) is only in os-release and friends.
 name=slate-$(tr 'A-Z ' 'a-z-' <<<"$version")-$stamp-amd64
+[ "${TEST_IMAGE:-0}" = 1 ] && name=$name-test
 volume=$(tr 'a-z. ' 'A-Z__' <<<"SLATE $version")
 
 say() { printf '\n\033[1;35m==>\033[0m %s\n' "$*"; }
@@ -145,6 +148,38 @@ add_proton_debs() {
     echo "slate-proton added"
 }
 
+# TEST_IMAGE=1: an image to try in a VM, made without slate-wine and
+# slate-proton (hours to build on their own). Empty stand-in packages with
+# those names satisfy slate-windows-apps and slate-gaming, so the rest of the
+# system installs as usual; Windows programs and Proton games do not run in
+# such an image. Never for a release: the ISO is named -test.
+TEST_IMAGE=${TEST_IMAGE:-0}
+add_test_stubs() {
+    local debs=$1 name stub provides
+    for name in slate-wine slate-wine-compat slate-proton; do
+        stub=$WORK/stub-$name
+        # winetricks asks for "wine": the real slate-wine-compat provides it
+        provides=
+        [ "$name" = slate-wine-compat ] && provides=$'Provides: wine\n'
+        rm -rf "$stub"
+        mkdir -p "$stub/DEBIAN" "$stub/usr/share/doc/$name"
+        cat > "$stub/DEBIAN/control" <<EOF
+Package: $name
+Version: 0~test
+Architecture: all
+Maintainer: SlateOS Team <bonjour@slateos.invalid>
+Section: misc
+Priority: optional
+${provides}Description: empty stand-in for $name (test image only)
+ Made by build.sh with TEST_IMAGE=1 so the image installs without the real
+ package. It holds nothing: what needs $name does not work.
+EOF
+        echo "Empty stand-in made by iso/build.sh TEST_IMAGE=1." > "$stub/usr/share/doc/$name/README"
+        dpkg-deb --root-owner-group -b "$stub" "$debs/${name}_0~test_all.deb" >/dev/null
+        echo "test image: empty $name stand-in added"
+    done
+}
+
 # The image must hold the very file apt is offered for a version it already
 # has. A package whose version did not move (slate-account, slate-archive,
 # slate-scx) is built again by every image build, and the new build is never
@@ -204,8 +239,23 @@ make_devroot() {
 }
 
 build_compiled() {
-    local dir=$1 out=$2 name
+    local dir=$1 out=$2 name pkgname key cache=
     name=$(basename "$dir")
+    # A test image reuses what an app last built when its source has not
+    # changed by a byte (and the packages built before it are the same), so a
+    # fix to one app does not recompile all ten. Never for a release.
+    if [ "$TEST_IMAGE" = 1 ]; then
+        pkgname=$(sed -n '1s/ .*//p' "$dir/debian/changelog")
+        key=$({ tar -C "$(dirname "$dir")" --sort=name --mtime=@0 --owner=0 --group=0 \
+                    --numeric-owner --exclude=.git -cf - "$name"
+                (cd "$out" && ls ./*.deb 2>/dev/null) || true; } | sha256sum | cut -c1-16)
+        cache=$WORK/compiled-cache/$name-$key
+        if [ -f "$cache/done" ]; then
+            say "Reusing $pkgname, unchanged since it was last built"
+            cp "$cache"/*.deb "$out/"
+            return 0
+        fi
+    fi
     make_devroot
     rm -rf "${devroot:?}/build"
     mkdir -p "$devroot/build"
@@ -238,8 +288,13 @@ build_compiled() {
     # 32096 MiB VM with no swap -- the kernel killed lto1 and the build died.
     # An explicit `-flto=N` appended LAST is what stops GCC deciding alone;
     # DEB_LDFLAGS_APPEND is the one that counts, since lto1 runs at link time.
+    # A test image (TEST_IMAGE=1) skips the compiled apps' test suites, as it
+    # does the host packages': it is for trying the system in a VM, and the
+    # suites are run on their own afterwards. Never for a release.
+    local copts=${DEB_BUILD_OPTIONS:-}
+    [ "$TEST_IMAGE" = 1 ] && copts="${copts:+$copts }nocheck"
     chroot "$devroot" /usr/bin/env -i HOME=/root LANG=C.UTF-8 DEBIAN_FRONTEND=noninteractive \
-        DEB_BUILD_OPTIONS="${DEB_BUILD_OPTIONS:-}" \
+        DEB_BUILD_OPTIONS="$copts" \
         DEB_CFLAGS_APPEND="${DEB_CFLAGS_APPEND:-}" \
         DEB_CXXFLAGS_APPEND="${DEB_CXXFLAGS_APPEND:-}" \
         DEB_LDFLAGS_APPEND="${DEB_LDFLAGS_APPEND:-}" \
@@ -256,6 +311,12 @@ build_compiled() {
                umount "$devroot/dev/pts"; umount "$devroot/proc"; return 1; }
     umount "$devroot/dev/pts"
     umount "$devroot/proc"
+    if [ -n "$cache" ]; then
+        rm -rf "$WORK/compiled-cache/$name-"*
+        mkdir -p "$cache"
+        cp "$devroot"/build/*.deb "$cache/"
+        touch "$cache/done"
+    fi
     mv "$devroot"/build/*.deb "$out/"
 }
 
@@ -281,7 +342,13 @@ build_packages() {
         cp -a "$dir" "$pkgsrc/"
         name=$(basename "$dir")
         buildlog=$WORK/$name.build.log
-        if ! (cd "$pkgsrc/$name" && dpkg-buildpackage -b -us -uc -tc) \
+        # A test image is built on whatever PC is at hand: these two packages'
+        # tests read that PC's own /etc and dpkg state, and the release-gate
+        # tests refuse a placeholder domain. They are run apart; never skip
+        # them for a release.
+        local opts=${DEB_BUILD_OPTIONS:-}
+        [ "$TEST_IMAGE" = 1 ] && opts="${opts:+$opts }nocheck"
+        if ! (cd "$pkgsrc/$name" && DEB_BUILD_OPTIONS="$opts" dpkg-buildpackage -b -us -uc -tc) \
                 > "$buildlog" 2>&1; then
             echo "build_packages: $name failed. Last 60 lines of $buildlog:" >&2
             tail -60 "$buildlog" >&2
@@ -294,8 +361,12 @@ build_packages() {
         [ -d "$dir/debian" ] && build_compiled "$dir" "$debs"
     done
     add_desktop_debs "$debs"
-    add_wine_debs "$debs"
-    add_proton_debs "$debs"
+    if [ "$TEST_IMAGE" = 1 ]; then
+        add_test_stubs "$debs"
+    else
+        add_wine_debs "$debs"
+        add_proton_debs "$debs"
+    fi
     prefer_published "$debs"
     ls -1 "$debs"
 
