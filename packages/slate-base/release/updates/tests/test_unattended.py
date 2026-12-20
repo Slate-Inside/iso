@@ -30,13 +30,24 @@ FREE = ["firefox", "libssl3t64", "openssl", "curl", "sudo", "libnss3",
         "linux-tools-common", "breeze-icon-theme"]
 
 
+def apt_env():
+    # apt-config also reads the machine's own /etc/apt: shut that out, so a
+    # build host running another distribution does not change the answer
+    import tempfile
+    d = tempfile.mkdtemp()
+    conf = os.path.join(d, "apt.conf")
+    with open(conf, "w") as f:
+        f.write('Dir::Etc::Parts "%s";\nDir::Etc::main "/dev/null";\n' % d)
+    return dict(os.environ, APT_CONFIG=conf)
+
+
 def blacklist():
     if not shutil.which("apt-config"):
         pytest.skip("apt-config is not installed")
     out = subprocess.run(
         ["apt-config", "-c", str(CONF), "dump", "--format", "%v%n",
          "Unattended-Upgrade::Package-Blacklist"],
-        capture_output=True, text=True, check=True).stdout
+        capture_output=True, text=True, check=True, env=apt_env()).stdout
     return [line for line in out.splitlines() if line]
 
 

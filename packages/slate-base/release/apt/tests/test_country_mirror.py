@@ -402,14 +402,27 @@ def test_listed_mirrors_still_answer_with_resolute():
 
 # ------------------------------------------------------------- the hook
 
+def apt_env():
+    # apt-config also reads the machine's own /etc/apt: shut that out, so a
+    # build host running another distribution does not change the answer
+    import tempfile
+    d = tempfile.mkdtemp()
+    conf = os.path.join(d, "apt.conf")
+    with open(conf, "w") as f:
+        f.write('Dir::Etc::Parts "%s";\nDir::Etc::main "/dev/null";\n' % d)
+    return dict(os.environ, APT_CONFIG=conf)
+
+
 def test_the_hook_runs_before_each_update_and_cannot_stop_it(tmp_path):
     try:
         dump = subprocess.run(["apt-config", "-c", str(HOOK), "dump"], capture_output=True,
-                              text=True, timeout=30)
+                              text=True, timeout=30, env=apt_env())
     except FileNotFoundError:
         pytest.skip("apt-config is not installed here")
     assert dump.returncode == 0, dump.stderr
     cmds = re.findall(r'^APT::Update::Pre-Invoke:: "(.*)";$', dump.stdout, re.M)
+    # apt-config also reads the build machine's own /etc/apt: keep only ours
+    cmds = [c for c in cmds if "slate-ubuntu-mirrors" in c]
     assert len(cmds) == 1
     cmd = cmds[0].replace('\\"', '"')
     assert "--refresh" in cmd and "|| true" in cmd
