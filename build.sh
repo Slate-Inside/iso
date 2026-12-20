@@ -222,7 +222,7 @@ prefer_published() {
 # account: slate-desktop depends on slate-account (Slate account, since 0.5.4)
 # slate-scx (game mode's scheduler) needs packages/slate-scx/upstream, which
 # fetch-scx.sh fills once; the build itself does not touch the network.
-compiled_sources() { echo "$src/installer $src/settings $src/store $src/theme $src/archive $src/files $src/apps $src/account $src/community $here/packages/slate-scx"; }
+compiled_sources() { echo "$src/installer $src/settings $src/store $src/theme $src/archive $src/files $src/apps $src/account $here/packages/slate-scx"; }
 
 make_devroot() {
     [ -x "$devroot/usr/bin/dpkg-buildpackage" ] && return
