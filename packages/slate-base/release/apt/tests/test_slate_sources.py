@@ -15,7 +15,7 @@ ARMORED = TOP / "keyring/slate-archive.asc"
 
 PRIMARY = "3A9B618DE52B2BBFA09F044BBFA3AB679829BDB1"
 SIGNING = "AA3688B2A835B51C0F7AD805A24EB2629C501567"
-MIRRORS = ["https://dl.slateos.invalid/apt/", "https://slate-inside.github.io/packages/"]
+MIRRORS = ["https://dl.slateinside.com/apt/", "https://slate-inside.github.io/packages/"]
 
 spec = importlib.util.spec_from_file_location("slate_release", TOP / "debian/slate_release.py")
 rr = importlib.util.module_from_spec(spec)

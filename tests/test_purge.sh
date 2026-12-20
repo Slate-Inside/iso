@@ -227,7 +227,7 @@ aptq() {
 # thing to install. The simulation at the bottom of check_apt installs onto
 # an EMPTY status (that is the point: a fresh system), and on an empty base
 # slate-desktop has no candidate at all, because the Slate archive is not
-# published yet: dl.slateos.invalid does not resolve and
+# published yet: dl.slateinside.com does not resolve and
 # slate-inside.github.io/packages answers 404. apt said "E: Unable to locate
 # package slate-desktop", no_archive() read that as "this tree has no
 # archive", and the test reported for days that the image carries no
@@ -420,7 +420,7 @@ check_apt() {
         echo "apt: checking slate-desktop and the live list"
     else
         # Not a failure when Slate's own archive simply is not published.
-        # Measured 2026-11-06: dl.slateos.invalid does not resolve and
+        # Measured 2026-11-06: dl.slateinside.com does not resolve and
         # slate-inside.github.io/packages answers 404, so not one slate-*
         # package has a candidate on a fresh base -- including the thirteen
         # slate-desktop depends on. The purge list is still answerable: hold

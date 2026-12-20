@@ -118,9 +118,9 @@ class Preferences(unittest.TestCase):
         self.assertGreaterEqual(int(self.prefs["termsofuse.acceptedDate"]), 1765972800000)
 
     def test_the_first_page_is_slateos(self):
-        # Firefox opens slateos.invalid when it starts; new tabs stay as they are
+        # Firefox opens slateinside.com when it starts; new tabs stay as they are
         self.expect({
-            "browser.startup.homepage": "https://slateos.invalid/",
+            "browser.startup.homepage": "https://slateinside.com/",
             "browser.startup.page": 1,
         })
 

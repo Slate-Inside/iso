@@ -1,7 +1,7 @@
 Source: slate-proton
 Section: games
 Priority: optional
-Maintainer: SlateOS Team <bonjour@slateos.invalid>
+Maintainer: SlateOS Team <bonjour@slateinside.com>
 Build-Depends: debhelper-compat (= 13),
                python3:any,
                python3-pytest <!nocheck>

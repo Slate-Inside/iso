@@ -102,7 +102,7 @@ def write(conf, iso, out, signed=True, keyring=rp.KEYRING, cut=True):
     tmp.mkdir(parents=True)
     if cut:
         digest, parts = split(iso, tmp / "parts", name)
-    else:  # the releases link to the whole ISO on dl.slateos.invalid: no parts
+    else:  # the releases link to the whole ISO on dl.slateinside.com: no parts
         digest, parts = digest_of(iso), []
     size = iso.stat().st_size
     lines = [f"{digest}  {name}"] + [f"{h}  {p}" for p, _, h in parts]
@@ -142,7 +142,7 @@ def main(argv=None):
     ap.add_argument("--dry-run", action="store_true", help="say what would be written")
     ap.add_argument("--no-sign", action="store_true", help="for a test only")
     ap.add_argument("--no-parts", action="store_true",
-                    help="no parts/: the releases link to the whole ISO on dl.slateos.invalid")
+                    help="no parts/: the releases link to the whole ISO on dl.slateinside.com")
     args = ap.parse_args(argv)
     iso, out = pathlib.Path(args.iso).resolve(), pathlib.Path(args.out)
     try:

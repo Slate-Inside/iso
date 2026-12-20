@@ -1,6 +1,6 @@
 #!/usr/bin/python3
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Uploads the apt tree and the release to Cloudflare R2 (dl.slateos.invalid).
+"""Uploads the apt tree and the release to Cloudflare R2 (dl.slateinside.com).
 
     publish-r2 --dry-run        what would go where, nothing is sent
     publish-r2                  the apt tree only (the ISO stays private)

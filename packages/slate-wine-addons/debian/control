@@ -1,7 +1,7 @@
 Source: slate-wine-addons
 Section: otherosfs
 Priority: optional
-Maintainer: SlateOS Team <bonjour@slateos.invalid>
+Maintainer: SlateOS Team <bonjour@slateinside.com>
 Build-Depends: debhelper-compat (= 13),
                xz-utils,
                zstd,

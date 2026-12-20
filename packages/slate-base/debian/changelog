@@ -748,7 +748,7 @@ slate-base (0.2~beta2.1) resolute; urgency=medium
 
 slate-base (0.2~beta2) resolute; urgency=medium
 
-  * Firefox opens on slateos.invalid.
+  * Firefox opens on slateinside.com.
   * Moving desktop icons drags the icon alone, not a box around it.
 
  -- techoraye <190692880+techoraye@users.noreply.github.com>  Sun, 08 Nov 2026 14:30:10 +0000

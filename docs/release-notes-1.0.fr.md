@@ -6,7 +6,7 @@ récente, la prise en charge des PC plus anciens, un compte Slate qui vous
 suit, les canaux de mise à jour Slate Insider, quatre nouvelles langues et un
 nouveau look.
 
-English: https://dl.slateos.invalid/iso/1.0/release-notes-1.0.md
+English: https://dl.slateinside.com/iso/1.0/release-notes-1.0.md
 
 ## Mettre à jour ou installer
 
@@ -17,7 +17,7 @@ English: https://dl.slateos.invalid/iso/1.0/release-notes-1.0.md
   s'installe pendant le redémarrage : laissez le PC allumé jusqu'au retour
   du bureau.
 - **Nouvelle installation :** téléchargez l'image sur
-  https://slateos.invalid/fr/download/, vérifiez-la, puis écrivez-la sur une
+  https://slateinside.com/fr/download/, vérifiez-la, puis écrivez-la sur une
   clé USB de 8 Go ou plus avec Rufus (mode Image DD) ou balenaEtcher.
   Démarrez l'ordinateur sur la clé (souvent F12, F11, F8 ou Échap à
   l'allumage). La clé ouvre Essayer Slate, avec une icône Installer sur le
@@ -97,8 +97,8 @@ English: https://dl.slateos.invalid/iso/1.0/release-notes-1.0.md
 
 ## Signaler un problème
 
-Dites-le-nous sur Discord, https://www.slateos.invalid/discord, ou écrivez à
-bonjour@slateos.invalid. Indiquez votre ordinateur, ce que vous avez fait, ce
+Dites-le-nous sur Discord, https://www.slateinside.com/discord, ou écrivez à
+bonjour@slateinside.com. Indiquez votre ordinateur, ce que vous avez fait, ce
 que vous attendiez et ce qui s'est passé. Une photo de l'écran aide.
 
 SlateOS est basé sur Ubuntu. Il n'est ni affilié à Canonical Ltd. ni

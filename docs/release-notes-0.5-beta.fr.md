@@ -7,7 +7,7 @@ ordinateur de rechange ou à côté de votre système actuel, pas sur la
 seule machine dont vous dépendez. Une 0.3 Bêta déjà installée reçoit
 tout ceci par Slate Update.
 
-English: https://dl.slateos.invalid/iso/0.5-beta/release-notes-0.5-beta.md
+English: https://dl.slateinside.com/iso/0.5-beta/release-notes-0.5-beta.md
 
 ## Nouveau dans la 0.5
 
@@ -141,7 +141,7 @@ English: https://dl.slateos.invalid/iso/0.5-beta/release-notes-0.5-beta.md
 
 | Fichier | |
 |---|---|
-| `slate-0.5-beta-amd64.iso` | l'image, sur https://dl.slateos.invalid/iso/0.5-beta/ |
+| `slate-0.5-beta-amd64.iso` | l'image, sur https://dl.slateinside.com/iso/0.5-beta/ |
 | `slate-0.5-beta-amd64.iso.part1`, `.part2` | la même image en deux morceaux, sur GitHub (limite de 2 Go par fichier) |
 | `SHA256SUMS`, `SHA256SUMS.asc` | les sommes de contrôle et leur signature |
 | `slate-archive.asc` | la clé de l'archive SlateOS |
@@ -204,7 +204,7 @@ l'allumage).
   l'installateur de Paint.NET s'arrête encore sur une erreur.
 - Roblox Studio ne permet pas encore de se connecter depuis sa propre
   fenêtre : passez par Login via Browser.
-- Slate Update va chercher les paquets de Slate sur slateos.invalid
+- Slate Update va chercher les paquets de Slate sur slateinside.com
   et sur GitHub. Tant que vous n'êtes pas connecté, les Paramètres
   indiquent que la recherche de mises à jour n'a pas pu se faire.
 - Les mesures de performance face à Windows sur du vrai matériel ne sont
@@ -228,7 +228,7 @@ l'allumage).
 ## Signaler un problème
 
 Ouvrez un ticket sur https://github.com/Slate-Inside/releases/issues ou
-écrivez à bonjour@slateos.invalid. Dites quel ordinateur vous avez, ce que
+écrivez à bonjour@slateinside.com. Dites quel ordinateur vous avez, ce que
 vous avez fait, ce que vous attendiez et ce qui s'est passé. Une photo de
 l'écran aide beaucoup.
 

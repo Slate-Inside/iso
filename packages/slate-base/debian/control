@@ -1,7 +1,7 @@
 Source: slate-base
 Section: misc
 Priority: optional
-Maintainer: SlateOS Team <bonjour@slateos.invalid>
+Maintainer: SlateOS Team <bonjour@slateinside.com>
 Build-Depends: debhelper-compat (= 13),
                python3:any,
                python3-pytest <!nocheck>,
@@ -18,7 +18,7 @@ Depends: ${misc:Depends}
 Description: OpenPGP key of the SlateOS package archive
  The public key apt uses to check packages from the SlateOS archive,
  the apt source that points to it and the list of its mirrors
- (slateos.invalid first, GitHub second).
+ (slateinside.com first, GitHub second).
 
 Package: slate-release
 Architecture: all

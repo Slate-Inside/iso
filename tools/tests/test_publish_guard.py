@@ -193,7 +193,7 @@ class GuardTests(unittest.TestCase):
         size = (src / "demo_1.0.tar.xz").stat().st_size
         (src / "demo_1.0.dsc").write_text(
             f"Format: 3.0 (native)\nSource: demo\nBinary: demo\nArchitecture: any\n"
-            f"Version: 1.0\nMaintainer: Slate <bonjour@slateos.invalid>\n"
+            f"Version: 1.0\nMaintainer: Slate <bonjour@slateinside.com>\n"
             f"Checksums-Sha256:\n {digest} {size} demo_1.0.tar.xz\n"
             f"Files:\n 00000000000000000000000000000000 {size} demo_1.0.tar.xz\n")
         pr.build(sorted(self.debs.glob("*.deb")), self.out, self.conf,

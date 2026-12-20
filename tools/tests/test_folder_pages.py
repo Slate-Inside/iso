@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Every folder of the apt tree has an index.html, and only that.
 
-dl.slateos.invalid and the GitHub Pages mirror show a folder browser. The
+dl.slateinside.com and the GitHub Pages mirror show a folder browser. The
 pages must never turn into a way around the audit: an index.html that is
 not a page these tools write, or that carries a key, is refused like any
 other file; nothing else but index.html is allowed next to the packages.

@@ -218,7 +218,7 @@ class GitHubTests(unittest.TestCase):
         self.assertIn("touch \"$work/.nojekyll\"", job)
         self.assertIn("git push -q --force git@github.com:Slate-Inside/packages.git main", job)
         self.assertIn("repos/Slate-Inside/packages/pages", job)
-        self.assertIn("bonjour@slateos.invalid", job)
+        self.assertIn("bonjour@slateinside.com", job)
 
     def test_pages_copy_is_made_where_the_machine_says(self):
         # the copy is ~2x the tree, made by the GitHub user (no root reserve):

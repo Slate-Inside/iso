@@ -32,7 +32,7 @@ import slate_publish as rp  # noqa: E402
 
 GITHUB_FILE_LIMIT = 100 * 1000 * 1000      # git refuses bigger files
 RELEASE_FILE_LIMIT = 2 * 1024 ** 3          # per release asset
-AUTHOR = "SlateOS Team <bonjour@slateos.invalid>"
+AUTHOR = "SlateOS Team <bonjour@slateinside.com>"
 
 
 def check_tree(tree, conf, keyring=rp.KEYRING):

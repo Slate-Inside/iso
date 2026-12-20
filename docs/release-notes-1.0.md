@@ -5,7 +5,7 @@ the Slate kernel, Slate Proton for games, a newer Windows layer, support for
 older PCs, a Slate account that follows you, Slate Insider update channels,
 four new languages and a new look.
 
-Français : https://dl.slateos.invalid/iso/1.0/release-notes-1.0.fr.md
+Français : https://dl.slateinside.com/iso/1.0/release-notes-1.0.fr.md
 
 ## Update or install
 
@@ -14,7 +14,7 @@ Français : https://dl.slateos.invalid/iso/1.0/release-notes-1.0.fr.md
   Settings > Slate Update and click Check for updates, then restart when it
   asks. The update installs while the PC restarts; leave it on until the
   desktop is back.
-- **New install:** download the image from https://slateos.invalid/en/download/,
+- **New install:** download the image from https://slateinside.com/en/download/,
   check it, and write it to a USB stick of 8 GB or more with Rufus (DD Image
   mode) or balenaEtcher. Start the computer from the stick (often F12, F11,
   F8 or Esc at power on). The stick opens Try Slate, with an Install icon on
@@ -83,8 +83,8 @@ Français : https://dl.slateos.invalid/iso/1.0/release-notes-1.0.fr.md
 
 ## Report a problem
 
-Tell us on Discord, https://www.slateos.invalid/discord, or write to
-bonjour@slateos.invalid. Say what computer you have, what you did, what you
+Tell us on Discord, https://www.slateinside.com/discord, or write to
+bonjour@slateinside.com. Say what computer you have, what you did, what you
 expected and what happened. A photo of the screen helps.
 
 SlateOS is based on Ubuntu. It is not affiliated with or endorsed by

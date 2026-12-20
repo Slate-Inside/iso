@@ -34,8 +34,8 @@ pref("browser.aboutwelcome.enabled", false);
 pref("startup.homepage_welcome_url", "");
 pref("startup.homepage_override_url", "");
 
-// Firefox opens slateos.invalid when it starts. New tabs keep their own page.
-pref("browser.startup.homepage", "https://slateos.invalid/");
+// Firefox opens slateinside.com when it starts. New tabs keep their own page.
+pref("browser.startup.homepage", "https://slateinside.com/");
 pref("browser.startup.page", 1);
 pref("termsofuse.bypassNotification", true);
 pref("termsofuse.acceptedVersion", 999);

@@ -6,7 +6,7 @@ jeux Windows sur les puces graphiques anciennes, un affichage du volume qui
 ne gêne plus, un clavier à l'écran qui fonctionne, et de nombreuses
 corrections.
 
-English: https://dl.slateos.invalid/iso/2.0/release-notes-2.0.md
+English: https://dl.slateinside.com/iso/2.0/release-notes-2.0.md
 
 ## Mettre à jour ou installer
 
@@ -15,7 +15,7 @@ English: https://dl.slateos.invalid/iso/2.0/release-notes-2.0.md
   Slate Update, cliquez sur Rechercher des mises à jour, puis redémarrez
   quand il le demande. Rien de ce que vous avez installé n'est retiré.
 - **Nouvelle installation :** téléchargez l'image sur
-  https://slateos.invalid/fr/download/, vérifiez-la et écrivez-la sur une clé
+  https://slateinside.com/fr/download/, vérifiez-la et écrivez-la sur une clé
   USB de 8 Go ou plus avec Rufus (mode DD Image), balenaEtcher ou Ventoy.
   Démarrez l'ordinateur sur la clé (souvent F12, F11, F8 ou Échap à
   l'allumage).
@@ -84,8 +84,8 @@ encore sur de vrais PC**.
 
 ## Signaler un problème
 
-Dites-le-nous sur Discord, https://www.slateos.invalid/discord, ou écrivez à
-bonjour@slateos.invalid. Précisez votre ordinateur, ce que vous avez fait, ce
+Dites-le-nous sur Discord, https://www.slateinside.com/discord, ou écrivez à
+bonjour@slateinside.com. Précisez votre ordinateur, ce que vous avez fait, ce
 que vous attendiez et ce qui s'est passé. Une photo de l'écran aide.
 
 SlateOS est basée sur Ubuntu. Elle n'est ni affiliée à Canonical Ltd. ni

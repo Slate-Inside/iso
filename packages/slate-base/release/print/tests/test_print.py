@@ -112,7 +112,7 @@ class FileNames(unittest.TestCase):
             "Untitled - Notepad": "Document.pdf",
             "notes.txt - Notepad": "notes.pdf",
             "Rapport final.docx": "Rapport final.pdf",
-            "https://slateos.invalid/download/": "download.pdf",
+            "https://slateinside.com/download/": "download.pdf",
             "C:\\Users\\me\\Plan.xlsx": "Plan.pdf",
             "Budget: 2026?": "Budget 2026.pdf",
             "": "Document.pdf",

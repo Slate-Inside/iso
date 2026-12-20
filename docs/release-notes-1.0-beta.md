@@ -6,7 +6,7 @@ an automatic game mode and many fixes. It is still a beta: install it on a
 spare computer or next to your current system, not on the only machine you
 depend on.
 
-Français : https://dl.slateos.invalid/iso/1.0-beta/release-notes-1.0-beta.fr.md
+Français : https://dl.slateinside.com/iso/1.0-beta/release-notes-1.0-beta.fr.md
 
 ## Update or install
 
@@ -15,7 +15,7 @@ Français : https://dl.slateos.invalid/iso/1.0-beta/release-notes-1.0-beta.fr.md
   Settings > Slate Update and click Check for updates, then restart when it
   asks. The update installs while the PC restarts; leave it on until the
   desktop is back.
-- **New install:** download the image from https://slateos.invalid/en/download/,
+- **New install:** download the image from https://slateinside.com/en/download/,
   check it, and write it to a USB stick of 8 GB or more with Rufus (DD Image
   mode) or balenaEtcher. Start the computer from the stick (often F12, F11,
   F8 or Esc at power on).
@@ -118,8 +118,8 @@ Français : https://dl.slateos.invalid/iso/1.0-beta/release-notes-1.0-beta.fr.md
 
 ## Report a problem
 
-Tell us on Discord, https://www.slateos.invalid/discord, or write to
-bonjour@slateos.invalid. Say what computer you have, what you did, what you
+Tell us on Discord, https://www.slateinside.com/discord, or write to
+bonjour@slateinside.com. Say what computer you have, what you did, what you
 expected and what happened. A photo of the screen helps.
 
 ## Before: SlateOS 1.0 Beta Brocken (November 19, 2026)

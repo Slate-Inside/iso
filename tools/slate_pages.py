@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Folder pages for dl.slateos.invalid and the GitHub Pages mirror.
+"""Folder pages for dl.slateinside.com and the GitHub Pages mirror.
 
 Every folder of the apt tree gets an index.html that lists what is in it,
 so a visitor sees a folder browser instead of a 404. Only links between
@@ -87,7 +87,7 @@ def _page(title, body, eye):
             "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n"
             f"<title>{html.escape(name)} &middot; {html.escape(title)}</title>\n<style>{STYLE}</style>\n</head>\n<body>\n<main>\n"
             f"<header>{eye}<span>{html.escape(name)} downloads</span></header>\n{body}\n"
-            "<footer>SlateOS &middot; <a href=\"https://slateos.invalid/\">slateos.invalid</a></footer>\n"
+            "<footer>SlateOS &middot; <a href=\"https://slateinside.com/\">slateinside.com</a></footer>\n"
             "</main>\n</body>\n</html>\n")
 
 
@@ -139,8 +139,8 @@ def write_folder_pages(tree, root_name="apt"):
 
 
 def root_page():
-    """The page at the top of the dl.slateos.invalid bucket."""
-    body = ("<h1>dl.slateos.invalid</h1>\n"
+    """The page at the top of the dl.slateinside.com bucket."""
+    body = ("<h1>dl.slateinside.com</h1>\n"
             "<p>This is where SlateOS is downloaded from. It holds the Slate package "
             "archive, which every Slate system reads its updates from.</p>\n"
             "<table>\n<thead><tr><th>Name</th><th class=\"d\">What</th></tr></thead>\n<tbody>\n"

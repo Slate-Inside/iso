@@ -6,7 +6,7 @@ beta. Install it on a spare computer or next to your current system, not
 on the only machine you depend on. A 0.3 Beta already installed gets all
 of this through Slate Update.
 
-Français : https://dl.slateos.invalid/iso/0.5-beta/release-notes-0.5-beta.fr.md
+Français : https://dl.slateinside.com/iso/0.5-beta/release-notes-0.5-beta.fr.md
 
 ## New in 0.5
 
@@ -119,7 +119,7 @@ Français : https://dl.slateos.invalid/iso/0.5-beta/release-notes-0.5-beta.fr.md
 
 | File | |
 |---|---|
-| `slate-0.5-beta-amd64.iso` | the image, from https://dl.slateos.invalid/iso/0.5-beta/ |
+| `slate-0.5-beta-amd64.iso` | the image, from https://dl.slateinside.com/iso/0.5-beta/ |
 | `slate-0.5-beta-amd64.iso.part1`, `.part2` | the same image in two parts, on GitHub (2 GB limit per file) |
 | `SHA256SUMS`, `SHA256SUMS.asc` | checksums and their signature |
 | `slate-archive.asc` | the SlateOS archive key |
@@ -175,7 +175,7 @@ Start the computer from the stick (often F12, F11, F8 or Esc at power on).
   on an error.
 - Roblox Studio cannot be signed in to from its own window yet: use
   Login via Browser.
-- Slate Update checks slateos.invalid and GitHub for Slate's own packages.
+- Slate Update checks slateinside.com and GitHub for Slate's own packages.
   Until you are online, Settings shows that updates could not be checked.
 - Benchmarks against Windows on real hardware are not done yet.
 - `add-apt-repository -c` and `-p` (adding a component or a pocket) can pick
@@ -196,7 +196,7 @@ Start the computer from the stick (often F12, F11, F8 or Esc at power on).
 ## Report a problem
 
 Open an issue at https://github.com/Slate-Inside/releases/issues, or write
-to bonjour@slateos.invalid. Say what computer you have, what you did, what
+to bonjour@slateinside.com. Say what computer you have, what you did, what
 you expected and what happened. A photo of the screen helps.
 
 SlateOS is based on Ubuntu. It is not affiliated with or endorsed by

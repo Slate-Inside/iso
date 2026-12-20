@@ -90,7 +90,7 @@ Description: Newer versions of some programs (source code)
 Suite: resolute
 RepositoryType: deb
 BaseURI: mirror+file:/etc/apt/mirrors/slate.list
-MatchURI: dl\.slateos\.invalid/apt|slate-inside\.github\.io/packages|mirror\+file:/etc/apt/mirrors/slate\.list
+MatchURI: dl\.slateinside\.com/apt|slate-inside\.github\.io/packages|mirror\+file:/etc/apt/mirrors/slate\.list
 Description: SlateOS 2.0
 Component: main
 CompDescription: Made for SlateOS

@@ -5,8 +5,8 @@ Everything runs on the build machine as root. Settings are in `release.conf`
 
 | Where | What |
 |---|---|
-| `https://dl.slateos.invalid/apt/` | apt tree on Cloudflare R2, first mirror |
-| `https://dl.slateos.invalid/iso/<release>/` | ISO, SHA256SUMS(.asc), key, release notes |
+| `https://dl.slateinside.com/apt/` | apt tree on Cloudflare R2, first mirror |
+| `https://dl.slateinside.com/iso/<release>/` | ISO, SHA256SUMS(.asc), key, release notes |
 | `https://slate-inside.github.io/packages/` | the same apt tree on GitHub Pages (Slate-Inside/packages) |
 | `github.com/Slate-Inside/releases` | the ISO in two parts, in a release tagged `v<release>` |
 
@@ -15,7 +15,7 @@ R2 first, GitHub second; apt switches by itself when one does not answer.
 
 ## Once
 
-1. Cloudflare: an R2 bucket, its custom domain `dl.slateos.invalid`, and an
+1. Cloudflare: an R2 bucket, its custom domain `dl.slateinside.com`, and an
    API token with Object Read & Write on that bucket. Write
    `/var/lib/slate-release/r2.env` (root, 0600):
 
@@ -69,8 +69,8 @@ Every folder of the tree gets an `index.html` (`slate_pages.py`), written
 after Release is signed: apt never reads them, a visitor browses the
 tree. publish-r2 also puts a page at the top of the bucket
 (`$STAGE/www/index.html`, outside `apt/`). R2 does not serve
-`index.html` by itself; two Cloudflare rules on the zone slateos.invalid,
-for the host dl.slateos.invalid only, do:
+`index.html` by itself; two Cloudflare rules on the zone slateinside.com,
+for the host dl.slateinside.com only, do:
 
 - URL rewrite (phase `http_request_transform`): a path ending in `/`
   is fetched as that path + `index.html`;
@@ -184,7 +184,7 @@ newer versions until Stable catches up).
 A channel suite that has never been published makes `apt update` fail on the PCs that chose
 it: publish-r2 and publish-github refuse a tree where one of the four suites is missing or
 not signed (`slate_publish.audit_channels`), and publish-r2 reads the InRelease of all four on
-dl.slateos.invalid after the upload.
+dl.slateinside.com after the upload.
 
 ## First publication of SlateOS 1.0 (prepared, not run)
 
@@ -201,7 +201,7 @@ four suites the first time, so no channel points to a missing suite:
     tools/publish-r2 apt --dry-run && tools/publish-github apt --dry-run
     tools/publish-mirrors                                                    # R2, then GitHub Pages
     for s in resolute resolute-public-beta resolute-beta resolute-dev; do
-        curl -fsS -o /dev/null -w "%{http_code} $s\n" https://dl.slateos.invalid/apt/dists/$s/InRelease
+        curl -fsS -o /dev/null -w "%{http_code} $s\n" https://dl.slateinside.com/apt/dists/$s/InRelease
         curl -fsS -o /dev/null -w "%{http_code} $s\n" https://slate-inside.github.io/packages/dists/$s/InRelease
     done
     /root/slate-final/tools/push-mirrors.py && /root/slate-final/tools/publish-git-mirror.py   # code mirrors

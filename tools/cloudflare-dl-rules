@@ -1,12 +1,12 @@
 #!/usr/bin/python3
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""The two Cloudflare rules that make dl.slateos.invalid a folder browser.
+"""The two Cloudflare rules that make dl.slateinside.com a folder browser.
 
     cloudflare-dl-rules            show the rules it would set, and what is there now
     cloudflare-dl-rules --apply    set them (the other rules of the phases are kept)
 
-R2 does not serve index.html for a folder. On the zone slateos.invalid,
-for the host dl.slateos.invalid only:
+R2 does not serve index.html for a folder. On the zone slateinside.com,
+for the host dl.slateinside.com only:
 
   rewrite   (http_request_transform)        a path ending in / is fetched
                                             as that path + index.html
@@ -37,8 +37,8 @@ import slate_pages  # noqa: E402
 import slate_publish as rp  # noqa: E402
 
 API = "https://api.cloudflare.com/client/v4"
-ZONE = "slateos.invalid"
-HOST = "dl.slateos.invalid"
+ZONE = "slateinside.com"
+HOST = "dl.slateinside.com"
 PATH = "http.request.uri.path"
 REF_INDEX, REF_SLASH = "slate_dl_folder_index", "slate_dl_folder_slash"
 
@@ -88,7 +88,7 @@ def quoted(values):
 def wanted_rules(tree):
     index = {
         "ref": REF_INDEX,
-        "description": "dl.slateos.invalid: a folder is served by its index.html",
+        "description": "dl.slateinside.com: a folder is served by its index.html",
         "expression": f'(http.host eq "{HOST}" and ends_with({PATH}, "/"))',
         "action": "rewrite",
         "action_parameters": {"uri": {"path": {"expression": f'concat({PATH}, "{slate_pages.INDEX}")'}}},
@@ -96,7 +96,7 @@ def wanted_rules(tree):
     }
     slash = {
         "ref": REF_SLASH,
-        "description": "dl.slateos.invalid: a folder without its final / gets it",
+        "description": "dl.slateinside.com: a folder without its final / gets it",
         "expression": (f'(http.host eq "{HOST}" and not ends_with({PATH}, "/") and '
                        f'({PATH} in {quoted(dists_folders(tree))} or '
                        f'(starts_with({PATH}, "/apt/pool/") and not {PATH} contains ".")))'),

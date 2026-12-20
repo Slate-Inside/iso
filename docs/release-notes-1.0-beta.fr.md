@@ -6,7 +6,7 @@ de Windows, un mode jeu automatique et beaucoup de corrections. C'est
 toujours une bêta : installez-la sur un ordinateur de rechange ou à côté de
 votre système actuel, pas sur la seule machine dont vous dépendez.
 
-English: https://dl.slateos.invalid/iso/1.0-beta/release-notes-1.0-beta.md
+English: https://dl.slateinside.com/iso/1.0-beta/release-notes-1.0-beta.md
 
 ## Mettre à jour ou installer
 
@@ -16,7 +16,7 @@ English: https://dl.slateos.invalid/iso/1.0-beta/release-notes-1.0-beta.md
   à jour, puis redémarrez quand il le demande. La mise à jour s'installe
   pendant le redémarrage ; laissez le PC allumé jusqu'au retour du bureau.
 - **Nouvelle installation :** téléchargez l'image sur
-  https://slateos.invalid/fr/telecharger/, vérifiez-la, et écrivez-la sur une
+  https://slateinside.com/fr/telecharger/, vérifiez-la, et écrivez-la sur une
   clé USB de 8 Go ou plus avec Rufus (mode DD Image) ou balenaEtcher.
   Démarrez l'ordinateur sur la clé (souvent F12, F11, F8 ou Échap à
   l'allumage).
@@ -139,8 +139,8 @@ English: https://dl.slateos.invalid/iso/1.0-beta/release-notes-1.0-beta.md
 
 ## Signaler un problème
 
-Dites-le-nous sur Discord, https://www.slateos.invalid/discord, ou écrivez à
-bonjour@slateos.invalid. Dites quel ordinateur vous avez, ce que vous avez
+Dites-le-nous sur Discord, https://www.slateinside.com/discord, ou écrivez à
+bonjour@slateinside.com. Dites quel ordinateur vous avez, ce que vous avez
 fait, ce que vous attendiez et ce qui s'est passé. Une photo de l'écran
 aide.
 

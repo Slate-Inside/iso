@@ -64,9 +64,9 @@ menu...).
 
 Next to the ISO, in the same release folder:
 
-    https://dl.slateos.invalid/iso/<release>/slate-<release>-amd64.qcow2
-    https://dl.slateos.invalid/iso/<release>/slate-<release>-amd64-virtualbox.ova
-    https://dl.slateos.invalid/iso/<release>/slate-<release>-amd64-vmware.ova
+    https://dl.slateinside.com/iso/<release>/slate-<release>-amd64.qcow2
+    https://dl.slateinside.com/iso/<release>/slate-<release>-amd64-virtualbox.ova
+    https://dl.slateinside.com/iso/<release>/slate-<release>-amd64-vmware.ova
 
 and their lines added to that release's SHA256SUMS before it is signed.
 Each file is about 3.1 GB: over GitHub's 2 GiB limit per release file, so

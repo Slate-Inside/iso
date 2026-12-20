@@ -5,7 +5,7 @@ KDE Plasma as a third desktop, smoother games, Windows games on older
 graphics chips, a volume display that stays out of the way, an on-screen
 keyboard that works, and many fixes.
 
-Français : https://dl.slateos.invalid/iso/2.0/release-notes-2.0.fr.md
+Français : https://dl.slateinside.com/iso/2.0/release-notes-2.0.fr.md
 
 ## Update or install
 
@@ -13,7 +13,7 @@ Français : https://dl.slateos.invalid/iso/2.0/release-notes-2.0.fr.md
   brings 2.0 by itself. To get it now, open Settings > Slate Update and click
   Check for updates, then restart when it asks. Nothing you installed is
   removed.
-- **New install:** download the image from https://slateos.invalid/en/download/,
+- **New install:** download the image from https://slateinside.com/en/download/,
   check it, and write it to a USB stick of 8 GB or more with Rufus (DD Image
   mode), balenaEtcher or Ventoy. Start the computer from the stick (often
   F12, F11, F8 or Esc at power on).
@@ -74,8 +74,8 @@ machines, with Slate, KDE Plasma and Hyprland, but **not yet on real PCs**.
 
 ## Report a problem
 
-Tell us on Discord, https://www.slateos.invalid/discord, or write to
-bonjour@slateos.invalid. Say what computer you have, what you did, what you
+Tell us on Discord, https://www.slateinside.com/discord, or write to
+bonjour@slateinside.com. Say what computer you have, what you did, what you
 expected and what happened. A photo of the screen helps.
 
 SlateOS is based on Ubuntu. It is not affiliated with or endorsed by

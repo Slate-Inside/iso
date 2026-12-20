@@ -625,7 +625,7 @@ suite("iso/purge", "iso", ["bash", "tests/test_purge.sh"],
                  "checks 205 packages and passes with Recommends off (1556) "
                  "and on (1968)"),
                 ("Slate's own archive is not published yet",
-                 "slate-desktop cannot be installed because dl.slateos.invalid "
+                 "slate-desktop cannot be installed because dl.slateinside.com "
                  "does not resolve and slate-inside.github.io/packages answers "
                  "404, so the archive part of what Slate needs is checked "
                  "instead")],

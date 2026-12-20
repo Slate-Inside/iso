@@ -47,7 +47,7 @@ def make_deb(folder, name, version, payload="1", arch="all"):
     (root / "usr/share/demo" / name).write_text(payload)
     (root / "DEBIAN/control").write_text(
         f"Package: {name}\nVersion: {version}\nArchitecture: {arch}\n"
-        "Maintainer: Slate <bonjour@slateos.invalid>\nDescription: test package\n")
+        "Maintainer: Slate <bonjour@slateinside.com>\nDescription: test package\n")
     digest = subprocess.run(["md5sum", f"usr/share/demo/{name}"], cwd=root,
                             capture_output=True, text=True, check=True).stdout
     (root / "DEBIAN/md5sums").write_text(digest)
@@ -247,7 +247,7 @@ class PublishRepoTests(unittest.TestCase):
         self.fallback(f"http://127.0.0.2:{free_port()}/apt/")
 
     def test_apt_falls_back_when_the_first_mirror_does_not_resolve(self):
-        # the state of dl.slateos.invalid until its bucket and DNS exist:
+        # the state of dl.slateinside.com until its bucket and DNS exist:
         # the name gives no address at all (.invalid never resolves, RFC 6761)
         self.fallback("http://dl.slate-mirror-down.invalid/apt/")
 
@@ -277,7 +277,7 @@ class PublishRepoTests(unittest.TestCase):
         # the shipped files, with test addresses in place of the real ones
         alive = f"http://127.0.0.1:{server.server_address[1]}/"
         mirrors = (APT_DIR / "slate-mirrors.list").read_text()
-        mirrors = mirrors.replace("https://dl.slateos.invalid/apt/", dead)
+        mirrors = mirrors.replace("https://dl.slateinside.com/apt/", dead)
         mirrors = mirrors.replace("https://slate-inside.github.io/packages/", alive)
         (root / "etc/mirrors/slate.list").write_text(mirrors)
         source = (APT_DIR / "slate.sources").read_text()
@@ -287,7 +287,7 @@ class PublishRepoTests(unittest.TestCase):
         (root / "etc/sources.list").write_text("")
         (root / "state/status").write_text(
             "Package: slate-demo\nStatus: install ok installed\nVersion: 1.0\n"
-            "Architecture: all\nMaintainer: Slate <bonjour@slateos.invalid>\n"
+            "Architecture: all\nMaintainer: Slate <bonjour@slateinside.com>\n"
             "Description: test package\n\n")
         conf = root / "apt.conf"
         conf.write_text("\n".join([

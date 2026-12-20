@@ -218,7 +218,7 @@ OS_ID = 94
 
 
 def _uuid(stem, what):
-    return str(uuid.uuid5(uuid.NAMESPACE_URL, "https://slateos.invalid/vm/%s/%s" % (stem, what)))
+    return str(uuid.uuid5(uuid.NAMESPACE_URL, "https://slateinside.com/vm/%s/%s" % (stem, what)))
 
 
 def _item(fields, required=True):
@@ -234,8 +234,8 @@ def _product(product, version):
             "      <Product>%s</Product>\n"
             "      <Vendor>SlateOS</Vendor>\n"
             "      <Version>%s</Version>\n"
-            "      <ProductUrl>https://slateos.invalid</ProductUrl>\n"
-            "      <VendorUrl>https://slateos.invalid</VendorUrl>\n"
+            "      <ProductUrl>https://slateinside.com</ProductUrl>\n"
+            "      <VendorUrl>https://slateinside.com</VendorUrl>\n"
             "    </ProductSection>\n" % (html.escape(product), html.escape(version)))
 
 

@@ -167,7 +167,7 @@ add_test_stubs() {
 Package: $name
 Version: 0~test
 Architecture: all
-Maintainer: SlateOS Team <bonjour@slateos.invalid>
+Maintainer: SlateOS Team <bonjour@slateinside.com>
 Section: misc
 Priority: optional
 ${provides}Description: empty stand-in for $name (test image only)
