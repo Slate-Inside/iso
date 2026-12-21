@@ -35,6 +35,9 @@ téléchargement n'est nécessaire pour recevoir les corrections.
 
 ## Problèmes connus
 
+- Le menu de démarrage et l'installateur de cette image affichent « 2.0 ».
+  C'est bien SlateOS 1.0 : après l'installation, la première mise à jour
+  affiche 1.0 partout.
 - Le russe n'est pas encore complet dans les Paramètres et le Store.
 - Avec le thème clair, les petites icônes de dossier de l'Explorateur sont noires.
 

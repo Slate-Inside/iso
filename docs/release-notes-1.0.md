@@ -34,6 +34,8 @@ download to get fixes.
 
 ## Known issues
 
+- The boot menu and installer of this image say "2.0". It is SlateOS 1.0:
+  after you install, the first update makes the system say 1.0 everywhere.
 - Russian is not complete yet in Settings and the Store.
 - In the light theme, the small folder icons in File Explorer are black.
 
