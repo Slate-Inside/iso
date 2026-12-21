@@ -1,3 +1,9 @@
+slate-base (1.0.37) resolute; urgency=medium
+
+  * SlateOS 1.0: the first release of SlateOS
+
+ -- SlateOS Team <bonjour@slateinside.com>  Sun, 20 Dec 2026 23:35:06 -0700
+
 slate-base (1.0.36) resolute; urgency=medium
 
   * Show an icon for Windows programs whose own icon can't be read
