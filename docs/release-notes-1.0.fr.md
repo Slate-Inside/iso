@@ -1,105 +1,48 @@
 # SlateOS 1.0
 
-La première version stable de SlateOS, sortie le 26 novembre 2026. Elle
-apporte le noyau Slate, Slate Proton pour les jeux, une couche Windows plus
-récente, la prise en charge des PC plus anciens, un compte Slate qui vous
-suit, les canaux de mise à jour Slate Insider, quatre nouvelles langues et un
-nouveau look.
+SlateOS 1.0 est notre première version, décembre 2026. C'est un bureau
+complet construit sur Ubuntu, avec son propre bureau Slate, son Store, ses
+Paramètres et son Explorateur de fichiers, les programmes et jeux Windows
+avec Slate WinLayer et Slate Proton, et des mises à jour qui s'installent
+d'elles-mêmes.
 
 English: https://dl.slateinside.com/iso/1.0/release-notes-1.0.md
 
-## Mettre à jour ou installer
+## Installer
 
-- **Déjà sur Slate (0.5 Bêta ou une 1.0 Bêta) ?** Pas besoin du nouveau
-  téléchargement : Slate Update apporte la 1.0 tout seul. Pour l'avoir tout
-  de suite, ouvrez Paramètres > Slate Update, cliquez sur Rechercher des
-  mises à jour, puis redémarrez quand il le demande. La mise à jour
-  s'installe pendant le redémarrage : laissez le PC allumé jusqu'au retour
-  du bureau.
-- **Nouvelle installation :** téléchargez l'image sur
-  https://slateinside.com/fr/download/, vérifiez-la, puis écrivez-la sur une
-  clé USB de 8 Go ou plus avec Rufus (mode Image DD) ou balenaEtcher.
-  Démarrez l'ordinateur sur la clé (souvent F12, F11, F8 ou Échap à
-  l'allumage). La clé ouvre Essayer Slate, avec une icône Installer sur le
-  bureau.
+Téléchargez l'image sur https://slateinside.com/fr/download/, vérifiez-la,
+puis écrivez-la sur une clé USB de 8 Go ou plus avec Rufus (mode DD Image),
+balenaEtcher ou Ventoy. Démarrez l'ordinateur sur la clé (souvent F12, F11,
+F8 ou Échap à l'allumage), essayez SlateOS, puis cliquez sur Installer.
 
-## Nouveautés de SlateOS 1.0
+Une fois installé, Slate Update tient SlateOS à jour : aucun nouveau
+téléchargement n'est nécessaire pour recevoir les corrections.
 
-- **Le noyau Slate.** Les correctifs de CachyOS et XanMod plus les réglages
-  de Slate, signé pour le Secure Boot, et open source. Il remplace le noyau
-  d'Ubuntu. Sur un PC avec le Secure Boot, Slate demande une fois au
-  démarrage d'inscrire sa clé (un code à 6 chiffres sur un écran bleu) ;
-  Paramètres peut aussi le faire plus tard. Il est prêt pour Easy Anti-Cheat
-  v2 : nous envoyons la clé de notre noyau à Epic.
-- **Slate Proton pour Steam.** GE-Proton construit par Slate depuis ses
-  sources, avec le pont de Steam, pour que les jeux Steamworks puissent
-  fonctionner. Steam l'utilise par défaut sur une nouvelle installation,
-  jamais contre un choix que vous avez déjà fait. Steam voit aussi vos
-  autres disques.
-- **Une couche Windows plus récente** (Wine 11.22). Les programmes Windows
-  s'installent en silence avec une vraie barre de progression, voient vos
-  disques, imprimantes, réseau et ports, et la page Programmes Windows liste
-  ceux installés depuis le Store. Quand un programme ne peut pas
-  fonctionner, Slate le dit clairement.
-- **PC plus anciens.** Slate démarre en mode BIOS (disques MBR compris), sur
-  des processeurs plus anciens comme le Core 2 Duo, et avec 2 à 4 Go de
-  mémoire, où un mode léger s'active tout seul. La mémoire au repos reste à
-  peu près la même sur tous les PC, et le PC ralentit un peu au lieu de
-  geler quand la mémoire manque.
-- **Plus de matériel.** Plus de pilotes Wi-Fi (Broadcom et autres)
-  s'installent tout seuls quand un appareil en a besoin. Nouvelle page
-  Imprimantes et scanners, une appli Scan, et plus d'autonomie sur les
-  portables.
-- **Bureau.** La barre des tâches se place sur n'importe quel bord de
-  l'écran, ses icônes à gauche ou au centre, à la taille voulue. Les
-  fenêtres élastiques s'activent d'un interrupteur dans Paramètres.
-  Hyprland est plus fluide, a un guide complet, et d'autres configurations
-  Hyprland s'installent en une étape (avec retour à celle de Slate quand
-  vous voulez). Le VPN WireGuard se met en place en un clic. Un disque
-  chiffré a maintenant un vrai écran de déverrouillage Slate au démarrage.
-- **Compte Slate.** Vos réglages vous suivent sur chaque PC, avec profils
-  publics, badges et connexion en deux étapes sur le nouveau site des
-  comptes.
-- **Slate Insider.** Paramètres > Slate Update propose les canaux Bêta
-  publique, Bêta et Dev. Vous pouvez les quitter à tout moment, sans
-  retour en arrière des versions.
-- **Slate Community, bêta.** Le chat de Slate, sur le site et dans Slate
-  Linux, avec votre compte Slate, des rôles, la modération et des amis. C'est
-  une première bêta : salons, images, messages privés et tickets arrivent
-  en 1.1.
-- **Langues.** L'espagnol, l'allemand, le portugais du Brésil et l'italien
-  rejoignent l'anglais et le français.
-- **Pour les développeurs.** Paramètres > Système > Avancé propose les
-  options pour les développeurs et un portail local de l'appareil.
-- **Nouveau look.** Le nouveau logo de Slate partout et une nouvelle
-  animation de démarrage.
-- **Installation.** La clé démarre sur Essayer Slate avec une icône
-  Installer, le menu de démarrage est en anglais, et l'installation s'ouvre
-  en plein écran.
+## Ce que vous obtenez
+
+- **Trois bureaux.** Slate, Slate sur Hyprland, et KDE Plasma tel que KDE le
+  fait. Changez dans Paramètres > Personnalisation > Environnement de bureau.
+- **Programmes et jeux Windows.** Installez-les depuis le Store ou ouvrez un
+  `.exe` : Slate WinLayer lance les programmes, Slate Proton les jeux Steam.
+  Sans Vulkan (anciennes puces Intel), Direct3D est dessiné avec OpenGL.
+- **Jeux.** Le mode jeu garde l'ordonnanceur en performance pendant toute la
+  partie, et Slate Update attend la fin de votre partie avant de
+  télécharger, installer ou redémarrer.
+- **Compte Slate.** Connectez-vous pour garder vos réglages et votre profil.
+- **Store.** Applications Linux, Flatpaks et programmes Windows au même
+  endroit ; une suppression qui emporterait le bureau est refusée.
+- **Noyau Slate 7.3.8** avec BBRv3 pour un réseau plus rapide.
 
 ## Problèmes connus
 
-- Les anciennes cartes AMD (séries RX 400 et 500) qui n'affichent pas le
-  bureau passent toutes seules à un mode d'affichage plus simple ; nous
-  n'avons pas encore pu l'essayer sur ces cartes. Le scintillement de
-  certaines cartes NVIDIA à 144 Hz n'est pas encore corrigé : si votre PC
-  l'a, envoyez-nous ses journaux (Paramètres > Système > Avancé).
-- Un jeu Steamworks avec Slate Proton n'a pas encore été essayé avec un vrai
-  compte Steam. Si l'un d'eux échoue, choisissez GE-Proton ou Proton pour ce
-  jeu dans ses propriétés Steam, et dites-le-nous.
-- Avec la barre des tâches sur un côté et ses icônes au centre, les icônes
-  restent en haut. Les icônes du bureau peuvent se trouver sous une barre à
-  gauche. Un deuxième écran n'a pas encore la barre sur le côté.
-- Slate Community est une bêta : il manque des fonctions.
-- Dans l'installation, les noms des dispositions de clavier restent en anglais.
-- Tous les programmes Windows ne fonctionnent pas, et les applis faites
-  uniquement pour le Microsoft Store ne peuvent pas fonctionner.
+- Le russe n'est pas encore complet dans les Paramètres et le Store.
+- Avec le thème clair, les petites icônes de dossier de l'Explorateur sont noires.
 
 ## Signaler un problème
 
-Dites-le-nous sur Discord, https://www.slateinside.com/discord, ou écrivez à
-bonjour@slateinside.com. Indiquez votre ordinateur, ce que vous avez fait, ce
-que vous attendiez et ce qui s'est passé. Une photo de l'écran aide.
+Écrivez à bonjour@slateinside.com. Indiquez votre ordinateur, ce que vous
+avez fait, ce que vous attendiez et ce qui s'est passé. Une photo de l'écran
+aide.
 
-SlateOS est basé sur Ubuntu. Il n'est ni affilié à Canonical Ltd. ni
-approuvé par elle.
+SlateOS est construit à partir de Raye Linux 2.0 et basé sur Ubuntu. Il
+n'est ni affilié à Canonical Ltd. ni approuvé par elle.

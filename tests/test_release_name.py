@@ -60,14 +60,14 @@ class TheTree(unittest.TestCase):
         drift = rn.run(ISO, stream=out)
         self.assertEqual(drift, [], out.getvalue())
 
-    def test_the_release_is_slateos_2_0(self):
-        """The stable release is "SlateOS 2.0", without a name: none was
+    def test_the_release_is_slateos_1_0(self):
+        """The stable release is "SlateOS 1.0", without a name: none was
         decided, and a stable release has no beta number for a name to
         replace."""
         version, name, full = rn.release()
-        self.assertEqual(version, "2.0")
+        self.assertEqual(version, "1.0")
         self.assertEqual(name, "")
-        self.assertEqual(full, "2.0")
+        self.assertEqual(full, "1.0")
         self.assertNotIn("Beta", full)
         self.assertNotIn("Beta", (ISO / rn.RELEASE_DIR / "os-release").read_text())
 
