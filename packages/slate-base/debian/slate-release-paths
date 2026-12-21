@@ -247,7 +247,7 @@ slate-windows-apps  release/windows/slate-windows-prepare.path        usr/lib/sy
 slate-windows-apps  release/windows/slate-windows-programs           usr/bin/slate-windows-programs
 # Double-click hub (SW-9).
 slate-windows-apps  ?release/windows/kiorc                           etc/xdg/kiorc
-slate-windows-apps  ?release/windows/icons/slate-windows-program.svg  usr/share/icons/hicolor/scalable/apps/slate-windows-program.svg
+slate-windows-apps  release/windows/icons/slate-windows-program.svg  usr/share/icons/hicolor/scalable/apps/slate-windows-program.svg
 # Ready space colours and clean-up (SW-12).
 slate-windows-apps  release/windows/slate-night.reg                  usr/share/slate/windows/slate-night.reg
 slate-windows-apps  release/windows/slate-day.reg                    usr/share/slate/windows/slate-day.reg
